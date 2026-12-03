@@ -53,7 +53,7 @@ def send_mail(to: str, code: str):
         print(f"[DEV] OTP for {to}: {code}"); return
     m = EmailMessage(); m["Subject"] = "Your sign-in code"; m["From"] = os.getenv("SMTP_FROM", os.getenv("SMTP_USER", "")); m["To"] = to
     m.set_content(f"Your sign-in code is {code}. It expires in 10 minutes. If you didn't ask for it, ignore this email.")
-    with smtplib.SMTP(SMTP_HOST, int(os.getenv("SMTP_PORT", "587"))) as s:
+    with smtplib.SMTP(SMTP_HOST, int(os.getenv("SMTP_PORT", "587")), timeout=15) as s:   # fail fast if the host blocks SMTP
         s.starttls(); s.login(os.getenv("SMTP_USER", ""), os.getenv("SMTP_PASS", "")); s.send_message(m)
 
 class EmailIn(BaseModel): email: str
