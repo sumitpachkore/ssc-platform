@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    image: ssc-platform
+    ports:
+      - "8000:8000"
+    env_file: .env
+    volumes:
+      - ssc-data:/data
+    restart: unless-stopped
+volumes:
+  ssc-data:

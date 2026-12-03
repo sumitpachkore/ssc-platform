@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin - SSC Visual Learning</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--text:#1d2433;--muted:#667085;--brand:#0b6e63;--line:#dcdfe4}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#19212c;--text:#eef2f6;--muted:#9aa5b4;--brand:#4fd1bf;--line:#2a3441}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,"Noto Sans Devanagari",sans-serif}
+.w{max-width:820px;margin:auto;padding:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+h1{font-size:20px}h2{font-size:16px;margin:0 0 8px}label{display:block;margin:8px 0 3px;color:var(--muted)}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+textarea{min-height:200px;font-family:ui-monospace,monospace;font-size:13px}
+button{margin-top:10px;border:0;background:var(--brand);color:var(--card);padding:9px 16px;border-radius:8px;font:inherit;cursor:pointer}
+#msg{padding:8px 0;color:var(--muted)}
+</style></head><body><div class="w">
+<h1>Content admin</h1>
+<div class="card"><label>Admin token</label><input id="tok" type="password" placeholder="The ADMIN_TOKEN set on your server"></div>
+<div class="card"><h2>1. Import structure and quizzes</h2>
+<p>Paste a manifest of subjects, chapters, topics and quiz questions. Importing again updates existing items.</p>
+<textarea id="man"></textarea><button onclick="imp()">Import manifest</button></div>
+<div class="card"><h2>2. Upload a lesson video</h2>
+<label>Topic</label><select id="topic"></select>
+<label>Language</label><select id="lang"><option value="en">English</option><option value="mr">Marathi</option></select>
+<label>Video (.mp4 or .webm)</label><input id="video" type="file" accept=".mp4,.webm">
+<label>Subtitles (.vtt, optional)</label><input id="subs" type="file" accept=".vtt">
+<label>Visual note (.pdf or image, optional)</label><input id="note" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp">
+<button onclick="up()">Upload lesson</button></div>
+<div id="msg"></div></div>
+<script>
+const $=i=>document.getElementById(i),H=()=>({"X-Admin-Token":$("tok").value});
+$("tok").value=sessionStorage.tok||"";$("tok").onchange=()=>sessionStorage.tok=$("tok").value;
+$("man").value=JSON.stringify({subjects:[{name_en:"Mathematics Part 2",name_mr:"गणित भाग २",chapters:[{number:2,title_en:"Pythagoras Theorem",title_mr:"पायथागोरसचे प्रमेय",topics:[{title_en:"Pythagoras theorem and triplets",title_mr:"पायथागोरसचे प्रमेय व त्रिकूट",questions:[{q:{en:"Legs are 6 and 8. Hypotenuse?",mr:"बाजू 6 व 8 आहेत. कर्ण किती?"},options:{en:["10","12","14"],mr:["10","12","14"]},answer:0,explanation:{en:"36 + 64 = 100",mr:"36 + 64 = 100"}}]}]}]}]},null,2);
+const say=t=>$("msg").textContent=t;
+async function topics(){const t=await (await fetch("/api/tree")).json();$("topic").innerHTML=t.flatMap(s=>s.chapters.flatMap(c=>c.topics.map(p=>`<option value="${p.id}">${s.name_en} › Ch ${c.number} › ${p.title_en}</option>`))).join("")}
+async function imp(){try{const r=await fetch("/api/import",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:$("man").value});say(r.ok?"Imported: "+JSON.stringify(await r.json()):"Failed: "+(await r.text()));topics()}catch(e){say("Failed: "+e.message)}}
+async function up(){if(!$("video").files[0])return say("Choose a video file first.");const f=new FormData();f.append("lang",$("lang").value);
+ f.append("video",$("video").files[0]);if($("subs").files[0])f.append("subs",$("subs").files[0]);if($("note").files[0])f.append("note",$("note").files[0]);
+ say("Uploading…");const r=await fetch(`/api/topics/${$("topic").value}/lessons`,{method:"POST",headers:H(),body:f});say(r.ok?"Lesson uploaded.":"Failed: "+(await r.text()))}
+topics();
+</script></body></html>
