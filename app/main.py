@@ -10,7 +10,10 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.getenv("DATA_DIR", ROOT / "data"))
 MEDIA = DATA / "media"
 MEDIA.mkdir(parents=True, exist_ok=True)
-TOKEN = os.getenv("ADMIN_TOKEN", "change-me")
+TOKEN = os.getenv("ADMIN_TOKEN", "").strip()
+if not TOKEN:  # never fall back to a guessable default: make a one-off password and print it
+    TOKEN = secrets.token_urlsafe(16)
+    print(f"[WARN] ADMIN_TOKEN is not set. Admin password for this run: {TOKEN}")
 MAX_MB = int(os.getenv("MAX_UPLOAD_MB", "500"))
 VIDEO, SUBS, NOTE = {".mp4", ".webm"}, {".vtt"}, {".pdf", ".png", ".jpg", ".jpeg", ".webp"}
 

@@ -12,7 +12,7 @@ Open http://localhost:8000 (student) and /admin.html (content). Demo content loa
 ## Settings (environment variables)
 | Variable | Purpose |
 |---|---|
-| ADMIN_TOKEN, SECRET_KEY | Admin password and the key that signs login tokens. Always change both |
+| ADMIN_TOKEN, SECRET_KEY | Admin password and the key that signs login tokens. Always set both. If ADMIN_TOKEN is empty, a one-off password is printed in the server log; if SECRET_KEY is empty, a random key is used and everyone is signed out on each restart |
 | SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM | Sends the OTP email. Without SMTP_HOST the app is in dev mode: the code is printed in the server window and shown on the login screen |
 | RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET | Real payments. Without them purchase runs in demo mode (no money moves) |
 | ANTHROPIC_API_KEY (+ TUTOR_MODEL) | Switches on the AI tutor |

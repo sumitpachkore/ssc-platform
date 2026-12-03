@@ -6,8 +6,8 @@ from fastapi import APIRouter, Header, HTTPException, Depends
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/api")
-SECRET = os.getenv("SECRET_KEY", "dev-secret-change-me").encode()
-SMTP_HOST = os.getenv("SMTP_HOST")
+SECRET = (os.getenv("SECRET_KEY", "").strip() or secrets.token_hex(32)).encode()   # unset: random per run (logins reset on restart)
+SMTP_HOST = os.getenv("SMTP_HOST", "").strip()
 DEV = not SMTP_HOST                     # dev mode: OTP is printed and returned to the UI
 RZP_ID, RZP_SECRET = os.getenv("RAZORPAY_KEY_ID"), os.getenv("RAZORPAY_KEY_SECRET")
 PLANS = {"monthly": {"name_en": "Monthly", "name_mr": "मासिक", "price": 19900, "days": 30},
