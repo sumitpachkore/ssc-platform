@@ -14,4 +14,8 @@ tok = c.post("/api/auth/verify-otp", json={"email": "student@example.com", "code
 h = {"Authorization": f"Bearer {tok}"}
 assert c.get("/api/stats", headers=h).json()["total"] == 12
 assert c.get("/").status_code == 200 and c.get("/admin.html").status_code == 200
+# installable app (PWA) files
+for f in ("/manifest.json", "/sw.js", "/offline.html", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/icons/apple-touch-icon.png"):
+    assert c.get(f).status_code == 200, f
+assert c.get("/manifest.json").json()["display"] == "standalone"
 print("smoke test passed")

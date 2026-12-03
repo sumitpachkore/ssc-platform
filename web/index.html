@@ -1,6 +1,14 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ConceptLab</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#5b3fd9">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ConceptLab">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Outfit:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--brand:#5b3fd9;--brand2:#4a30c2;--tint:#f1eefe;--bg:#f6f6fb;--card:#fff;--ink:#16122e;--muted:#7a7794;--line:#e8e6f3;--mint:#86e7c9;--ok:#16a34a;--bad:#dc2626}
@@ -176,4 +184,36 @@ async function route(){if(!S.user)return loginView();const [,pg="home",arg]=loca
   clearInterval(S.L?.tm);({home,subjects,progress,revision,profile,plans,subject:()=>subject(arg),lesson:()=>lesson(arg),quiz:()=>quiz(arg)}[pg]||home)()}catch(e){if(S.user)toast(e.message)}}
 async function boot(){document.documentElement.lang=S.lang;if(S.tok){try{S.user=await api("/me");S.lang=S.user.lang||S.lang}catch{}}route()}
 addEventListener("hashchange",route);boot();
+</script>
+<style>
+.install{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:10px;background:var(--brand);color:#fff;border:0;border-radius:14px;padding:11px 14px 11px 12px;font-weight:600;box-shadow:0 8px 24px rgba(91,63,217,.35)}
+.install img{width:24px;height:24px;border-radius:7px;background:#fff}
+.install .x{margin-left:4px;opacity:.75;font-size:18px;line-height:1;padding:0 2px}
+.install.hint{max-width:300px;font-weight:500;font-size:14px;text-align:left;cursor:default}
+@media(max-width:860px){.install{bottom:calc(84px + env(safe-area-inset-bottom));right:12px}}
+</style>
+<script>
+// Installable app (PWA): register the service worker and offer an "Install app" button.
+(()=>{
+ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+ const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ if(standalone||localStorage.installDismissed)return;
+ const T={en:{btn:"Install app",ios:"To install: tap the Share button, then “Add to Home Screen”."},
+          mr:{btn:"ॲप इन्स्टॉल करा",ios:"इन्स्टॉल करण्यासाठी: Share बटण दाबा, नंतर “Add to Home Screen” निवडा."}};
+ const tr=k=>(T[typeof S!=="undefined"&&S.lang]||T.en)[k];
+ function show(html,hint,onClick){
+  document.querySelector(".install")?.remove();
+  const b=document.createElement("button");b.className="install"+(hint?" hint":"");
+  b.innerHTML=`<img src="/icons/icon-192.png" alt=""><span>${html}</span><span class="x" title="Close" aria-label="Close">×</span>`;
+  b.onclick=e=>{if(e.target.classList.contains("x")){localStorage.installDismissed=1;b.remove();return}onClick&&onClick(b)};
+  document.body.append(b);
+ }
+ // Chrome, Edge, Samsung Internet (Android and desktop)
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();const p=e;
+  show(tr("btn"),false,async b=>{b.remove();p.prompt();await p.userChoice})});
+ addEventListener("appinstalled",()=>document.querySelector(".install")?.remove());
+ // iPhone / iPad Safari has no install prompt: show how to add it to the home screen
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ if(ios)setTimeout(()=>show(tr("ios"),true),1500);
+})();
 </script></body></html>

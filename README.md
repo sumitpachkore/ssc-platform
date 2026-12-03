@@ -9,6 +9,9 @@ Student app (web), email-OTP login, profile, plans and purchase, admin upload, p
     uvicorn app.main:app --port 8000
 Open http://localhost:8000 (student) and /admin.html (content). Demo content loads on first start (set SEED_DEMO=0 to skip).
 
+## Install as an app (PWA)
+The student site is an installable web app. On Android/desktop Chrome or Edge an "Install app" button appears; on iPhone/iPad Safari the page explains Share > Add to Home Screen. Installing needs HTTPS (Render provides it). Files: `web/manifest.json`, `web/sw.js` (service worker), `web/offline.html`, `web/icons/`. The service worker never caches `/api` or `/media`; when you change `sw.js`, bump `VERSION` so old caches are cleared.
+
 ## Settings (environment variables)
 | Variable | Purpose |
 |---|---|
