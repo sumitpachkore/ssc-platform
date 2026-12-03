@@ -1,0 +1,44 @@
+# Render Blueprint: Dashboard > New > Blueprint, then pick this repo.
+# Free plan: no disk (the database and uploads reset on every restart/redeploy)
+# and outbound SMTP is blocked, so leave SMTP_HOST empty (dev mode: the sign-in
+# code is shown on screen). For real students switch plan to "starter", add the
+# disk block below and set the SMTP_* values.
+services:
+  - type: web
+    name: ssc-platform
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    autoDeploy: true
+    # disk:              # paid plans only
+    #   name: ssc-data
+    #   mountPath: /data
+    #   sizeGB: 1
+    envVars:
+      - key: ADMIN_TOKEN
+        sync: false        # you enter it in the Render dashboard
+      - key: SECRET_KEY
+        sync: false
+      - key: DATA_DIR
+        value: /data
+      - key: SEED_DEMO
+        value: "1"
+      - key: SMTP_HOST     # leave empty on the free plan
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: TUTOR_MODEL
+        value: claude-sonnet-5-5
