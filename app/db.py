@@ -1,0 +1,120 @@
+"""Database access: PostgreSQL (e.g. Neon) when DATABASE_URL is set, otherwise a local SQLite file.
+
+All SQL in the app is written once, with `?` placeholders and portable syntax
+(`on conflict ... do update/nothing`, `returning id`); this module adapts it to Postgres.
+Use it as a context manager so the connection is committed and returned:
+
+    with db() as c:
+        row = c.one("select * from users where id=?", (uid,))
+"""
+import os, sqlite3, time
+from contextlib import contextmanager
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = Path(os.getenv("DATA_DIR", ROOT / "data"))
+DATA.mkdir(parents=True, exist_ok=True)
+URL = os.getenv("DATABASE_URL", "").strip()
+PG = URL.startswith(("postgres://", "postgresql://"))
+
+# Each table: (name, [column definitions]). {PK} / {FLOAT} are filled in per database.
+TABLES = [
+    ("subjects", ["id {PK}", "name_en text unique not null", "name_mr text"]),
+    ("chapters", ["id {PK}", "subject_id integer references subjects(id) on delete cascade", "number integer",
+                  "title_en text", "title_mr text", "unique(subject_id, number)"]),
+    ("topics", ["id {PK}", "chapter_id integer references chapters(id) on delete cascade", "ord integer",
+                "title_en text", "title_mr text", "questions text default '[]'", "scenes text default '{}'",
+                "unique(chapter_id, title_en)"]),
+    ("lessons", ["id {PK}", "topic_id integer references topics(id) on delete cascade", "lang text",
+                 "video text", "subs text", "note text", "created {FLOAT}"]),
+    ("students", ["id {PK}", "email text unique not null", "pw_hash text not null", "name text not null",
+                  "school text not null", "grade text not null", "board text default 'Maharashtra SSC'",
+                  "lang text default 'en'", "created {FLOAT}", "last_login {FLOAT}",
+                  "disabled integer default 0", "token_version integer default 0"]),
+    ("subs", ["id {PK}", "student_id integer references students(id) on delete cascade", "plan text",
+              "valid_until {FLOAT}"]),
+    ("orders", ["id text primary key", "student_id integer references students(id) on delete cascade",
+                "plan text", "amount integer", "status text default 'pending'", "created {FLOAT}"]),
+    ("progress", ["student_id integer references students(id) on delete cascade",
+                  "topic_id integer references topics(id) on delete cascade", "watched {FLOAT} default 0",
+                  "score integer", "updated {FLOAT}", "primary key(student_id, topic_id)"]),
+    ("activity", ["student_id integer references students(id) on delete cascade", "day text",
+                  "primary key(student_id, day)"]),
+]
+# Tables from the earlier email-code version (SQLite only); dropped once so the new schema can be created.
+OLD_TABLES = ["user_progress", "activity", "subs", "orders", "otps", "progress", "users"]
+
+
+class Conn:
+    def __init__(self, raw):
+        self.raw = raw
+
+    def _sql(self, sql):
+        return sql.replace("?", "%s") if PG else sql
+
+    def run(self, sql, params=()):
+        cur = self.raw.cursor()
+        cur.execute(self._sql(sql), tuple(params))
+        return cur
+
+    def one(self, sql, params=()):
+        r = self.run(sql, params).fetchone()
+        return dict(r) if r is not None else None
+
+    def all(self, sql, params=()):
+        return [dict(r) for r in self.run(sql, params).fetchall()]
+
+    def val(self, sql, params=()):
+        r = self.one(sql, params)
+        return next(iter(r.values())) if r else None
+
+
+if PG:
+    import psycopg
+    from psycopg.rows import dict_row
+    from psycopg_pool import ConnectionPool
+    # Neon closes idle connections when it scales to zero: check each one before use.
+    _pool = ConnectionPool(URL, min_size=0, max_size=int(os.getenv("DB_POOL_SIZE", "5")), open=True,
+                           kwargs={"row_factory": dict_row, "autocommit": False, "prepare_threshold": None},
+                           check=ConnectionPool.check_connection, timeout=30)
+
+    @contextmanager
+    def db():
+        with _pool.connection() as raw:   # commits on success, rolls back on error
+            yield Conn(raw)
+else:
+    _FILE = DATA / "app.db"
+
+    @contextmanager
+    def db():
+        raw = sqlite3.connect(_FILE, timeout=15)
+        raw.row_factory = sqlite3.Row
+        raw.execute("pragma foreign_keys=on")
+        try:
+            yield Conn(raw)
+            raw.commit()
+        except Exception:
+            raw.rollback(); raise
+        finally:
+            raw.close()
+
+
+def init():
+    """Create tables (and drop the old email-code tables in a local SQLite file, once)."""
+    pk = "bigserial primary key" if PG else "integer primary key"
+    fl = "double precision" if PG else "real"
+    with db() as c:
+        if not PG:
+            cols = [r["name"] for r in c.all("pragma table_info(users)")]
+            if cols and "pw_hash" not in cols:
+                for t in OLD_TABLES:
+                    c.run(f"drop table if exists {t}")
+        for name, cols in TABLES:
+            body = ", ".join(col.replace("{PK}", pk).replace("{FLOAT}", fl) for col in cols)
+            c.run(f"create table if not exists {name} ({body})")
+        c.run("create index if not exists students_grade on students(grade)")
+        c.run("create index if not exists students_school on students(lower(school))")
+
+
+def now() -> float:
+    return time.time()

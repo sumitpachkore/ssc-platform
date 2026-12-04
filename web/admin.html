@@ -1,38 +1,214 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin - SSC Visual Learning</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ConceptLab Admin</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5b3fd9">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Outfit:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f7f6f2;--card:#fff;--text:#1d2433;--muted:#667085;--brand:#0b6e63;--line:#dcdfe4}
-@media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#19212c;--text:#eef2f6;--muted:#9aa5b4;--brand:#4fd1bf;--line:#2a3441}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,"Noto Sans Devanagari",sans-serif}
-.w{max-width:820px;margin:auto;padding:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
-h1{font-size:20px}h2{font-size:16px;margin:0 0 8px}label{display:block;margin:8px 0 3px;color:var(--muted)}
-input,select,textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
-textarea{min-height:200px;font-family:ui-monospace,monospace;font-size:13px}
-button{margin-top:10px;border:0;background:var(--brand);color:var(--card);padding:9px 16px;border-radius:8px;font:inherit;cursor:pointer}
-#msg{padding:8px 0;color:var(--muted)}
-</style></head><body><div class="w">
-<h1>Content admin</h1>
-<div class="card"><label>Admin token</label><input id="tok" type="password" placeholder="The ADMIN_TOKEN set on your server"></div>
-<div class="card"><h2>1. Import structure and quizzes</h2>
-<p>Paste a manifest of subjects, chapters, topics and quiz questions. Importing again updates existing items.</p>
-<textarea id="man"></textarea><button onclick="imp()">Import manifest</button></div>
-<div class="card"><h2>2. Upload a lesson video</h2>
-<label>Topic</label><select id="topic"></select>
-<label>Language</label><select id="lang"><option value="en">English</option><option value="mr">Marathi</option></select>
-<label>Video (.mp4 or .webm)</label><input id="video" type="file" accept=".mp4,.webm">
-<label>Subtitles (.vtt, optional)</label><input id="subs" type="file" accept=".vtt">
-<label>Visual note (.pdf or image, optional)</label><input id="note" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp">
-<button onclick="up()">Upload lesson</button></div>
-<div id="msg"></div></div>
+:root{--brand:#5b3fd9;--brand2:#4a30c2;--tint:#f1eefe;--bg:#f6f6fb;--card:#fff;--ink:#16122e;--muted:#7a7794;--line:#e8e6f3;--mint:#86e7c9;--ok:#16a34a;--okbg:#e8f8ee;--bad:#dc2626;--badbg:#fdecec;--warn:#6b4e00;--warnbg:#fff7e0}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "DM Sans","Noto Sans Devanagari",system-ui,sans-serif}
+h1,h2,h3,.logo,.hd{font-family:"Outfit","Noto Sans Devanagari",sans-serif;letter-spacing:-.02em}
+button{font:inherit;cursor:pointer}a{color:inherit}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px;flex:none}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{background:var(--card);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.logo{display:flex;gap:10px;align-items:center;font-size:22px;font-weight:700;margin:0 6px 26px}
+.logo small{font:700 11px "DM Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);background:var(--tint);border-radius:99px;padding:3px 8px}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--brand);display:grid;place-items:center;color:#fff}.mark svg{width:19px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.09em;color:var(--muted);text-transform:uppercase}
+nav a{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:12px;text-decoration:none;color:var(--muted);font-weight:500;margin:2px 0}
+nav a.on{background:var(--tint);color:var(--brand)}
+.side-card{margin-top:auto;background:var(--tint);border-radius:16px;padding:16px;font-size:13px;color:var(--muted)}.side-card b{display:block;font:700 15px Outfit,sans-serif;color:var(--ink);margin:4px 0 2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 32px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top b{font:700 17px Outfit,sans-serif;display:block}
+.right{display:flex;gap:10px;align-items:center}
+main{padding:28px 32px 60px;max-width:1180px;width:100%}
+.big{font:800 clamp(28px,4vw,40px)/1.1 Outfit,"Noto Sans Devanagari",sans-serif;margin:6px 0 8px}
+.sub{color:var(--muted);margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:700;display:inline-flex;gap:8px;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--brand2)}.btn.ghost{background:var(--card);color:var(--brand);border:1px solid var(--line)}.btn.ghost:hover{border-color:#cfc6f7;background:#faf9ff}
+.btn.sm{padding:7px 12px;font-size:14px}.btn.danger{background:var(--card);color:var(--bad);border:1px solid #f3c9c9}.btn[disabled]{opacity:.6;cursor:default}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 14px}
+.stat{display:flex;gap:14px;align-items:center}.stat .n{font:800 28px Outfit,system-ui,sans-serif;line-height:1}.stat small{color:var(--muted)}
+.ico{width:42px;height:42px;border-radius:13px;background:var(--tint);color:var(--brand);display:grid;place-items:center;flex:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid2>.card{min-width:0}
+.card h2{font-size:19px;margin:0 0 14px}
+.hbar{display:grid;grid-template-columns:120px 1fr 40px;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.hbar .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbar .n{text-align:right;font-weight:700}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brand);border-radius:9px}
+.cols{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:8px}
+.cols div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:11px;color:var(--muted)}
+.cols i{display:block;width:100%;max-width:26px;background:var(--brand);border-radius:6px 6px 2px 2px;min-height:2px}.cols i.z{background:var(--line)}
+.person{display:flex;gap:12px;align-items:center;min-width:0}.person b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.person small{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{width:36px;height:36px;border-radius:11px;background:#d9d2fb;color:var(--brand2);font:700 15px Outfit,system-ui,sans-serif;display:grid;place-items:center;flex:none}
+.chip{font-size:12px;font-weight:700;color:var(--brand);background:var(--tint);border-radius:99px;padding:3px 10px;white-space:nowrap;display:inline-block}
+.chip.ok{color:var(--ok);background:var(--okbg)}.chip.bad{color:var(--bad);background:var(--badbg)}.chip.mute{color:var(--muted);background:var(--bg)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.search{position:relative;flex:1;min-width:220px}.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}.search input{padding-left:40px}
+input,select,textarea{font:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
+select{width:auto;min-width:130px}input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:0}
+textarea{min-height:260px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+label{font-weight:700;font-size:13px;display:grid;gap:6px;color:var(--muted)}label select{width:100%}
+.form{display:grid;gap:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}tbody tr{cursor:pointer}tbody tr:hover{background:#faf9ff}tbody tr:last-child td{border-bottom:0}
+.tablewrap{overflow-x:auto;padding:4px 8px}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--muted);font-size:14px;gap:10px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.drawer-bg{position:fixed;inset:0;background:rgba(22,18,46,.35);z-index:30;display:flex;justify-content:flex-end}
+.drawer{background:var(--bg);width:min(560px,100%);height:100%;overflow-y:auto;padding:22px;box-shadow:-12px 0 40px rgba(22,18,46,.15)}
+.drawer .card{margin-bottom:14px}.x{border:0;background:var(--card);border-radius:10px;width:36px;height:36px;display:grid;place-items:center;color:var(--muted);border:1px solid var(--line)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px;margin:0}.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.switch{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}.switch input{width:auto;accent-color:var(--bad)}
+.temp{background:var(--warnbg);color:var(--warn);border-radius:14px;padding:14px;margin-top:12px;font-size:14px}.temp code{font:700 20px ui-monospace,Consolas,monospace;letter-spacing:.05em;color:var(--ink);background:#fff;border-radius:8px;padding:4px 10px;display:inline-block;margin:6px 0}
+.subj{margin-bottom:14px}.subj>summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center}.subj>summary::-webkit-details-marker{display:none}
+.subj h3{margin:0;font-size:19px;flex:1}.ch{margin:16px 0 4px;font-weight:700}
+.trow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.trow .grow{flex:1;min-width:180px}.trow small{color:var(--muted)}
+.lesson-l{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-top:4px}
+.del{border:0;background:none;color:var(--bad);font-weight:700;font-size:13px;padding:0}
+.err{color:var(--bad);font-weight:600;min-height:20px;font-size:14px}.hint{background:var(--warnbg);border-radius:12px;padding:10px 14px;color:var(--warn);font-size:14px}
+.ok-msg{color:var(--ok);font-weight:600;font-size:14px}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}.login .card{width:100%;max-width:430px;padding:32px}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;z-index:40}
+.only-m{display:none!important}.app>div{min-width:0}.nw{white-space:nowrap}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:860px){
+ .app{grid-template-columns:1fr}
+ aside{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:10;border-top:1px solid var(--line);border-right:0}
+ aside .logo,.side-card,nav .eyebrow{display:none}nav{display:flex;width:100%;justify-content:space-around}nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px}
+ .top{padding:12px 16px}main{padding:20px 16px 110px}.two{grid-template-columns:1fr}
+ .hide-m{display:none}.only-m{display:block!important}.tools select{flex:1}
+}
+@media(max-width:520px){.stats{grid-template-columns:1fr}}
+</style></head><body><div id="root"></div>
 <script>
-const $=i=>document.getElementById(i),H=()=>({"X-Admin-Token":$("tok").value});
-$("tok").value=sessionStorage.tok||"";$("tok").onchange=()=>sessionStorage.tok=$("tok").value;
-$("man").value=JSON.stringify({subjects:[{name_en:"Mathematics Part 2",name_mr:"गणित भाग २",chapters:[{number:2,title_en:"Pythagoras Theorem",title_mr:"पायथागोरसचे प्रमेय",topics:[{title_en:"Pythagoras theorem and triplets",title_mr:"पायथागोरसचे प्रमेय व त्रिकूट",questions:[{q:{en:"Legs are 6 and 8. Hypotenuse?",mr:"बाजू 6 व 8 आहेत. कर्ण किती?"},options:{en:["10","12","14"],mr:["10","12","14"]},answer:0,explanation:{en:"36 + 64 = 100",mr:"36 + 64 = 100"}}]}]}]}]},null,2);
-const say=t=>$("msg").textContent=t;
-async function topics(){const t=await (await fetch("/api/tree")).json();$("topic").innerHTML=t.flatMap(s=>s.chapters.flatMap(c=>c.topics.map(p=>`<option value="${p.id}">${s.name_en} › Ch ${c.number} › ${p.title_en}</option>`))).join("")}
-async function imp(){try{const r=await fetch("/api/import",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:$("man").value});say(r.ok?"Imported: "+JSON.stringify(await r.json()):"Failed: "+(await r.text()));topics()}catch(e){say("Failed: "+e.message)}}
-async function up(){if(!$("video").files[0])return say("Choose a video file first.");const f=new FormData();f.append("lang",$("lang").value);
- f.append("video",$("video").files[0]);if($("subs").files[0])f.append("subs",$("subs").files[0]);if($("note").files[0])f.append("note",$("note").files[0]);
- say("Uploading…");const r=await fetch(`/api/topics/${$("topic").value}/lessons`,{method:"POST",headers:H(),body:f});say(r.ok?"Lesson uploaded.":"Failed: "+(await r.text()))}
-topics();
+const P={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",users:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 0 1 0 7.5M22 21c0-3-2-5-5-5.6",book:"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7",upload:"M12 16V4M7 9l5-5 5 5M4 20h16",spark:"M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",search:"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5",x:"M6 6l12 12M18 6L6 18",download:"M12 4v12M7 11l5 5 5-5M4 20h16",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",new:"M12 5v14M5 12h14",fire:"M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z",crown:"M3 8l4 4 5-7 5 7 4-4-2 11H5z",out:"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11",key:"M15 7a4 4 0 1 1-3.5 6L5 19.5V22H2v-3l6.5-6.5A4 4 0 0 1 15 7z",play:"M8 5l11 7-11 7z",db:"M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const A={tok:sessionStorage.adminTok||"",ov:null,list:null,f:{q:"",grade:"",school:"",page:1},content:null,detail:null};
+const GRADES=["8","9","10"],BOARDS=["Maharashtra SSC"];
+const day=ts=>ts?new Date(ts*1000).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):"—";
+const ago=d=>{if(!d)return"never";const n=Math.round((new Date(new Date().toDateString())-new Date(d+"T00:00:00"))/864e5);return n<=0?"today":n===1?"yesterday":n+" days ago"};
+const initial=s=>esc((s.name||s.email||"?")[0].toUpperCase());
+function toast(m){const e=document.createElement("div");e.className="toast";e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+async function api(path,o={}){const h={"X-Admin-Token":A.tok};if(o.body&&!(o.body instanceof FormData)){h["Content-Type"]="application/json";o={...o,body:JSON.stringify(o.body)}}
+ const r=await fetch("/api"+path,{...o,headers:h});if(r.status===401&&path!=="/admin/check"){signOut();throw new Error("Please sign in again")}
+ if(o.raw)return r;const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.detail==="string"?d.detail:"Something went wrong");return d}
+
+/* ---------- sign in ---------- */
+function loginView(err=""){$("#root").innerHTML=`<div class="login"><div class="card"><div class="logo"><div class="mark">${ic("spark")}</div>ConceptLab <small>Admin</small></div>
+ <h1 class="big" style="font-size:30px">Admin sign in</h1><p class="sub">Enter the admin password (the <code>ADMIN_TOKEN</code> set on your server).</p>
+ <form class="form" onsubmit="return doLogin(event)"><label>Admin password<input id="tk" type="password" autocomplete="current-password" required autofocus></label><div class="err" id="er">${esc(err)}</div><button class="btn" id="go">Sign in</button></form>
+ <p class="sub" style="margin:18px 0 0;font-size:14px;text-align:center"><a href="/" style="color:var(--brand);font-weight:700">← Student app</a></p></div></div>`}
+async function doLogin(e){e.preventDefault();A.tok=$("#tk").value;$("#go").disabled=true;
+ try{await api("/admin/check");sessionStorage.adminTok=A.tok;if(!location.hash)location.hash="#/overview";route()}catch(x){$("#er").textContent=x.message==="Please sign in again"?"Wrong admin password":x.message;$("#go").disabled=false}return false}
+function signOut(){sessionStorage.removeItem("adminTok");A.tok="";loginView()}
+
+/* ---------- shell ---------- */
+function shell(nav,title,body){const items=[["overview","home","Overview"],["students","users","Students"],["content","book","Content"],["import","upload","Import"]];
+ $("#root").innerHTML=`<div class="app"><aside><div class="logo"><div class="mark">${ic("spark")}</div>ConceptLab</div><nav><div class="eyebrow" style="margin:0 12px 8px">Admin</div>${items.map(([k,i,l])=>`<a href="#/${k}" class="${nav===k?"on":""}">${ic(i)}<span>${l}</span></a>`).join("")}</nav>
+ <div class="side-card">${ic("db")}<b>${A.ov?.db==="postgres"?"Postgres database":"Local database"}</b>${A.ov?.db==="postgres"?"Student records are stored safely.":"SQLite file. On Render free it resets on restart: set DATABASE_URL."}</div></aside>
+ <div><div class="top"><div><span class="eyebrow">ConceptLab admin</span><b>${title}</b></div><div class="right"><a class="btn ghost sm hide-m" href="/" target="_blank">Student app</a><button class="btn ghost sm" onclick="signOut()" aria-label="Sign out">${ic("out")}<span class="hide-m">Sign out</span></button></div></div><main>${body}</main></div></div>`;scrollTo(0,0)}
+
+/* ---------- overview ---------- */
+async function overview(){const o=A.ov=await api("/admin/overview");
+ const max=Math.max(1,...o.by_grade.map(g=>g.n)),smax=Math.max(1,...o.top_schools.map(g=>g.n));
+ const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-13+i);return d});
+ const counts=days.map(d=>o.signups_14d.filter(s=>{const x=new Date(s.created*1000);x.setHours(0,0,0,0);return +x===+d}).length),cmax=Math.max(1,...counts);
+ shell("overview","Overview",`<span class="eyebrow">Dashboard</span><h1 class="big">Your students at a glance.</h1><p class="sub">Sign-ups, activity and content, updated every time you open this page.</p>
+ ${o.db!=="postgres"?`<div class="hint" style="margin-bottom:14px">This server is using a local SQLite file. On Render's free plan it is wiped on every restart. Set <b>DATABASE_URL</b> to your Neon database to keep student records.</div>`:""}
+ <div class="stats">${[["users",o.students,"Students"],["new",o.new_7d,"New this week"],["fire",o.active_today,"Active today"],["crown",o.premium,"Premium members"]].map(([i,n,l])=>`<div class="card stat"><div class="ico">${ic(i)}</div><div><div class="n">${n}</div><small>${l}</small></div></div>`).join("")}</div>
+ <div class="grid2"><div class="card"><h2>Sign-ups, last 14 days</h2><div class="cols">${counts.map((n,i)=>`<div title="${days[i].toLocaleDateString("en-IN",{day:"numeric",month:"short"})}: ${n}"><span>${n||""}</span><i class="${n?"":"z"}" style="height:${n/cmax*90}%"></i><span>${days[i].getDate()}</span></div>`).join("")}</div><p class="sub" style="margin:10px 0 0;font-size:13px">${o.active_7d} students active in the last 7 days</p></div>
+ <div class="card"><h2>Students by class</h2>${GRADES.map(g=>{const n=(o.by_grade.find(x=>x.grade===g)||{n:0}).n;return `<div class="hbar"><span class="t">Std ${g}</span><div class="bar"><i style="width:${n/max*100}%"></i></div><span class="n">${n}</span></div>`}).join("")}
+ <h2 style="margin-top:22px">Top schools</h2>${o.top_schools.length?o.top_schools.map(s=>`<a class="hbar" style="text-decoration:none" href="#/students" onclick="A.f={q:'',grade:'',school:${esc(JSON.stringify(s.school))},page:1}"><span class="t" title="${esc(s.school)}">${esc(s.school)}</span><div class="bar"><i style="width:${s.n/smax*100}%"></i></div><span class="n">${s.n}</span></a>`).join(""):`<p class="sub">No students yet.</p>`}</div></div>
+ <div class="grid2" style="margin-top:14px"><div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Newest students</h2><a href="#/students" style="color:var(--brand);font-weight:700;text-decoration:none;font-size:14px">View all →</a></div>
+ ${o.recent.length?o.recent.map(s=>`<div class="person" style="padding:9px 0;cursor:pointer" onclick="openStudent(${s.id})"><div class="av">${initial(s)}</div><div style="min-width:0;flex:1"><b>${esc(s.name)}</b><small>${esc(s.school)} · Std ${esc(s.grade)}</small></div><small style="color:var(--muted)">${day(s.created)}</small></div>`).join(""):`<p class="sub">When students create accounts, they appear here.</p>`}</div>
+ <div class="card"><h2>Content</h2><div class="stats" style="grid-template-columns:1fr 1fr;margin:0">${[["Subjects",o.content.subjects],["Chapters",o.content.chapters],["Topics",o.content.topics],["Videos",o.content.lessons]].map(([l,n])=>`<div><div class="n" style="font:800 26px Outfit,sans-serif">${n}</div><small style="color:var(--muted)">${l}</small></div>`).join("")}</div>
+ <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><a class="btn sm" href="#/content">${ic("book")} Manage content</a><a class="btn ghost sm" href="#/import">${ic("upload")} Import</a></div></div></div>`)}
+
+/* ---------- students ---------- */
+async function students(){const f=A.f,qs=new URLSearchParams({q:f.q,grade:f.grade,school:f.school,page:f.page,per:25});const L=A.list=await api("/admin/students?"+qs);
+ const pages=Math.max(1,Math.ceil(L.total/L.per));
+ shell("students","Students",`<span class="eyebrow">Student database</span><h1 class="big">Students</h1><p class="sub">${L.total} ${L.total===1?"student":"students"}${f.q||f.grade||f.school?" match your filters":" in total"}. Click a student to see details, edit their information or reset their password.</p>
+ <div class="tools"><form class="search" onsubmit="return applyF(event)">${ic("search")}<input id="fq" type="search" placeholder="Search name, email or school" value="${esc(f.q)}" aria-label="Search students"></form>
+ <select id="fg" onchange="applyF()" aria-label="Class"><option value="">All classes</option>${GRADES.map(g=>`<option value="${g}" ${f.grade===g?"selected":""}>Std ${g}</option>`).join("")}</select>
+ <select id="fs" onchange="applyF()" aria-label="School"><option value="">All schools</option>${L.schools.map(s=>`<option ${f.school.toLowerCase()===s.toLowerCase()?"selected":""}>${esc(s)}</option>`).join("")}</select>
+ <button class="btn ghost" onclick="exportCsv()">${ic("download")} Export CSV</button></div>
+ <div class="card" style="padding:8px 0">${L.rows.length?`<div class="tablewrap"><table><thead><tr><th>Student</th><th class="hide-m">School</th><th>Class</th><th class="hide-m">Joined</th><th class="hide-m">Last active</th><th class="hide-m">Completed</th><th>Status</th></tr></thead><tbody>
+ ${L.rows.map(s=>`<tr onclick="openStudent(${s.id})" tabindex="0" onkeydown="if(event.key==='Enter')openStudent(${s.id})"><td><div class="person"><div class="av">${initial(s)}</div><div style="min-width:0"><b>${esc(s.name)}</b><small>${esc(s.email)}</small><small class="only-m">${esc(s.school)}</small></div></div></td>
+ <td class="hide-m">${esc(s.school)}</td><td class="nw">Std ${esc(s.grade)}</td><td class="hide-m nw">${day(s.created)}</td><td class="hide-m nw">${ago(s.last_active)}</td><td class="hide-m">${s.completed}</td>
+ <td class="nw">${s.disabled?`<span class="chip bad">Disabled</span>`:s.premium?`<span class="chip ok">Premium</span>`:`<span class="chip mute">Free</span>`}</td></tr>`).join("")}</tbody></table></div>`
+ :`<div class="empty">${f.q||f.grade||f.school?"No students match these filters.":"No students yet. They appear here as soon as they create an account."}</div>`}</div>
+ <div class="pager"><span>Page ${L.page} of ${pages}</span><div style="display:flex;gap:8px"><button class="btn ghost sm" ${L.page<=1?"disabled":""} onclick="A.f.page--;students()">← Previous</button><button class="btn ghost sm" ${L.page>=pages?"disabled":""} onclick="A.f.page++;students()">Next →</button></div></div>`)}
+function applyF(e){e&&e.preventDefault();A.f={q:$("#fq").value.trim(),grade:$("#fg").value,school:$("#fs").value,page:1};students();return false}
+async function exportCsv(){try{const f=A.f,r=await api("/admin/students.csv?"+new URLSearchParams({q:f.q,grade:f.grade,school:f.school}),{raw:true});if(!r.ok)throw new Error("Export failed");
+ const url=URL.createObjectURL(await r.blob()),a=document.createElement("a");a.href=url;a.download=`conceptlab-students-${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(url)}catch(x){toast(x.message)}}
+
+async function openStudent(id){let d;try{d=A.detail=await api("/admin/students/"+id)}catch(x){return toast(x.message)}const s=d.student,st=d.stats;
+ const last30=d.days.filter(x=>(new Date()-new Date(x+"T00:00:00"))/864e5<=30).length;
+ closeDrawer();const bg=document.createElement("div");bg.className="drawer-bg";bg.id="dr";bg.onclick=e=>{if(e.target===bg)closeDrawer()};
+ bg.innerHTML=`<div class="drawer" role="dialog" aria-modal="true" aria-label="Student details"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><span class="eyebrow">Student #${s.id}</span><button class="x" onclick="closeDrawer()" aria-label="Close">${ic("x")}</button></div>
+ <div class="person" style="margin-bottom:16px"><div class="av" style="width:56px;height:56px;font-size:22px;border-radius:16px">${initial(s)}</div><div style="min-width:0"><h2 class="hd" style="margin:0;font-size:24px">${esc(s.name)}</h2><small>${esc(s.email)}</small></div></div>
+ <div class="card"><dl class="kv"><dt>School</dt><dd>${esc(s.school)}</dd><dt>Class</dt><dd>Std ${esc(s.grade)} · ${esc(s.board)}</dd><dt>Language</dt><dd>${s.lang==="mr"?"Marathi":"English"}</dd><dt>Joined</dt><dd>${day(s.created)}</dd><dt>Last sign-in</dt><dd>${day(s.last_login)}</dd><dt>Last active</dt><dd>${ago(s.last_active)} · ${last30} active days in the last 30</dd><dt>Plan</dt><dd>${s.premium?`<span class="chip ok">Premium until ${day(s.valid_until)}</span>`:`<span class="chip mute">Free</span>`} ${s.disabled?`<span class="chip bad">Disabled</span>`:""}</dd></dl></div>
+ <div class="card"><h2>Progress</h2><p class="sub" style="margin:-8px 0 8px;font-size:14px">${st.completed} of ${st.total} topics completed · ${st.streak}-day streak</p>
+ ${st.subjects.map(x=>`<div class="hbar"><span class="t">${esc(x.name_en)}</span><div class="bar"><i style="width:${x.total?x.done/x.total*100:0}%"></i></div><span class="n">${x.done}/${x.total}</span></div>`).join("")}
+ ${st.revise.length?`<p class="eyebrow" style="margin:16px 0 6px">Needs revision (quiz under 70%)</p>${st.revise.map(r=>`<div style="display:flex;justify-content:space-between;font-size:14px;padding:4px 0"><span>${esc(r.title_en)}</span><span class="chip bad">${r.score}%</span></div>`).join("")}`:""}</div>
+ <form class="card form" onsubmit="return saveStudent(event,${s.id})"><h2 style="margin:0">Edit information</h2>
+ <label>Full name<input id="dn" value="${esc(s.name)}" maxlength="80" required></label><label>School name<input id="ds" value="${esc(s.school)}" maxlength="120" required></label>
+ <div class="two"><label>Class<select id="dg">${GRADES.map(g=>`<option value="${g}" ${s.grade===g?"selected":""}>Std ${g}</option>`).join("")}</select></label><label>Board<select id="db">${BOARDS.map(b=>`<option ${s.board===b?"selected":""}>${esc(b)}</option>`).join("")}</select></label></div>
+ <label>Language<select id="dl"><option value="en" ${s.lang==="en"?"selected":""}>English</option><option value="mr" ${s.lang==="mr"?"selected":""}>Marathi</option></select></label>
+ <label class="switch"><input type="checkbox" id="dd" ${s.disabled?"checked":""}> Disable this account (signs the student out and blocks sign-in)</label>
+ <div class="err" id="der"></div><button class="btn" id="dsave">Save changes</button></form>
+ <div class="card"><h2>Password</h2><p class="sub" style="font-size:14px;margin:-6px 0 12px">Students who forget their password can't reset it themselves yet. Make a temporary one here and give it to them; they can change it in their profile.</p>
+ <button class="btn ghost" id="rst" onclick="resetPw(${s.id})">${ic("key")} Reset password</button><div id="tmp"></div></div>
+ ${d.orders.length?`<div class="card"><h2>Orders</h2>${d.orders.map(o=>`<div style="display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-top:1px solid var(--line)"><span>${esc(o.plan)} · ₹${(o.amount/100).toLocaleString("en-IN")}</span><span><span class="chip ${o.status==="paid"?"ok":"mute"}">${esc(o.status)}</span> ${day(o.created)}</span></div>`).join("")}</div>`:""}</div>`;
+ document.body.append(bg);document.body.style.overflow="hidden";addEventListener("keydown",escClose)}
+function escClose(e){if(e.key==="Escape")closeDrawer()}
+function closeDrawer(){$("#dr")?.remove();document.body.style.overflow="";removeEventListener("keydown",escClose)}
+async function saveStudent(e,id){e.preventDefault();const b={name:$("#dn").value.trim(),school:$("#ds").value.trim(),grade:$("#dg").value,board:$("#db").value,lang:$("#dl").value,disabled:$("#dd").checked};
+ if(!b.name||!b.school){$("#der").textContent="Name and school are required";return false}
+ $("#dsave").disabled=true;try{await api("/admin/students/"+id,{method:"PUT",body:b});toast("✓ Student saved");await openStudent(id);if(location.hash.startsWith("#/students"))refreshList()}catch(x){$("#der").textContent=x.message;$("#dsave").disabled=false}return false}
+async function refreshList(){const sy=scrollY;const keep=$("#dr");keep?.remove();await students();if(keep){document.body.append(keep);document.body.style.overflow="hidden"}scrollTo(0,sy)}
+async function resetPw(id){if(!confirm("Make a new temporary password for this student? Their current password stops working and they are signed out."))return;
+ $("#rst").disabled=true;try{const r=await api(`/admin/students/${id}/reset-password`,{method:"POST"});
+ $("#tmp").innerHTML=`<div class="temp">Temporary password (shown only once):<br><code>${esc(r.password)}</code><br><button class="btn sm ghost" style="margin-top:6px" onclick="navigator.clipboard.writeText('${esc(r.password)}').then(()=>toast('Copied'))">Copy</button></div>`}catch(x){toast(x.message)}$("#rst").disabled=false}
+
+/* ---------- content ---------- */
+async function content(){const C=A.content=await api("/admin/content");
+ shell("content","Content",`<span class="eyebrow">Library</span><h1 class="big">Subjects and lessons</h1><p class="sub">Every topic with its English and Marathi videos. Upload a video to a topic, or replace one by uploading again in the same language.</p>
+ <div class="hint" style="margin-bottom:14px">On Render's free plan uploaded videos are stored on the server's temporary disk and disappear when it restarts. Keep your original files.</div>
+ ${C.map((s,si)=>`<details class="card subj" ${si===0?"open":""}><summary><div class="ico">${ic("book")}</div><h3>${esc(s.name_en)} <small style="color:var(--muted);font:500 14px 'DM Sans'">${esc(s.name_mr||"")}</small></h3><span class="chip">${s.chapters.reduce((n,c)=>n+c.topics.length,0)} topics</span></summary>
+ ${s.chapters.map(c=>`<div class="ch">Chapter ${c.number} · ${esc(c.title_en)}</div>${c.topics.map(t=>`<div class="trow"><div class="grow"><b>${esc(t.title_en)}</b><br><small>${esc(t.title_mr)} · ${t.questions} quiz question${t.questions===1?"":"s"}</small>
+ ${t.lessons.map(l=>`<div class="lesson-l">${ic("play")} ${l.lang==="mr"?"Marathi":"English"} video · <a href="/media/${esc(l.video)}" target="_blank" style="color:var(--brand)">open</a>${l.subs?" · subtitles":""}${l.note?" · note":""} · <button class="del" onclick="delLesson(${l.id})">Remove</button></div>`).join("")}</div>
+ <span class="chip ${t.lessons.some(l=>l.lang==="en")?"ok":"mute"}">EN</span><span class="chip ${t.lessons.some(l=>l.lang==="mr")?"ok":"mute"}">MR</span><button class="btn ghost sm" onclick="uploadForm(${t.id})">${ic("upload")} Upload</button></div>`).join("")}`).join("")}</details>`).join("")}`)}
+function uploadForm(tid){const t=A.content.flatMap(s=>s.chapters.flatMap(c=>c.topics.map(t=>({...t,s:s.name_en,c:c.number})))).find(x=>x.id===tid);
+ closeDrawer();const bg=document.createElement("div");bg.className="drawer-bg";bg.id="dr";bg.onclick=e=>{if(e.target===bg)closeDrawer()};
+ bg.innerHTML=`<div class="drawer" role="dialog" aria-modal="true" aria-label="Upload lesson"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><span class="eyebrow">Upload lesson</span><button class="x" onclick="closeDrawer()" aria-label="Close">${ic("x")}</button></div>
+ <h2 class="hd" style="margin:0 0 4px;font-size:24px">${esc(t.title_en)}</h2><p class="sub">${esc(t.s)} · Chapter ${t.c}</p>
+ <form class="card form" onsubmit="return doUpload(event,${tid})"><label>Language<select id="ul"><option value="en">English</option><option value="mr">Marathi</option></select></label>
+ <label>Video (.mp4 or .webm)<input id="uv" type="file" accept=".mp4,.webm" required></label><label>Subtitles (.vtt, optional)<input id="us" type="file" accept=".vtt"></label><label>Visual note (.pdf or image, optional)<input id="un" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
+ <div class="err" id="uer"></div><button class="btn" id="ugo">${ic("upload")} Upload lesson</button></form></div>`;
+ document.body.append(bg);document.body.style.overflow="hidden";addEventListener("keydown",escClose)}
+async function doUpload(e,tid){e.preventDefault();const v=$("#uv").files[0];if(!v){$("#uer").textContent="Choose a video file";return false}
+ const f=new FormData();f.append("lang",$("#ul").value);f.append("video",v);if($("#us").files[0])f.append("subs",$("#us").files[0]);if($("#un").files[0])f.append("note",$("#un").files[0]);
+ $("#ugo").disabled=true;$("#ugo").textContent="Uploading…";try{await api(`/topics/${tid}/lessons`,{method:"POST",body:f});closeDrawer();toast("✓ Lesson uploaded");content()}catch(x){$("#uer").textContent=x.message;$("#ugo").disabled=false;$("#ugo").textContent="Upload lesson"}return false}
+async function delLesson(id){if(!confirm("Remove this video from the topic?"))return;try{await api("/lessons/"+id,{method:"DELETE"});toast("Video removed");content()}catch(x){toast(x.message)}}
+
+/* ---------- import ---------- */
+const SAMPLE={subjects:[{name_en:"Mathematics Part 2",name_mr:"गणित भाग २",chapters:[{number:2,title_en:"Pythagoras Theorem",title_mr:"पायथागोरसचे प्रमेय",topics:[{title_en:"Pythagoras theorem and triplets",title_mr:"पायथागोरसचे प्रमेय व त्रिकूट",questions:[{q:{en:"Legs are 6 and 8. Hypotenuse?",mr:"बाजू 6 व 8 आहेत. कर्ण किती?"},options:{en:["10","12","14"],mr:["10","12","14"]},answer:0,explanation:{en:"36 + 64 = 100",mr:"36 + 64 = 100"}}]}]}]}]};
+function importView(){shell("import","Import",`<span class="eyebrow">Bulk add</span><h1 class="big">Import subjects and quizzes</h1><p class="sub">Paste a JSON manifest of subjects, chapters, topics and quiz questions. Importing again updates items with the same names; nothing is deleted.</p>
+ <div class="card form"><label>Manifest (JSON)<textarea id="man" spellcheck="false">${esc(JSON.stringify(SAMPLE,null,2))}</textarea></label><div class="err" id="ier"></div><div id="iok" class="ok-msg"></div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="igo" onclick="doImport()">${ic("upload")} Import manifest</button><button class="btn ghost" onclick="$('#man').value=JSON.stringify(SAMPLE,null,2)">Reset example</button></div></div>`)}
+async function doImport(){$("#ier").textContent="";$("#iok").textContent="";let m;try{m=JSON.parse($("#man").value)}catch(x){$("#ier").textContent="That isn't valid JSON: "+x.message;return}
+ $("#igo").disabled=true;try{const n=await api("/import",{method:"POST",body:m});$("#iok").textContent=`✓ Imported ${n.subjects} subject(s), ${n.chapters} chapter(s), ${n.topics} topic(s).`}catch(x){$("#ier").textContent=x.message}$("#igo").disabled=false}
+
+/* ---------- router ---------- */
+async function route(){if(!A.tok)return loginView();closeDrawer();const pg=(location.hash.split("/")[1]||"overview");
+ try{if(!A.ov&&pg!=="overview")A.ov=await api("/admin/overview");({overview,students,content,import:importView}[pg]||overview)()}catch(x){if(A.tok)toast(x.message)}}
+addEventListener("hashchange",route);
+(async()=>{if(!A.tok)return loginView();try{await api("/admin/check");route()}catch{signOut()}})();
 </script></body></html>

@@ -1,6 +1,11 @@
 # ConceptLab - Maharashtra SSC visual learning platform
 
-Student app (web), email-OTP login, profile, plans and purchase, admin upload, per-user progress and an optional AI tutor, in one FastAPI service.
+Student web app (installable), student accounts with a sign-up form (name, email, password, school, class, board, language), editable profile, plans and purchase, per-student progress, an optional AI tutor, and an admin dashboard (overview, student database with search/edit/CSV export/password reset, content and uploads), in one FastAPI service.
+
+## How it works
+- **Students:** welcome screen > *Create account* (all details required) or *Sign in* (email + password) > dashboard. Nothing else is reachable without an account. The profile page edits the same record; changes are saved straight to the database. Passwords are stored as salted PBKDF2 hashes. Forgotten passwords are reset by the admin (Students > student > Reset password).
+- **Admin:** `/admin.html`, password = `ADMIN_TOKEN`. Overview, Students, Content, Import.
+- **Database:** PostgreSQL when `DATABASE_URL` is set (Neon free tier works), otherwise `data/app.db` (SQLite) for local use. Tables are created on start; the main ones are `students`, `progress`, `activity`, `subs`, `orders` and the content tables.
 
 ## Run
     python -m venv venv && venv\Scripts\Activate.ps1      (Mac/Linux: source venv/bin/activate)
@@ -16,12 +21,12 @@ The student site is an installable web app. On Android/desktop Chrome or Edge an
 | Variable | Purpose |
 |---|---|
 | ADMIN_TOKEN, SECRET_KEY | Admin password and the key that signs login tokens. Always set both. If ADMIN_TOKEN is empty, a one-off password is printed in the server log; if SECRET_KEY is empty, a random key is used and everyone is signed out on each restart |
-| SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM | Sends the OTP email. Without SMTP_HOST the app is in dev mode: the code is printed in the server window and shown on the login screen |
+| DATABASE_URL | Postgres connection string (e.g. from Neon). Empty: local SQLite file in `data/` |
 | RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET | Real payments. Without them purchase runs in demo mode (no money moves) |
 | ANTHROPIC_API_KEY (+ TUTOR_MODEL) | Switches on the AI tutor |
 
 ## Before real students use it
-Turn off dev mode (set SMTP), set Razorpay keys, serve over HTTPS, change the default prices in app/auth.py, add Razorpay webhooks, and get parental-consent/privacy wording reviewed.
+Set DATABASE_URL, ADMIN_TOKEN and SECRET_KEY, set Razorpay keys, change the default prices in app/auth.py, add Razorpay webhooks, move lesson videos to permanent storage, and get parental-consent/privacy wording reviewed (students are minors; the app stores their name, email, school and class).
 
 ## Run with Docker
     cp .env.example .env      # then edit the values
@@ -34,8 +39,10 @@ GitHub Pages can't run this app (it needs a Python server), so run that image on
 
 ### Render
 `render.yaml` is a Render Blueprint. In the Render dashboard choose New > Blueprint, connect this GitHub repo, and fill in the variables it asks for (copy them from your local `.env`). Every push to `main` then redeploys.
-It uses the **free plan**, which has two limits: no persistent disk (accounts, progress and uploads reset on every restart or redeploy) and blocked outbound SMTP (leave `SMTP_HOST` empty, so the sign-in code is shown on screen and anyone can sign in as any email). Use it for testing only. For real students change `plan` to `starter`, uncomment the `disk` block and set the `SMTP_*` values.
+It uses the **free plan**, whose disk is temporary. Student data therefore goes to a free **Neon** Postgres database: create a project at neon.com, copy its connection string, and set it as `DATABASE_URL` on Render. Uploaded lesson videos still live on the temporary disk and disappear on restart. The free service sleeps after ~15 minutes idle (first visit then takes about a minute).
 
 ## Test
     pip install -r requirements.txt httpx
-    python tests/smoke_test.py
+    python tests/smoke_test.py                       # SQLite
+    $env:DATABASE_URL="postgresql://..."; python tests/smoke_test.py   # Postgres
+CI runs both (Postgres 16 service container).
