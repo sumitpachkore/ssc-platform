@@ -1,6 +1,7 @@
 """End-to-end smoke test. Runs on SQLite by default, or on Postgres when DATABASE_URL is set
 (CI runs both). Covers: sign-up with profile, sign-in, profile edit, password change,
-progress, the admin API (overview, students, CSV, edit, disable, reset) and the PWA files."""
+progress, content kept per class (Std 8/9/10), signed video links, the admin API (overview, students, CSV,
+edit, disable, reset, subjects/chapters/topics/quiz/upload) and the PWA files."""
 import os, sys, tempfile, uuid
 os.environ.setdefault("DATA_DIR", tempfile.mkdtemp())
 os.environ["ADMIN_TOKEN"] = "test-admin-token"
@@ -12,7 +13,8 @@ c = TestClient(app)
 A = {"X-Admin-Token": "test-admin-token"}
 h = c.get("/api/health").json(); assert h["ok"], h
 print("database:", h["db"])
-assert len(c.get("/api/tree").json()) >= 3, "demo content should load"
+assert c.get("/api/tree").status_code == 401, "content needs an account"
+assert c.get("/api/admin/content?grade=10", headers=A).json()["grades"]["10"]["subjects"] >= 3, "demo content should load"
 
 # --- sign-up validation and gate ---
 email = f"riya.{uuid.uuid4().hex[:8]}@example.com"
@@ -38,8 +40,17 @@ me = c.get("/api/me", headers=H).json()
 assert (me["name"], me["school"], me["grade"], me["lang"]) == ("Riya S. Patil", "New English School", "9", "mr"), me
 assert c.put("/api/me/lang", json={"lang": "en"}, headers=H).json()["lang"] == "en"
 
+# --- each class sees only its own content ---
+assert c.get("/api/tree", headers=H).json() == [], "the demo content is Std 10, so a Std 9 student sees none of it"
+std10_topic = c.get("/api/admin/content?grade=10", headers=A).json()["subjects"][0]["chapters"][0]["topics"][0]["id"]
+assert c.get(f"/api/topics/{std10_topic}", headers=H).status_code == 403
+assert c.post("/api/progress", json={"topic_id": std10_topic, "watched": 1}, headers=H).status_code == 403
+assert c.get("/api/stats", headers=H).json()["total"] == 0
+c.put("/api/me", json={"name": "Riya S. Patil", "school": "New English School", "grade": "10", "lang": "en"}, headers=H)
+assert len(c.get("/api/tree", headers=H).json()) >= 3
+
 # --- progress and stats ---
-tid = c.get("/api/tree").json()[0]["chapters"][0]["topics"][0]["id"]
+tid = c.get("/api/tree", headers=H).json()[0]["chapters"][0]["topics"][0]["id"]
 assert c.get(f"/api/topics/{tid}", headers=H).json()["locked"] is False
 assert c.post("/api/progress", json={"topic_id": tid, "watched": 1}, headers=H).status_code == 200
 assert c.post("/api/progress", json={"topic_id": tid, "score": 50}, headers=H).status_code == 200
@@ -58,7 +69,7 @@ assert c.get("/api/admin/overview").status_code == 401
 assert c.get("/api/admin/overview", headers={"X-Admin-Token": "nope"}).status_code == 401
 ov = c.get("/api/admin/overview", headers=A).json()
 assert ov["students"] >= 1 and ov["active_today"] >= 1 and ov["content"]["topics"] == 12, ov
-lst = c.get("/api/admin/students", params={"q": "riya", "grade": "9"}, headers=A).json()
+lst = c.get("/api/admin/students", params={"q": "riya", "grade": "10"}, headers=A).json()
 assert any(r["email"] == email for r in lst["rows"]), lst
 sid = next(r["id"] for r in lst["rows"] if r["email"] == email)
 assert c.get("/api/admin/students", params={"grade": "8", "q": email}, headers=A).json()["total"] == 0
@@ -72,7 +83,49 @@ c.put(f"/api/admin/students/{sid}", json={"name": "Riya Patil", "school": "New E
 temp = c.post(f"/api/admin/students/{sid}/reset-password", headers=A).json()["password"]
 assert c.post("/api/auth/login", json={"email": email, "password": "guavas2027"}).status_code == 400
 assert c.post("/api/auth/login", json={"email": email, "password": temp}).status_code == 200
-assert len(c.get("/api/admin/content", headers=A).json()) >= 3
+H = {"Authorization": f"Bearer {c.post('/api/auth/login', json={'email': email, 'password': temp}).json()['token']}"}
+
+# --- admin builds Std 9 content without any JSON ---
+assert c.post("/api/import", json={"subjects": []}, headers=A).status_code in (404, 405), "manifest import is gone"
+r = c.post("/api/admin/subjects", json={"grade": "9", "name_en": "Mathematics", "name_mr": "गणित"}, headers=A); assert r.status_code == 200, r.text
+sub9 = r.json()["id"]
+assert c.post("/api/admin/subjects", json={"grade": "9", "name_en": "mathematics"}, headers=A).status_code == 409, "same name twice in one class"
+r8 = c.post("/api/admin/subjects", json={"grade": "8", "name_en": "Mathematics"}, headers=A); assert r8.status_code == 200, "another class may reuse the name"
+assert c.delete(f"/api/admin/subjects/{r8.json()['id']}", headers=A).status_code == 200
+assert c.post("/api/admin/subjects", json={"grade": "7", "name_en": "X"}, headers=A).status_code == 400
+ch9 = c.post(f"/api/admin/subjects/{sub9}/chapters", json={"title_en": "Sets"}, headers=A).json()["id"]
+assert c.post(f"/api/admin/subjects/{sub9}/chapters", json={"number": 1, "title_en": "Again"}, headers=A).status_code == 409
+assert c.put(f"/api/admin/chapters/{ch9}", json={"number": 1, "title_en": "Sets and Venn diagrams"}, headers=A).status_code == 200
+t9 = c.post(f"/api/admin/chapters/{ch9}/topics", json={"title_en": "Union of sets"}, headers=A).json()["id"]
+assert c.put(f"/api/admin/topics/{t9}", json={"title_en": "Union and intersection"}, headers=A).status_code == 200
+q = {"q": {"en": "A = {1,2}, B = {2,3}. A ∪ B?"}, "options": {"en": ["{2}", "{1,2,3}", "{1,3}", "{}"]}, "answer": 1}
+assert c.put(f"/api/admin/topics/{t9}/questions", json={"questions": [{**q, "answer": 9}]}, headers=A).status_code == 400
+assert c.put(f"/api/admin/topics/{t9}/questions", json={"questions": [q]}, headers=A).json()["questions"] == 1
+up = c.post(f"/api/topics/{t9}/lessons", data={"lang": "en"}, files={"video": ("sets.mp4", b"0" * 2048, "video/mp4")}, headers=A).json()
+assert up["grade"] == "9", up
+ac = c.get("/api/admin/content?grade=9", headers=A).json()
+assert ac["grades"]["9"] == {"subjects": 1, "topics": 1, "lessons": 1}, ac["grades"]
+lesson = ac["subjects"][0]["chapters"][0]["topics"][0]["lessons"][0]; fname = lesson["video"]
+assert c.get(lesson["video_url"]).status_code == 200 and c.get(lesson["video_url"], headers={"Range": "bytes=0-99"}).status_code == 206
+assert c.get(f"/media/{fname}").status_code == 403, "unsigned video link"
+assert c.get(lesson["video_url"].replace("&s=", "&s=0")).status_code == 403, "tampered video link"
+# Std 10 student (Riya) can't reach the Std 9 lesson; a Std 9 student can
+assert c.get(f"/api/topics/{t9}", headers=H).status_code == 403
+assert all(s["name_en"] != "Mathematics" or s["id"] != sub9 for s in c.get("/api/tree", headers=H).json())
+r9 = c.post("/api/auth/register", json={**base, "email": f"aarav.{uuid.uuid4().hex[:8]}@example.com", "grade": "9"}).json()
+H9 = {"Authorization": f"Bearer {r9['token']}"}
+tree9 = c.get("/api/tree", headers=H9).json()
+assert [s["id"] for s in tree9] == [sub9] and tree9[0]["chapters"][0]["topics"][0]["langs"] == "en", tree9
+tp = c.get(f"/api/topics/{t9}", headers=H9).json()
+assert tp["title_en"] == "Union and intersection" and len(tp["questions"]) == 1 and c.get(tp["lessons"][0]["video_url"]).status_code == 200, tp
+assert c.get(f"/api/topics/{std10_topic}", headers=H9).status_code == 403
+assert c.post("/api/progress", json={"topic_id": t9, "watched": 1}, headers=H9).status_code == 200
+assert c.get("/api/stats", headers=H9).json()["completed"] == 1
+# deleting a subject removes its chapters, topics, videos (files too) and progress
+assert c.delete(f"/api/admin/subjects/{sub9}", headers=A).status_code == 200
+assert c.get("/api/tree", headers=H9).json() == [] and c.get("/api/stats", headers=H9).json()["total"] == 0
+assert c.get(lesson["video_url"]).status_code == 404, "video file deleted with its subject"
+assert c.get(f"/api/topics/{t9}", headers=H9).status_code == 404
 
 # --- pages and installable-app files ---
 assert c.get("/").status_code == 200 and c.get("/admin.html").status_code == 200

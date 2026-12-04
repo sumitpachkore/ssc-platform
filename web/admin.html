@@ -74,6 +74,17 @@ td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}tbody 
 .ok-msg{color:var(--ok);font-weight:600;font-size:14px}
 .login{min-height:100vh;display:grid;place-items:center;padding:20px}.login .card{width:100%;max-width:430px;padding:32px}
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;z-index:40}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.tab{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;display:grid;gap:2px;color:var(--ink)}.tab b{font:700 19px Outfit,sans-serif}.tab small{color:var(--muted);font-size:13px}
+.tab.on{border:2px solid var(--brand);background:var(--tint);padding:13px 15px}.tab.on b{color:var(--brand)}
+.scope{display:flex;gap:12px;align-items:flex-start;background:#eafaf3;border:1px solid #bfeedd;color:#0f5132;border-radius:14px;padding:12px 16px;font-size:14px}.scope svg{margin-top:1px}
+.crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--muted);margin-bottom:14px}.crumb .sep{opacity:.6}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.lnk{border:0;background:none;color:var(--brand);font-weight:700;font-size:13px;padding:4px 6px;border-radius:8px}.lnk:hover{background:var(--tint)}.lnk.bad{color:var(--bad)}.lnk.bad:hover{background:var(--badbg)}
+.chap{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:4px 14px}.chap-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0}
+.chap .trow:first-of-type{border-top:1px solid var(--line)}
+.note{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px;margin:0}
+.opt{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center}.opt input[type=radio]{width:20px;height:20px;accent-color:var(--ok)}
+.qcard{margin-bottom:14px}
 .only-m{display:none!important}.app>div{min-width:0}.nw{white-space:nowrap}
 @media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
 @media(max-width:860px){
@@ -81,7 +92,7 @@ td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}tbody 
  aside{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:10;border-top:1px solid var(--line);border-right:0}
  aside .logo,.side-card,nav .eyebrow{display:none}nav{display:flex;width:100%;justify-content:space-around}nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px}
  .top{padding:12px 16px}main{padding:20px 16px 110px}.two{grid-template-columns:1fr}
- .hide-m{display:none}.only-m{display:block!important}.tools select{flex:1}
+ .hide-m{display:none}.only-m{display:block!important}.opt{grid-template-columns:auto 1fr}.opt input[data-k^=omr]{grid-column:2}.tab{padding:10px 12px}.tab small{font-size:12px}.tools select{flex:1}
 }
 @media(max-width:520px){.stats{grid-template-columns:1fr}}
 </style></head><body><div id="root"></div>
@@ -109,7 +120,7 @@ async function doLogin(e){e.preventDefault();A.tok=$("#tk").value;$("#go").disab
 function signOut(){sessionStorage.removeItem("adminTok");A.tok="";loginView()}
 
 /* ---------- shell ---------- */
-function shell(nav,title,body){const items=[["overview","home","Overview"],["students","users","Students"],["content","book","Content"],["import","upload","Import"]];
+function shell(nav,title,body){const items=[["overview","home","Overview"],["students","users","Students"],["content","book","Content"]];
  $("#root").innerHTML=`<div class="app"><aside><div class="logo"><div class="mark">${ic("spark")}</div>ConceptLab</div><nav><div class="eyebrow" style="margin:0 12px 8px">Admin</div>${items.map(([k,i,l])=>`<a href="#/${k}" class="${nav===k?"on":""}">${ic(i)}<span>${l}</span></a>`).join("")}</nav>
  <div class="side-card">${ic("db")}<b>${A.ov?.db==="postgres"?"Postgres database":"Local database"}</b>${A.ov?.db==="postgres"?"Student records are stored safely.":"SQLite file. On Render free it resets on restart: set DATABASE_URL."}</div></aside>
  <div><div class="top"><div><span class="eyebrow">ConceptLab admin</span><b>${title}</b></div><div class="right"><a class="btn ghost sm hide-m" href="/" target="_blank">Student app</a><button class="btn ghost sm" onclick="signOut()" aria-label="Sign out">${ic("out")}<span class="hide-m">Sign out</span></button></div></div><main>${body}</main></div></div>`;scrollTo(0,0)}
@@ -127,8 +138,8 @@ async function overview(){const o=A.ov=await api("/admin/overview");
  <h2 style="margin-top:22px">Top schools</h2>${o.top_schools.length?o.top_schools.map(s=>`<a class="hbar" style="text-decoration:none" href="#/students" onclick="A.f={q:'',grade:'',school:${esc(JSON.stringify(s.school))},page:1}"><span class="t" title="${esc(s.school)}">${esc(s.school)}</span><div class="bar"><i style="width:${s.n/smax*100}%"></i></div><span class="n">${s.n}</span></a>`).join(""):`<p class="sub">No students yet.</p>`}</div></div>
  <div class="grid2" style="margin-top:14px"><div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Newest students</h2><a href="#/students" style="color:var(--brand);font-weight:700;text-decoration:none;font-size:14px">View all →</a></div>
  ${o.recent.length?o.recent.map(s=>`<div class="person" style="padding:9px 0;cursor:pointer" onclick="openStudent(${s.id})"><div class="av">${initial(s)}</div><div style="min-width:0;flex:1"><b>${esc(s.name)}</b><small>${esc(s.school)} · Std ${esc(s.grade)}</small></div><small style="color:var(--muted)">${day(s.created)}</small></div>`).join(""):`<p class="sub">When students create accounts, they appear here.</p>`}</div>
- <div class="card"><h2>Content</h2><div class="stats" style="grid-template-columns:1fr 1fr;margin:0">${[["Subjects",o.content.subjects],["Chapters",o.content.chapters],["Topics",o.content.topics],["Videos",o.content.lessons]].map(([l,n])=>`<div><div class="n" style="font:800 26px Outfit,sans-serif">${n}</div><small style="color:var(--muted)">${l}</small></div>`).join("")}</div>
- <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><a class="btn sm" href="#/content">${ic("book")} Manage content</a><a class="btn ghost sm" href="#/import">${ic("upload")} Import</a></div></div></div>`)}
+ <div class="card"><h2>Content by class</h2>${GRADES.map(g=>{const k=o.content_by_grade[g]||{};return `<a class="hbar" style="grid-template-columns:70px 1fr auto;text-decoration:none" href="#/content" onclick="A.cg='${g}';sessionStorage.adminGrade='${g}'"><b>Std ${g}</b><span style="color:var(--muted)">${k.subjects||0} subjects · ${k.topics||0} topics</span><span class="chip ${k.lessons?"ok":"mute"}">${k.lessons||0} videos</span></a>`}).join("")}
+ <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><a class="btn sm" href="#/content">${ic("book")} Manage content</a></div></div></div>`)}
 
 /* ---------- students ---------- */
 async function students(){const f=A.f,qs=new URLSearchParams({q:f.q,grade:f.grade,school:f.school,page:f.page,per:25});const L=A.list=await api("/admin/students?"+qs);
@@ -177,38 +188,97 @@ async function resetPw(id){if(!confirm("Make a new temporary password for this s
  $("#rst").disabled=true;try{const r=await api(`/admin/students/${id}/reset-password`,{method:"POST"});
  $("#tmp").innerHTML=`<div class="temp">Temporary password (shown only once):<br><code>${esc(r.password)}</code><br><button class="btn sm ghost" style="margin-top:6px" onclick="navigator.clipboard.writeText('${esc(r.password)}').then(()=>toast('Copied'))">Copy</button></div>`}catch(x){toast(x.message)}$("#rst").disabled=false}
 
-/* ---------- content ---------- */
-async function content(){const C=A.content=await api("/admin/content");
- shell("content","Content",`<span class="eyebrow">Library</span><h1 class="big">Subjects and lessons</h1><p class="sub">Every topic with its English and Marathi videos. Upload a video to a topic, or replace one by uploading again in the same language.</p>
- <div class="hint" style="margin-bottom:14px">On Render's free plan uploaded videos are stored on the server's temporary disk and disappear when it restarts. Keep your original files.</div>
- ${C.map((s,si)=>`<details class="card subj" ${si===0?"open":""}><summary><div class="ico">${ic("book")}</div><h3>${esc(s.name_en)} <small style="color:var(--muted);font:500 14px 'DM Sans'">${esc(s.name_mr||"")}</small></h3><span class="chip">${s.chapters.reduce((n,c)=>n+c.topics.length,0)} topics</span></summary>
- ${s.chapters.map(c=>`<div class="ch">Chapter ${c.number} · ${esc(c.title_en)}</div>${c.topics.map(t=>`<div class="trow"><div class="grow"><b>${esc(t.title_en)}</b><br><small>${esc(t.title_mr)} · ${t.questions} quiz question${t.questions===1?"":"s"}</small>
- ${t.lessons.map(l=>`<div class="lesson-l">${ic("play")} ${l.lang==="mr"?"Marathi":"English"} video · <a href="/media/${esc(l.video)}" target="_blank" style="color:var(--brand)">open</a>${l.subs?" · subtitles":""}${l.note?" · note":""} · <button class="del" onclick="delLesson(${l.id})">Remove</button></div>`).join("")}</div>
- <span class="chip ${t.lessons.some(l=>l.lang==="en")?"ok":"mute"}">EN</span><span class="chip ${t.lessons.some(l=>l.lang==="mr")?"ok":"mute"}">MR</span><button class="btn ghost sm" onclick="uploadForm(${t.id})">${ic("upload")} Upload</button></div>`).join("")}`).join("")}</details>`).join("")}`)}
-function uploadForm(tid){const t=A.content.flatMap(s=>s.chapters.flatMap(c=>c.topics.map(t=>({...t,s:s.name_en,c:c.number})))).find(x=>x.id===tid);
- closeDrawer();const bg=document.createElement("div");bg.className="drawer-bg";bg.id="dr";bg.onclick=e=>{if(e.target===bg)closeDrawer()};
- bg.innerHTML=`<div class="drawer" role="dialog" aria-modal="true" aria-label="Upload lesson"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><span class="eyebrow">Upload lesson</span><button class="x" onclick="closeDrawer()" aria-label="Close">${ic("x")}</button></div>
- <h2 class="hd" style="margin:0 0 4px;font-size:24px">${esc(t.title_en)}</h2><p class="sub">${esc(t.s)} · Chapter ${t.c}</p>
- <form class="card form" onsubmit="return doUpload(event,${tid})"><label>Language<select id="ul"><option value="en">English</option><option value="mr">Marathi</option></select></label>
+/* ---------- content (one class at a time) ---------- */
+A.cg=sessionStorage.adminGrade||"10";A.open=new Set();A.openFor=null;
+const CG=()=>A.content.grade,plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+const nTopics=s=>s.chapters.reduce((n,c)=>n+c.topics.length,0),nVideos=s=>s.chapters.reduce((n,c)=>n+c.topics.reduce((m,t)=>m+t.lessons.length,0),0);
+function findCtx(kind,id){for(const s of A.content.subjects){if(kind==="s"&&s.id===id)return{s};for(const c of s.chapters){if(kind==="c"&&c.id===id)return{s,c};for(const t of c.topics)if(kind==="t"&&t.id===id)return{s,c,t}}}return{}}
+const crumb=(...p)=>`<div class="crumb"><span class="chip">Std ${CG()}</span>${p.filter(Boolean).map(x=>`<span class="sep">›</span><span>${esc(x)}</span>`).join("")}</div>`;
+async function content(g){if(typeof g==="string"){A.cg=g;sessionStorage.adminGrade=g}const sy=g===undefined?0:scrollY;
+ const C=A.content=await api("/admin/content?grade="+A.cg);
+ if(A.openFor!==C.grade){A.openFor=C.grade;A.open=new Set(C.subjects.length?[C.subjects[0].id]:[])}
+ shell("content","Content",`<span class="eyebrow">Library</span><h1 class="big">Content by class</h1><p class="sub">Each class has its own subjects, chapters, topics, videos and quizzes. Pick a class first, then add or change what its students see.</p>
+ <div class="tabs" role="tablist" aria-label="Class">${GRADES.map(x=>{const k=C.grades[x]||{};return `<button role="tab" aria-selected="${x===C.grade}" class="tab ${x===C.grade?"on":""}" onclick="content('${x}')"><b>Std ${x}</b><small>${plural(k.subjects||0,"subject")} · ${plural(k.lessons||0,"video")}</small></button>`}).join("")}</div>
+ <div class="scope">${ic("users")}<div><b>You are editing Std ${C.grade}.</b> Everything below is shown only to Std ${C.grade} students (${plural(C.students,"student")} right now). Students in other classes never see it.</div></div>
+ <div class="tools" style="justify-content:space-between;margin-top:22px"><h2 class="hd" style="margin:0;font-size:22px">Std ${C.grade} subjects</h2><button class="btn" onclick="subjectForm()">${ic("new")} Add subject</button></div>
+ ${C.subjects.length?C.subjects.map(subjectCard).join(""):`<div class="card empty"><div class="ico" style="margin:0 auto 12px">${ic("book")}</div><b style="color:var(--ink);font-size:17px">Std ${C.grade} has no subjects yet</b><p style="margin:6px 0 16px">Add a subject, then its chapters and topics, then upload a video to each topic.</p><button class="btn" onclick="subjectForm()">${ic("new")} Add the first subject</button></div>`}
+ <p class="hint" style="margin-top:14px">Videos are kept on the server's disk. On Render's free plan that disk is wiped when the server restarts, so keep your original files.</p>`);scrollTo(0,sy)}
+function subjectCard(s){return `<details class="card subj" ${A.open.has(s.id)||!s.chapters.length?"open":""} ontoggle="this.open?A.open.add(${s.id}):A.open.delete(${s.id})"><summary><div class="ico">${ic("book")}</div><h3>${esc(s.name_en)} ${s.name_mr&&s.name_mr!==s.name_en?`<small style="color:var(--muted);font:500 14px 'DM Sans'">${esc(s.name_mr)}</small>`:""}</h3>
+ <span class="chip hide-m">${plural(s.chapters.length,"chapter")} · ${plural(nTopics(s),"topic")}</span><span class="acts"><button class="btn ghost sm" onclick="event.preventDefault();subjectForm(${s.id})">Edit</button><button class="btn danger sm" onclick="event.preventDefault();delSubject(${s.id})">Delete</button></span></summary>
+ ${s.chapters.map(c=>chapterBlock(s,c)).join("")||`<p class="sub" style="margin:16px 0 0">No chapters yet. Add the first chapter of ${esc(s.name_en)}.</p>`}
+ <button class="btn ghost sm" style="margin-top:14px" onclick="chapterForm(${s.id})">${ic("new")} Add chapter</button></details>`}
+function chapterBlock(s,c){return `<div class="chap"><div class="chap-h"><b>Chapter ${c.number} · ${esc(c.title_en)}</b><span class="acts"><button class="lnk" onclick="topicForm(${c.id})">+ Add topic</button><button class="lnk" onclick="chapterForm(${s.id},${c.id})">Edit</button><button class="lnk bad" onclick="delChapter(${c.id})">Delete</button></span></div>
+ ${c.topics.map(topicRow).join("")||`<div class="trow"><small>No topics yet. <button class="lnk" onclick="topicForm(${c.id})">Add a topic</button></small></div>`}</div>`}
+function topicRow(t){const has=l=>t.lessons.some(x=>x.lang===l);
+ return `<div class="trow"><div class="grow"><b>${esc(t.title_en)}</b><br><small>${t.title_mr&&t.title_mr!==t.title_en?esc(t.title_mr)+" · ":""}${plural(t.questions.length,"quiz question")}</small>
+ ${t.lessons.map(l=>`<div class="lesson-l">${ic("play")} ${l.lang==="mr"?"Marathi":"English"} video · <a href="${esc(l.video_url)}" target="_blank" rel="noopener" style="color:var(--brand)">open</a>${l.subs?" · subtitles":""}${l.note?" · note":""} · <button class="del" onclick="delLesson(${l.id})">Remove</button></div>`).join("")}</div>
+ <span class="chip ${has("en")?"ok":"mute"}" title="English video ${has("en")?"uploaded":"missing"}">EN</span><span class="chip ${has("mr")?"ok":"mute"}" title="Marathi video ${has("mr")?"uploaded":"missing"}">MR</span>
+ <button class="btn sm" onclick="uploadForm(${t.id})">${ic("upload")} Video</button><button class="btn ghost sm" onclick="quizForm(${t.id})">Quiz</button><button class="btn ghost sm" onclick="topicForm(null,${t.id})">Edit</button><button class="btn danger sm" onclick="delTopic(${t.id})">Delete</button></div>`}
+
+function drawer(label,html){closeDrawer();const bg=document.createElement("div");bg.className="drawer-bg";bg.id="dr";bg.onclick=e=>{if(e.target===bg)closeDrawer()};
+ bg.innerHTML=`<div class="drawer" role="dialog" aria-modal="true" aria-label="${esc(label)}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><span class="eyebrow">${esc(label)}</span><button class="x" onclick="closeDrawer()" aria-label="Close">${ic("x")}</button></div>${html}</div>`;
+ document.body.append(bg);document.body.style.overflow="hidden";addEventListener("keydown",escClose);bg.querySelector("form input:not([type=file]):not([type=radio])")?.focus()}
+async function send(e,path,method,body,msg){e&&e.preventDefault();const b=$("#fgo");b.disabled=true;$("#fer").textContent="";
+ try{await api(path,{method,body});closeDrawer();toast("✓ "+msg);await content(A.cg)}catch(x){$("#fer").textContent=x.message;b.disabled=false}return false}
+const fv=id=>$(id).value.trim();
+function subjectForm(id){const s=id?findCtx("s",id).s:null,g=CG();
+ drawer(s?"Edit subject":"Add subject",`<h2 class="hd" style="margin:0 0 8px;font-size:24px">${s?"Edit subject":`New Std ${g} subject`}</h2>${crumb(s?.name_en)}
+ <form class="card form" onsubmit="return send(event,'/admin/subjects${s?"/"+s.id:""}','${s?"PUT":"POST"}',{grade:'${g}',name_en:fv('#fen'),name_mr:fv('#fmr')},'${s?"Subject saved":`Subject added to Std ${g}`}')">
+ <label>Subject name in English<input id="fen" required maxlength="120" value="${esc(s?.name_en)}" placeholder="e.g. Science Part 1"></label>
+ <label>Subject name in Marathi (optional)<input id="fmr" maxlength="120" value="${esc(s&&s.name_mr!==s.name_en?s.name_mr:"")}" placeholder="e.g. विज्ञान भाग १"></label>
+ <p class="note">${ic("users")} Only Std ${g} students will see this subject.</p><div class="err" id="fer"></div><button class="btn" id="fgo">${s?"Save changes":"Add subject"}</button></form>`)}
+function chapterForm(sid,cid){const {s}=findCtx("s",sid),c=cid?findCtx("c",cid).c:null,next=Math.max(0,...s.chapters.map(x=>x.number))+1;
+ drawer(c?"Edit chapter":"Add chapter",`<h2 class="hd" style="margin:0 0 8px;font-size:24px">${c?"Edit chapter":"New chapter"}</h2>${crumb(s.name_en)}
+ <form class="card form" onsubmit="return send(event,'${c?"/admin/chapters/"+c.id:`/admin/subjects/${s.id}/chapters`}','${c?"PUT":"POST"}',{number:+fv('#fno')||null,title_en:fv('#fen'),title_mr:fv('#fmr')},'${c?"Chapter saved":"Chapter added"}')">
+ <label>Chapter number<input id="fno" type="number" min="1" max="999" required value="${c?c.number:next}" style="max-width:140px"></label>
+ <label>Chapter name in English<input id="fen" required maxlength="160" value="${esc(c?.title_en)}" placeholder="e.g. Chemical Reactions and Equations"></label>
+ <label>Chapter name in Marathi (optional)<input id="fmr" maxlength="160" value="${esc(c&&c.title_mr!==c.title_en?c.title_mr:"")}"></label>
+ <div class="err" id="fer"></div><button class="btn" id="fgo">${c?"Save changes":"Add chapter"}</button></form>`)}
+function topicForm(cid,tid){const x=tid?findCtx("t",tid):findCtx("c",cid),t=x.t;
+ drawer(t?"Edit topic":"Add topic",`<h2 class="hd" style="margin:0 0 8px;font-size:24px">${t?"Edit topic":"New topic"}</h2>${crumb(x.s.name_en,`Chapter ${x.c.number} · ${x.c.title_en}`)}
+ <form class="card form" onsubmit="return send(event,'${t?"/admin/topics/"+t.id:`/admin/chapters/${x.c.id}/topics`}','${t?"PUT":"POST"}',{title_en:fv('#fen'),title_mr:fv('#fmr')},'${t?"Topic saved":"Topic added"}')">
+ <label>Topic name in English<input id="fen" required maxlength="160" value="${esc(t?.title_en)}" placeholder="e.g. Balancing equations"></label>
+ <label>Topic name in Marathi (optional)<input id="fmr" maxlength="160" value="${esc(t&&t.title_mr!==t.title_en?t.title_mr:"")}"></label>
+ ${t?"":`<p class="note">Next, upload the topic's video and add quiz questions from the topic's row.</p>`}<div class="err" id="fer"></div><button class="btn" id="fgo">${t?"Save changes":"Add topic"}</button></form>`)}
+
+async function del(path,msg,q){if(!confirm(q))return;try{await api(path,{method:"DELETE"});toast(msg);await content(A.cg)}catch(x){toast(x.message)}}
+const gone="\n\nStudents' progress on these topics is deleted too. This can't be undone.";
+function delSubject(id){const {s}=findCtx("s",id);del("/admin/subjects/"+id,"Subject deleted",`Delete the subject "${s.name_en}" from Std ${CG()}?\n\nThis also deletes its ${plural(s.chapters.length,"chapter")}, ${plural(nTopics(s),"topic")}, ${plural(nVideos(s),"video")} and quizzes.`+gone)}
+function delChapter(id){const {s,c}=findCtx("c",id),v=c.topics.reduce((n,t)=>n+t.lessons.length,0);del("/admin/chapters/"+id,"Chapter deleted",`Delete Chapter ${c.number} "${c.title_en}" from ${s.name_en} (Std ${CG()})?\n\nThis also deletes its ${plural(c.topics.length,"topic")}, ${plural(v,"video")} and quizzes.`+gone)}
+function delTopic(id){const {t}=findCtx("t",id);del("/admin/topics/"+id,"Topic deleted",`Delete the topic "${t.title_en}" (Std ${CG()})?\n\nThis also deletes its ${plural(t.lessons.length,"video")} and ${plural(t.questions.length,"quiz question")}.`+gone)}
+function delLesson(id){del("/lessons/"+id,"Video removed","Remove this video from the topic? The file is deleted from the server.")}
+
+function uploadForm(tid){const {s,c,t}=findCtx("t",tid),g=CG();
+ drawer("Upload video",`<h2 class="hd" style="margin:0 0 8px;font-size:24px">${esc(t.title_en)}</h2>${crumb(s.name_en,`Chapter ${c.number} · ${c.title_en}`,t.title_en)}
+ <div class="scope" style="margin:14px 0">${ic("users")}<div>This video will be shown <b>only to Std ${g} students</b>. For another class, close this and choose that class at the top of the Content page.</div></div>
+ <form class="card form" onsubmit="return doUpload(event,${tid})"><label>Language of the video<select id="ul"><option value="en">English</option><option value="mr">Marathi</option></select></label>
  <label>Video (.mp4 or .webm)<input id="uv" type="file" accept=".mp4,.webm" required></label><label>Subtitles (.vtt, optional)<input id="us" type="file" accept=".vtt"></label><label>Visual note (.pdf or image, optional)<input id="un" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
- <div class="err" id="uer"></div><button class="btn" id="ugo">${ic("upload")} Upload lesson</button></form></div>`;
- document.body.append(bg);document.body.style.overflow="hidden";addEventListener("keydown",escClose)}
+ <p class="note">Uploading again in the same language replaces the old video.</p><div class="err" id="uer"></div><button class="btn" id="ugo">${ic("upload")} Upload to Std ${g}</button></form>`)}
 async function doUpload(e,tid){e.preventDefault();const v=$("#uv").files[0];if(!v){$("#uer").textContent="Choose a video file";return false}
  const f=new FormData();f.append("lang",$("#ul").value);f.append("video",v);if($("#us").files[0])f.append("subs",$("#us").files[0]);if($("#un").files[0])f.append("note",$("#un").files[0]);
- $("#ugo").disabled=true;$("#ugo").textContent="Uploading…";try{await api(`/topics/${tid}/lessons`,{method:"POST",body:f});closeDrawer();toast("✓ Lesson uploaded");content()}catch(x){$("#uer").textContent=x.message;$("#ugo").disabled=false;$("#ugo").textContent="Upload lesson"}return false}
-async function delLesson(id){if(!confirm("Remove this video from the topic?"))return;try{await api("/lessons/"+id,{method:"DELETE"});toast("Video removed");content()}catch(x){toast(x.message)}}
+ const b=$("#ugo"),label=b.innerHTML;b.disabled=true;b.textContent="Uploading…";
+ try{const r=await api(`/topics/${tid}/lessons`,{method:"POST",body:f});closeDrawer();toast(`✓ Video uploaded for Std ${r.grade} students`);await content(A.cg)}catch(x){$("#uer").textContent=x.message;b.disabled=false;b.innerHTML=label}return false}
 
-/* ---------- import ---------- */
-const SAMPLE={subjects:[{name_en:"Mathematics Part 2",name_mr:"गणित भाग २",chapters:[{number:2,title_en:"Pythagoras Theorem",title_mr:"पायथागोरसचे प्रमेय",topics:[{title_en:"Pythagoras theorem and triplets",title_mr:"पायथागोरसचे प्रमेय व त्रिकूट",questions:[{q:{en:"Legs are 6 and 8. Hypotenuse?",mr:"बाजू 6 व 8 आहेत. कर्ण किती?"},options:{en:["10","12","14"],mr:["10","12","14"]},answer:0,explanation:{en:"36 + 64 = 100",mr:"36 + 64 = 100"}}]}]}]}]};
-function importView(){shell("import","Import",`<span class="eyebrow">Bulk add</span><h1 class="big">Import subjects and quizzes</h1><p class="sub">Paste a JSON manifest of subjects, chapters, topics and quiz questions. Importing again updates items with the same names; nothing is deleted.</p>
- <div class="card form"><label>Manifest (JSON)<textarea id="man" spellcheck="false">${esc(JSON.stringify(SAMPLE,null,2))}</textarea></label><div class="err" id="ier"></div><div id="iok" class="ok-msg"></div>
- <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="igo" onclick="doImport()">${ic("upload")} Import manifest</button><button class="btn ghost" onclick="$('#man').value=JSON.stringify(SAMPLE,null,2)">Reset example</button></div></div>`)}
-async function doImport(){$("#ier").textContent="";$("#iok").textContent="";let m;try{m=JSON.parse($("#man").value)}catch(x){$("#ier").textContent="That isn't valid JSON: "+x.message;return}
- $("#igo").disabled=true;try{const n=await api("/import",{method:"POST",body:m});$("#iok").textContent=`✓ Imported ${n.subjects} subject(s), ${n.chapters} chapter(s), ${n.topics} topic(s).`}catch(x){$("#ier").textContent=x.message}$("#igo").disabled=false}
+/* quiz editor */
+function quizForm(tid){const {s,c,t}=findCtx("t",tid);A.quiz=JSON.parse(JSON.stringify(t.questions));
+ drawer("Quiz",`<h2 class="hd" style="margin:0 0 8px;font-size:24px">Quiz: ${esc(t.title_en)}</h2>${crumb(s.name_en,`Chapter ${c.number}`,t.title_en)}
+ <p class="sub" style="margin:12px 0">Students answer these after watching. Tick the circle next to the correct option. Marathi fields are optional.</p><div id="qz"></div>
+ <button class="btn ghost" style="width:100%;margin-bottom:14px" onclick="qAdd()">${ic("new")} Add question</button><div class="err" id="fer"></div><button class="btn" id="fgo" style="width:100%" onclick="qSave(${tid})">Save quiz</button>`);qDraw()}
+function qRead(){document.querySelectorAll("#qz .qcard").forEach((el,i)=>{const v=k=>el.querySelector(`[data-k="${k}"]`).value,q=A.quiz[i],r=el.querySelector("input[type=radio]:checked");
+ q.q={en:v("qen"),mr:v("qmr")};q.options={en:[0,1,2,3].map(j=>v("oen"+j)),mr:[0,1,2,3].map(j=>v("omr"+j))};q.answer=r?+r.value:-1;q.explanation={en:v("een"),mr:v("emr")}})}
+function qDraw(){$("#qz").innerHTML=A.quiz.length?A.quiz.map((q,i)=>{const en=q.options?.en||[],mr=q.options?.mr||[];
+ return `<div class="card qcard form"><div style="display:flex;justify-content:space-between;align-items:center"><b>Question ${i+1}</b><button class="lnk bad" onclick="qDel(${i})">Remove</button></div>
+ <label>Question<input data-k="qen" value="${esc(q.q?.en)}" placeholder="Question in English"></label><input data-k="qmr" value="${esc(q.q?.mr)}" placeholder="प्रश्न मराठीत (optional)" aria-label="Question in Marathi">
+ <div class="eyebrow">Options (tick the correct one)</div>
+ ${[0,1,2,3].map(j=>`<div class="opt"><input type="radio" name="ans${i}" value="${j}" ${q.answer===j?"checked":""} aria-label="Option ${j+1} is correct"><input data-k="oen${j}" placeholder="Option ${j+1}" value="${esc(en[j])}"><input data-k="omr${j}" placeholder="मराठी (optional)" value="${esc(mr[j])}"></div>`).join("")}
+ <label>Explanation shown after answering (optional)<input data-k="een" value="${esc(q.explanation?.en)}"></label><input data-k="emr" value="${esc(q.explanation?.mr)}" placeholder="स्पष्टीकरण मराठीत (optional)" aria-label="Explanation in Marathi"></div>`}).join(""):`<div class="card empty" style="margin-bottom:14px">No questions yet. Add the first one.</div>`}
+function qAdd(){qRead();A.quiz.push({q:{},options:{en:["","","",""]},answer:-1,explanation:{}});qDraw();const l=[...document.querySelectorAll("#qz .qcard")].pop();l.scrollIntoView({behavior:"smooth"});l.querySelector("input").focus()}
+function qDel(i){qRead();A.quiz.splice(i,1);qDraw()}
+function qSave(tid){qRead();send(null,`/admin/topics/${tid}/questions`,"PUT",{questions:A.quiz},"Quiz saved")}
 
 /* ---------- router ---------- */
 async function route(){if(!A.tok)return loginView();closeDrawer();const pg=(location.hash.split("/")[1]||"overview");
- try{if(!A.ov&&pg!=="overview")A.ov=await api("/admin/overview");({overview,students,content,import:importView}[pg]||overview)()}catch(x){if(A.tok)toast(x.message)}}
+ try{if(!A.ov&&pg!=="overview")A.ov=await api("/admin/overview");({overview,students,content}[pg]||overview)()}catch(x){if(A.tok)toast(x.message)}}
 addEventListener("hashchange",route);
 (async()=>{if(!A.tok)return loginView();try{await api("/admin/check");route()}catch{signOut()}})();
 </script></body></html>

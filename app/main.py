@@ -1,13 +1,15 @@
 """ConceptLab - Maharashtra SSC visual learning platform: API, admin API and the two web apps.
 Data lives in PostgreSQL when DATABASE_URL is set (e.g. Neon), otherwise in data/app.db (SQLite)."""
-import os, io, csv, json, time, uuid, shutil, secrets, string
+import os, io, re, csv, json, time, uuid, shutil, secrets, string
 from datetime import date, timedelta
 from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, Form, Header, HTTPException, Depends, Response
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from .db import db, init, now, DATA, ROOT, PG
-from .auth import router as student_router, public, student_stats, hash_password, clean_profile, premium_until
+from .auth import (router as student_router, student_req, student_stats, hash_password, clean_profile, media_url, media_ok,
+                   signed_lessons, topic_grade, GRADES)
 
 MEDIA = DATA / "media"
 MEDIA.mkdir(parents=True, exist_ok=True)
@@ -16,6 +18,7 @@ if not TOKEN:  # never fall back to a guessable default: make a one-off password
     TOKEN = secrets.token_urlsafe(16)
     print(f"[WARN] ADMIN_TOKEN is not set. Admin password for this run: {TOKEN}")
 MAX_MB = int(os.getenv("MAX_UPLOAD_MB", "500"))
+FILE_NAME = re.compile(r"^[0-9a-f]{32}\.[a-z0-9]{2,5}$")   # names the server gave uploaded files
 VIDEO, SUBS, NOTE = {".mp4", ".webm"}, {".vtt"}, {".pdf", ".png", ".jpg", ".jpeg", ".webp"}
 
 init()
@@ -36,41 +39,50 @@ def health():
     with db() as c: c.val("select 1 x")
     return {"ok": True, "db": "postgres" if PG else "sqlite"}
 
-def content_tree(c, with_lessons=False):
-    subjects = c.all("select * from subjects order by id")
-    chapters = c.all("select * from chapters order by subject_id, number")
-    topics = c.all("select id, chapter_id, ord, title_en, title_mr, questions from topics order by chapter_id, ord, id")
-    lessons = c.all("select id, topic_id, lang, video, subs, note, created from lessons order by id")
+def content_tree(c, grade: str, admin_view=False):
+    """Subjects > chapters > topics of one class. Students get counts; the admin also gets lessons and quiz questions."""
+    subjects = c.all("select * from subjects where grade=? order by id", (grade,))
+    chapters = c.all("select ch.* from chapters ch join subjects s on s.id=ch.subject_id where s.grade=? order by ch.subject_id, ch.number", (grade,))
+    topics = c.all("select t.id, t.chapter_id, t.ord, t.title_en, t.title_mr, t.questions from topics t join chapters ch on ch.id=t.chapter_id "
+                   "join subjects s on s.id=ch.subject_id where s.grade=? order by t.chapter_id, t.ord, t.id", (grade,))
+    lessons = c.all("select l.id, l.topic_id, l.lang, l.video, l.subs, l.note, l.created from lessons l join topics t on t.id=l.topic_id "
+                    "join chapters ch on ch.id=t.chapter_id join subjects s on s.id=ch.subject_id where s.grade=? order by l.id", (grade,))
     by_topic = {}
     for l in lessons: by_topic.setdefault(l["topic_id"], []).append(l)
     for t in topics:
         ls = by_topic.get(t["id"], [])
         t["langs"] = ",".join(sorted({l["lang"] for l in ls})) or None
-        t["questions"] = len(json.loads(t["questions"] or "[]"))
-        if with_lessons: t["lessons"] = ls
+        qs = json.loads(t["questions"] or "[]")
+        t["questions"] = qs if admin_view else len(qs)
+        if admin_view: t["lessons"] = signed_lessons(ls)
     for ch in chapters: ch["topics"] = [t for t in topics if t["chapter_id"] == ch["id"]]
     for s in subjects: s["chapters"] = [ch for ch in chapters if ch["subject_id"] == s["id"]]
     return subjects
 
 @app.get("/api/tree")
-def tree():
-    with db() as c: return content_tree(c)
+def tree(s=Depends(student_req)):
+    """Only the subjects of the signed-in student's own class."""
+    with db() as c: return content_tree(c, s["grade"])
+
+@app.get("/media/{name}")
+def media(name: str, e: int = 0, s: str = ""):
+    """Lesson files need a signed, short-lived link (given only to students of that class and to the admin)."""
+    if not FILE_NAME.match(name) or not media_ok(name, e, s): raise HTTPException(403, "This link has expired. Reload the lesson.")
+    f = MEDIA / name
+    if not f.is_file(): raise HTTPException(404, "File not found")
+    return FileResponse(f, headers={"Cache-Control": "private, max-age=3600"})
 
 # ---------- admin: content ----------
-class Manifest(BaseModel):
-    subjects: list[dict]
-
 @app.get("/api/admin/check", dependencies=[Depends(admin)])
 def admin_check(): return {"ok": True}
 
-@app.post("/api/import", dependencies=[Depends(admin)])
-def import_manifest(m: Manifest):
-    """Create or update subjects > chapters > topics (+ quiz questions and scenes) from one JSON manifest."""
+def import_manifest(subjects: list[dict], grade: str = "10") -> dict:
+    """Create or update one class's subjects > chapters > topics (with quiz questions and scenes). Used for the demo content."""
     n = {"subjects": 0, "chapters": 0, "topics": 0}
     with db() as c:
-        for s in m.subjects:
-            sid = c.val("insert into subjects(name_en,name_mr) values(?,?) on conflict(name_en) do update set name_mr=excluded.name_mr returning id",
-                        (s["name_en"], s.get("name_mr", s["name_en"]))); n["subjects"] += 1
+        for s in subjects:
+            sid = c.val("insert into subjects(grade,name_en,name_mr) values(?,?,?) on conflict(grade,name_en) do update set name_mr=excluded.name_mr returning id",
+                        (grade, s["name_en"], s.get("name_mr", s["name_en"]))); n["subjects"] += 1
             for ch in s.get("chapters", []):
                 cid = c.val("insert into chapters(subject_id,number,title_en,title_mr) values(?,?,?,?) on conflict(subject_id,number) "
                             "do update set title_en=excluded.title_en, title_mr=excluded.title_mr returning id",
@@ -82,9 +94,154 @@ def import_manifest(m: Manifest):
                            json.dumps(tp.get("scenes", {}), ensure_ascii=False))); n["topics"] += 1
     return n
 
+def _grade_counts(c) -> dict:
+    out = {g: {"subjects": 0, "topics": 0, "lessons": 0} for g in GRADES}
+    for r in c.all("select grade, count(*) n from subjects group by grade"): out.setdefault(r["grade"], {})["subjects"] = r["n"]
+    for r in c.all("select s.grade, count(*) n from topics t join chapters ch on ch.id=t.chapter_id join subjects s on s.id=ch.subject_id group by s.grade"):
+        out.setdefault(r["grade"], {})["topics"] = r["n"]
+    for r in c.all("select s.grade, count(*) n from lessons l join topics t on t.id=l.topic_id join chapters ch on ch.id=t.chapter_id "
+                   "join subjects s on s.id=ch.subject_id group by s.grade"):
+        out.setdefault(r["grade"], {})["lessons"] = r["n"]
+    return out
+
+def _students_in(c, grade): return c.val("select count(*) n from students where grade=?", (grade,))
+
 @app.get("/api/admin/content", dependencies=[Depends(admin)])
-def admin_content():
-    with db() as c: return content_tree(c, with_lessons=True)
+def admin_content(grade: str = "10"):
+    if grade not in GRADES: raise HTTPException(400, "Choose Std 8, 9 or 10")
+    with db() as c:
+        return {"grade": grade, "grades": _grade_counts(c), "students": _students_in(c, grade), "subjects": content_tree(c, grade, admin_view=True)}
+
+def _text(v: str, what: str, n=120) -> str:
+    v = " ".join((v or "").split())
+    if not 1 <= len(v) <= n: raise HTTPException(400, f"Enter the {what} (up to {n} characters)")
+    return v
+
+def _remove_files(rows):
+    for r in rows:
+        for k in ("video", "subs", "note"):
+            if r.get(k) and FILE_NAME.match(r[k]): (MEDIA / r[k]).unlink(missing_ok=True)
+
+LESSON_FILES = ("select l.video, l.subs, l.note from lessons l join topics t on t.id=l.topic_id join chapters ch on ch.id=t.chapter_id "
+                "join subjects s on s.id=ch.subject_id where ")
+
+class SubjectIn(BaseModel): grade: str = "10"; name_en: str; name_mr: str = ""
+class ChapterIn(BaseModel): number: int | None = None; title_en: str; title_mr: str = ""
+class TopicIn(BaseModel): title_en: str; title_mr: str = ""
+
+@app.post("/api/admin/subjects", dependencies=[Depends(admin)])
+def add_subject(b: SubjectIn):
+    if b.grade not in GRADES: raise HTTPException(400, "Choose Std 8, 9 or 10")
+    en = _text(b.name_en, "subject name"); mr = " ".join(b.name_mr.split()) or en
+    with db() as c:
+        if c.one("select 1 x from subjects where grade=? and lower(name_en)=lower(?)", (b.grade, en)):
+            raise HTTPException(409, f"Std {b.grade} already has a subject called {en}")
+        return {"id": c.val("insert into subjects(grade,name_en,name_mr) values(?,?,?) returning id", (b.grade, en, mr))}
+
+@app.put("/api/admin/subjects/{sid}", dependencies=[Depends(admin)])
+def edit_subject(sid: int, b: SubjectIn):
+    en = _text(b.name_en, "subject name"); mr = " ".join(b.name_mr.split()) or en
+    with db() as c:
+        old = c.one("select grade from subjects where id=?", (sid,))
+        if not old: raise HTTPException(404, "Subject not found")
+        if c.one("select 1 x from subjects where grade=? and lower(name_en)=lower(?) and id<>?", (old["grade"], en, sid)):
+            raise HTTPException(409, f"Std {old['grade']} already has a subject called {en}")
+        c.run("update subjects set name_en=?, name_mr=? where id=?", (en, mr, sid))
+    return {"ok": True}
+
+@app.delete("/api/admin/subjects/{sid}", dependencies=[Depends(admin)])
+def delete_subject(sid: int):
+    with db() as c:
+        files = c.all(LESSON_FILES + "s.id=?", (sid,))
+        if not c.run("delete from subjects where id=?", (sid,)).rowcount: raise HTTPException(404, "Subject not found")
+    _remove_files(files); return {"ok": True}
+
+@app.post("/api/admin/subjects/{sid}/chapters", dependencies=[Depends(admin)])
+def add_chapter(sid: int, b: ChapterIn):
+    en = _text(b.title_en, "chapter name", 160); mr = " ".join(b.title_mr.split()) or en
+    with db() as c:
+        if not c.one("select 1 x from subjects where id=?", (sid,)): raise HTTPException(404, "Subject not found")
+        num = b.number or (c.val("select max(number) m from chapters where subject_id=?", (sid,)) or 0) + 1
+        if not 1 <= num <= 999: raise HTTPException(400, "Chapter number must be 1 to 999")
+        if c.one("select 1 x from chapters where subject_id=? and number=?", (sid, num)):
+            raise HTTPException(409, f"This subject already has a chapter {num}")
+        return {"id": c.val("insert into chapters(subject_id,number,title_en,title_mr) values(?,?,?,?) returning id", (sid, num, en, mr))}
+
+@app.put("/api/admin/chapters/{cid}", dependencies=[Depends(admin)])
+def edit_chapter(cid: int, b: ChapterIn):
+    en = _text(b.title_en, "chapter name", 160); mr = " ".join(b.title_mr.split()) or en
+    with db() as c:
+        old = c.one("select subject_id, number from chapters where id=?", (cid,))
+        if not old: raise HTTPException(404, "Chapter not found")
+        num = b.number or old["number"]
+        if not 1 <= num <= 999: raise HTTPException(400, "Chapter number must be 1 to 999")
+        if c.one("select 1 x from chapters where subject_id=? and number=? and id<>?", (old["subject_id"], num, cid)):
+            raise HTTPException(409, f"This subject already has a chapter {num}")
+        c.run("update chapters set number=?, title_en=?, title_mr=? where id=?", (num, en, mr, cid))
+    return {"ok": True}
+
+@app.delete("/api/admin/chapters/{cid}", dependencies=[Depends(admin)])
+def delete_chapter(cid: int):
+    with db() as c:
+        files = c.all(LESSON_FILES + "ch.id=?", (cid,))
+        if not c.run("delete from chapters where id=?", (cid,)).rowcount: raise HTTPException(404, "Chapter not found")
+    _remove_files(files); return {"ok": True}
+
+@app.post("/api/admin/chapters/{cid}/topics", dependencies=[Depends(admin)])
+def add_topic(cid: int, b: TopicIn):
+    en = _text(b.title_en, "topic name", 160); mr = " ".join(b.title_mr.split()) or en
+    with db() as c:
+        if not c.one("select 1 x from chapters where id=?", (cid,)): raise HTTPException(404, "Chapter not found")
+        if c.one("select 1 x from topics where chapter_id=? and lower(title_en)=lower(?)", (cid, en)):
+            raise HTTPException(409, f"This chapter already has a topic called {en}")
+        ord_ = (c.val("select max(ord) m from topics where chapter_id=?", (cid,)) or 0) + 1
+        return {"id": c.val("insert into topics(chapter_id,ord,title_en,title_mr,questions,scenes) values(?,?,?,?,'[]','{}') returning id",
+                            (cid, ord_, en, mr))}
+
+@app.put("/api/admin/topics/{tid}", dependencies=[Depends(admin)])
+def edit_topic(tid: int, b: TopicIn):
+    en = _text(b.title_en, "topic name", 160); mr = " ".join(b.title_mr.split()) or en
+    with db() as c:
+        old = c.one("select chapter_id from topics where id=?", (tid,))
+        if not old: raise HTTPException(404, "Topic not found")
+        if c.one("select 1 x from topics where chapter_id=? and lower(title_en)=lower(?) and id<>?", (old["chapter_id"], en, tid)):
+            raise HTTPException(409, f"This chapter already has a topic called {en}")
+        c.run("update topics set title_en=?, title_mr=? where id=?", (en, mr, tid))
+    return {"ok": True}
+
+@app.delete("/api/admin/topics/{tid}", dependencies=[Depends(admin)])
+def delete_topic(tid: int):
+    with db() as c:
+        files = c.all(LESSON_FILES + "t.id=?", (tid,))
+        if not c.run("delete from topics where id=?", (tid,)).rowcount: raise HTTPException(404, "Topic not found")
+    _remove_files(files); return {"ok": True}
+
+class QuizIn(BaseModel): questions: list[dict]
+
+@app.put("/api/admin/topics/{tid}/questions", dependencies=[Depends(admin)])
+def save_questions(tid: int, b: QuizIn):
+    """Each question: q {en, mr?}, options {en: [4], mr?: [4]}, answer 0-3, explanation {en?, mr?}."""
+    clean = []
+    for i, x in enumerate(b.questions[:30], 1):
+        tx = lambda v: " ".join(str(v or "").split())[:400]
+        q, o, e = x.get("q") or {}, x.get("options") or {}, x.get("explanation") or {}
+        if not tx(q.get("en")): raise HTTPException(400, f"Question {i}: write the question in English")
+        oe = [tx(v) for v in (o.get("en") or [])]
+        if len(oe) != 4 or not all(oe): raise HTTPException(400, f"Question {i}: fill in all 4 options in English")
+        try: ans = int(x.get("answer"))
+        except (TypeError, ValueError): ans = -1
+        if ans not in range(4): raise HTTPException(400, f"Question {i}: choose the correct option")
+        item = {"q": {"en": tx(q.get("en"))}, "options": {"en": oe}, "answer": ans, "explanation": {}}
+        if tx(q.get("mr")): item["q"]["mr"] = tx(q.get("mr"))
+        om = [tx(v) for v in (o.get("mr") or [])]
+        if len(om) == 4 and all(om): item["options"]["mr"] = om
+        for k in ("en", "mr"):
+            if tx(e.get(k)): item["explanation"][k] = tx(e.get(k))
+        clean.append(item)
+    with db() as c:
+        if not c.run("update topics set questions=? where id=?", (json.dumps(clean, ensure_ascii=False), tid)).rowcount:
+            raise HTTPException(404, "Topic not found")
+    return {"ok": True, "questions": len(clean)}
 
 def save(f: UploadFile | None, allowed: set) -> str | None:
     if not f or not f.filename: return None
@@ -101,17 +258,22 @@ def upload_lesson(tid: int, lang: str = Form(...), video: UploadFile = File(...)
                   subs: UploadFile | None = File(None), note: UploadFile | None = File(None)):
     if lang not in ("en", "mr"): raise HTTPException(400, "lang must be en or mr")
     with db() as c:
-        if not c.one("select 1 x from topics where id=?", (tid,)): raise HTTPException(404, "Topic not found")
+        g = topic_grade(c, tid)
+        if g is None: raise HTTPException(404, "Topic not found")
     v, s, n = save(video, VIDEO), save(subs, SUBS), save(note, NOTE)
     with db() as c:
+        old = c.all("select video, subs, note from lessons where topic_id=? and lang=?", (tid, lang))
         c.run("delete from lessons where topic_id=? and lang=?", (tid, lang))  # one lesson per language; re-upload replaces
         c.run("insert into lessons(topic_id,lang,video,subs,note,created) values(?,?,?,?,?,?)", (tid, lang, v, s, n, now()))
-    return {"ok": True, "video": f"/media/{v}"}
+    _remove_files(old)
+    return {"ok": True, "grade": g, "video_url": media_url(v)}
 
 @app.delete("/api/lessons/{lid}", dependencies=[Depends(admin)])
 def delete_lesson(lid: int):
-    with db() as c: c.run("delete from lessons where id=?", (lid,))
-    return {"ok": True}
+    with db() as c:
+        files = c.all("select video, subs, note from lessons where id=?", (lid,))
+        c.run("delete from lessons where id=?", (lid,))
+    _remove_files(files); return {"ok": True}
 
 # ---------- admin: students ----------
 STUDENT_COLS = ("s.id, s.email, s.name, s.school, s.grade, s.board, s.lang, s.created, s.last_login, s.disabled, "
@@ -147,6 +309,7 @@ def overview():
             "recent": [_row(r) for r in c.all(f"select {STUDENT_COLS} from students s order by s.created desc limit 6")],
             "content": {"subjects": c.val("select count(*) n from subjects"), "chapters": c.val("select count(*) n from chapters"),
                         "topics": c.val("select count(*) n from topics"), "lessons": c.val("select count(*) n from lessons")},
+            "content_by_grade": _grade_counts(c),
             "db": "postgres" if PG else "sqlite",
         }
 
@@ -180,7 +343,7 @@ def student_detail(sid: int):
     with db() as c:
         r = c.one(f"select {STUDENT_COLS} from students s where s.id=?", (sid,))
         if not r: raise HTTPException(404, "Student not found")
-        return {"student": _row(r), "stats": student_stats(c, sid),
+        return {"student": _row(r), "stats": student_stats(c, sid, r["grade"]),
                 "days": [x["day"] for x in c.all("select day from activity where student_id=? order by day desc limit 60", (sid,))],
                 "orders": c.all("select id, plan, amount, status, created from orders where student_id=? order by created desc", (sid,))}
 
@@ -218,5 +381,4 @@ if _empty and os.getenv("SEED_DEMO", "1") == "1":
     from .seed import load
     load()
 
-app.mount("/media", StaticFiles(directory=MEDIA), name="media")
 app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")

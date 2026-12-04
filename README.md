@@ -4,7 +4,8 @@ Student web app (installable), student accounts with a sign-up form (name, email
 
 ## How it works
 - **Students:** welcome screen > *Create account* (all details required) or *Sign in* (email + password) > dashboard. Nothing else is reachable without an account. The profile page edits the same record; changes are saved straight to the database. Passwords are stored as salted PBKDF2 hashes. Forgotten passwords are reset by the admin (Students > student > Reset password).
-- **Admin:** `/admin.html`, password = `ADMIN_TOKEN`. Overview, Students, Content, Import.
+- **Admin:** `/admin.html`, password = `ADMIN_TOKEN`. Overview, Students, Content.
+- **Content is per class.** On *Content*, pick Std 8, 9 or 10, then use the buttons to add, edit or delete subjects, chapters and topics, upload each topic's English/Marathi video and write its quiz. Students see only their own class's content: the subject list, lessons, quizzes and progress are filtered by the class in their profile, and video files are served only through short-lived signed links. The demo content is Std 10.
 - **Database:** PostgreSQL when `DATABASE_URL` is set (Neon free tier works), otherwise `data/app.db` (SQLite) for local use. Tables are created on start; the main ones are `students`, `progress`, `activity`, `subs`, `orders` and the content tables.
 
 ## Run
@@ -12,7 +13,7 @@ Student web app (installable), student accounts with a sign-up form (name, email
     pip install -r requirements.txt
     $env:ADMIN_TOKEN="pick-a-secret"; $env:SECRET_KEY="a-long-random-string"
     uvicorn app.main:app --port 8000
-Open http://localhost:8000 (student) and /admin.html (content). Demo content loads on first start (set SEED_DEMO=0 to skip).
+Open http://localhost:8000 (student) and /admin.html (admin). Std 10 demo content loads on first start (set SEED_DEMO=0 to skip).
 
 ## Install as an app (PWA)
 The student site is an installable web app. On Android/desktop Chrome or Edge an "Install app" button appears; on iPhone/iPad Safari the page explains Share > Add to Home Screen. Installing needs HTTPS (Render provides it). Files: `web/manifest.json`, `web/sw.js` (service worker), `web/offline.html`, `web/icons/`. The service worker never caches `/api` or `/media`; when you change `sw.js`, bump `VERSION` so old caches are cleared.

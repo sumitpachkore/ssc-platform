@@ -35,6 +35,21 @@ def make_token(s: dict) -> str:
     b = base64.urlsafe_b64encode(json.dumps({"sid": s["id"], "v": s["token_version"], "exp": time.time() + TOKEN_DAYS * 86400}).encode()).decode().rstrip("=")
     return f"{b}.{_sig(b)}"
 
+# Lesson files are served only through short-lived signed links, handed out with the topic
+# to students of that topic's class (and to the admin).
+MEDIA_HOURS = 6
+
+def media_url(name: str | None) -> str | None:
+    if not name: return None
+    exp = int(time.time()) + MEDIA_HOURS * 3600
+    return f"/media/{name}?e={exp}&s={_sig(f'media:{name}:{exp}')[:32]}"
+
+def media_ok(name: str, e: int, sig: str) -> bool:
+    return e >= time.time() and hmac.compare_digest(sig, _sig(f"media:{name}:{e}")[:32])
+
+def signed_lessons(rows: list) -> list:
+    return [{**r, "video_url": media_url(r.get("video")), "subs_url": media_url(r.get("subs")), "note_url": media_url(r.get("note"))} for r in rows]
+
 def student_opt(authorization: str = Header("")):
     try:
         b, sig = authorization.removeprefix("Bearer ").split(".")
@@ -181,15 +196,21 @@ def verify_payment(b: PayIn, s=Depends(student_req)):
         return public(c, s)
 
 # ---------- lessons, progress, stats ----------
+def topic_grade(c, tid: int):
+    return c.val("select s.grade g from topics t join chapters ch on ch.id=t.chapter_id join subjects s on s.id=ch.subject_id where t.id=?", (tid,))
+
 def load_topic(c, tid: int, s) -> dict:
-    t = c.one("select t.*, ch.number cn, ch.subject_id sid from topics t join chapters ch on ch.id=t.chapter_id where t.id=?", (tid,))
+    t = c.one("select t.*, ch.number cn, ch.subject_id sid, su.grade grade from topics t join chapters ch on ch.id=t.chapter_id "
+              "join subjects su on su.id=ch.subject_id where t.id=?", (tid,))
     if not t: raise HTTPException(404, "Topic not found")
+    if t["grade"] != s["grade"]: raise HTTPException(403, f"This lesson is for Std {t['grade']} students")
     first = c.val("select min(number) m from chapters where subject_id=?", (t["sid"],))
     locked = t["cn"] != first and not (s and premium_until(c, s["id"]) > time.time())
     out = {"id": t["id"], "title_en": t["title_en"], "title_mr": t["title_mr"], "locked": locked}
     if not locked:
         out.update(questions=json.loads(t["questions"] or "[]"), scenes=json.loads(t["scenes"] or "{}"),
-                   lessons=c.all("select id,lang,video,subs,note from lessons where topic_id=? order by id", (tid,)))
+                   lessons=[{k: l[k] for k in ("id", "lang", "video_url", "subs_url", "note_url")}
+                            for l in signed_lessons(c.all("select id,lang,video,subs,note from lessons where topic_id=? order by id", (tid,)))])
     return out
 
 @router.get("/topics/{tid}")
@@ -204,7 +225,9 @@ def save_progress(b: ProgIn, s=Depends(student_req)):
     watched = min(max(b.watched or 0, 0), 1)
     score = None if b.score is None else min(max(b.score, 0), 100)
     with db() as c:
-        if not c.one("select 1 x from topics where id=?", (b.topic_id,)): raise HTTPException(404, "Topic not found")
+        g = topic_grade(c, b.topic_id)
+        if g is None: raise HTTPException(404, "Topic not found")
+        if g != s["grade"]: raise HTTPException(403, "This lesson isn't part of your class")
         old = c.one("select watched, score from progress where student_id=? and topic_id=?", (s["id"], b.topic_id))
         if old:
             c.run("update progress set watched=?, score=?, updated=? where student_id=? and topic_id=?",
@@ -214,9 +237,10 @@ def save_progress(b: ProgIn, s=Depends(student_req)):
         c.run("insert into activity(student_id,day) values(?,?) on conflict do nothing", (s["id"], date.today().isoformat()))
     return {"ok": True}
 
-def student_stats(c, sid: int) -> dict:
+def student_stats(c, sid: int, grade: str) -> dict:
+    """Progress over the topics of the student's current class."""
     rows = c.all("select s.id sid, s.name_en sn, s.name_mr sm, t.id tid, t.title_en, t.title_mr from topics t join chapters ch on ch.id=t.chapter_id "
-                 "join subjects s on s.id=ch.subject_id order by s.id, ch.number, t.ord")
+                 "join subjects s on s.id=ch.subject_id where s.grade=? order by s.id, ch.number, t.ord", (grade,))
     pr = {r["topic_id"]: r for r in c.all("select * from progress where student_id=?", (sid,))}
     done, revise, subj = [], [], {}
     for r in rows:
@@ -232,7 +256,7 @@ def student_stats(c, sid: int) -> dict:
 
 @router.get("/stats")
 def stats(s=Depends(student_req)):
-    with db() as c: return student_stats(c, s["id"])
+    with db() as c: return student_stats(c, s["id"], s["grade"])
 
 # ---------- AI tutor ----------
 class TutorIn(BaseModel): topic_id: int; question: str

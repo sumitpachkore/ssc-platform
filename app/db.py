@@ -19,7 +19,7 @@ PG = URL.startswith(("postgres://", "postgresql://"))
 
 # Each table: (name, [column definitions]). {PK} / {FLOAT} are filled in per database.
 TABLES = [
-    ("subjects", ["id {PK}", "name_en text unique not null", "name_mr text"]),
+    ("subjects", ["id {PK}", "grade text not null default '10'", "name_en text not null", "name_mr text"]),   # one class per subject
     ("chapters", ["id {PK}", "subject_id integer references subjects(id) on delete cascade", "number integer",
                   "title_en text", "title_mr text", "unique(subject_id, number)"]),
     ("topics", ["id {PK}", "chapter_id integer references chapters(id) on delete cascade", "ord integer",
@@ -99,11 +99,32 @@ else:
             raw.close()
 
 
+def has_column(c, table: str, col: str) -> bool:
+    if PG:
+        return bool(c.one("select 1 x from information_schema.columns where table_name=? and column_name=?", (table, col)))
+    return col in [r["name"] for r in c.all(f"pragma table_info({table})")]
+
+def _class_per_subject(c):
+    """Earlier versions had one shared set of subjects. Give each subject a class (existing ones are Std 10)
+    and make subject names unique per class instead of globally."""
+    if has_column(c, "subjects", "grade"): return
+    if PG:
+        c.run("alter table subjects add column grade text not null default '10'")
+        c.run("alter table subjects drop constraint if exists subjects_name_en_key")
+    else:  # SQLite can't drop a constraint: rebuild the table with foreign keys off so chapters are kept
+        c.raw.commit(); c.raw.execute("pragma foreign_keys=off")
+        c.raw.executescript("""begin;
+            create table subjects_new (id integer primary key, grade text not null default '10', name_en text not null, name_mr text);
+            insert into subjects_new(id, grade, name_en, name_mr) select id, '10', name_en, name_mr from subjects;
+            drop table subjects; alter table subjects_new rename to subjects; commit;""")
+        c.raw.execute("pragma foreign_keys=on")
+
 def init():
-    """Create tables (and drop the old email-code tables in a local SQLite file, once)."""
+    """Create tables and bring older databases up to date."""
     pk = "bigserial primary key" if PG else "integer primary key"
     fl = "double precision" if PG else "real"
     with db() as c:
+        if has_column(c, "subjects", "id"): _class_per_subject(c)
         if not PG:
             cols = [r["name"] for r in c.all("pragma table_info(users)")]
             if cols and "pw_hash" not in cols:
@@ -112,6 +133,7 @@ def init():
         for name, cols in TABLES:
             body = ", ".join(col.replace("{PK}", pk).replace("{FLOAT}", fl) for col in cols)
             c.run(f"create table if not exists {name} ({body})")
+        c.run("create unique index if not exists subjects_grade_name on subjects(grade, name_en)")
         c.run("create index if not exists students_grade on students(grade)")
         c.run("create index if not exists students_school on students(lower(school))")
 

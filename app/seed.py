@@ -1,4 +1,4 @@
-"""Demo content so the app isn't empty. Replace with your own via /admin.html."""
+"""Demo content so the app isn't empty. Std 10 only. Add or replace content in /admin.html > Content."""
 def sc(t, d, chips, tm=None, dm=None): return {"title_en": t, "text_en": d, "chips": chips, **({"title_mr": tm, "text_mr": dm} if tm else {})}
 def qz(q, o, a, e): return {"q": {"en": q}, "options": {"en": o}, "answer": a, "explanation": {"en": e}}
 def tp(en, mr=None, idea=None, scenes=None, qs=None):
@@ -45,5 +45,5 @@ DATA = [
 ]
 
 def load():
-    from .main import import_manifest, Manifest
-    import_manifest(Manifest(subjects=DATA))
+    from .main import import_manifest
+    import_manifest(DATA, grade="10")   # the demo content is Std 10
