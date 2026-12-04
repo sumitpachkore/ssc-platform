@@ -127,7 +127,7 @@ def login(b: LoginIn):
 
 # ---------- profile ----------
 class ProfileIn(BaseModel):
-    name: str; school: str; grade: str; board: str = "Maharashtra SSC"; lang: str = "en"
+    name: str; school: str; grade: str | None = None; board: str = "Maharashtra SSC"; lang: str = "en"
 class LangIn(BaseModel): lang: str
 class PasswordIn(BaseModel): current: str; new: str
 
@@ -137,7 +137,10 @@ def me(s=Depends(student_req)):
 
 @router.put("/me")
 def update_me(b: ProfileIn, s=Depends(student_req)):
-    p = clean_profile(b.name, b.school, b.grade, b.board, b.lang)
+    # The class decides which content a student sees, so only the admin can change it (Admin > Students).
+    if b.grade not in (None, s["grade"]):
+        raise HTTPException(403, "Your class can only be changed by your teacher or the admin")
+    p = clean_profile(b.name, b.school, s["grade"], b.board, b.lang)
     with db() as c:
         c.run("update students set name=?,school=?,grade=?,board=?,lang=? where id=?", (*p.values(), s["id"]))
         return public(c, c.one("select * from students where id=?", (s["id"],)))

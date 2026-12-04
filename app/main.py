@@ -43,7 +43,7 @@ def content_tree(c, grade: str, admin_view=False):
     """Subjects > chapters > topics of one class. Students get counts; the admin also gets lessons and quiz questions."""
     subjects = c.all("select * from subjects where grade=? order by id", (grade,))
     chapters = c.all("select ch.* from chapters ch join subjects s on s.id=ch.subject_id where s.grade=? order by ch.subject_id, ch.number", (grade,))
-    topics = c.all("select t.id, t.chapter_id, t.ord, t.title_en, t.title_mr, t.questions from topics t join chapters ch on ch.id=t.chapter_id "
+    topics = c.all("select t.id, t.chapter_id, t.ord, t.title_en, t.title_mr, t.questions, t.scenes from topics t join chapters ch on ch.id=t.chapter_id "
                    "join subjects s on s.id=ch.subject_id where s.grade=? order by t.chapter_id, t.ord, t.id", (grade,))
     lessons = c.all("select l.id, l.topic_id, l.lang, l.video, l.subs, l.note, l.created from lessons l join topics t on t.id=l.topic_id "
                     "join chapters ch on ch.id=t.chapter_id join subjects s on s.id=ch.subject_id where s.grade=? order by l.id", (grade,))
@@ -54,6 +54,7 @@ def content_tree(c, grade: str, admin_view=False):
         t["langs"] = ",".join(sorted({l["lang"] for l in ls})) or None
         qs = json.loads(t["questions"] or "[]")
         t["questions"] = qs if admin_view else len(qs)
+        t["visual"] = bool(json.loads(t.pop("scenes") or "{}").get("scenes"))   # has an animated visual lesson
         if admin_view: t["lessons"] = signed_lessons(ls)
     for ch in chapters: ch["topics"] = [t for t in topics if t["chapter_id"] == ch["id"]]
     for s in subjects: s["chapters"] = [ch for ch in chapters if ch["subject_id"] == s["id"]]

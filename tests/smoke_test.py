@@ -34,11 +34,17 @@ H = {"Authorization": f"Bearer {tok}"}
 assert c.post("/api/auth/login", json={"email": email, "password": "wrong-pass1"}).status_code == 400
 r = c.post("/api/auth/login", json={"email": email.upper(), "password": "mangoes2026"}); assert r.status_code == 200, r.text
 
-# --- profile edit is stored ---
-r = c.put("/api/me", json={"name": "Riya S. Patil", "school": "New English School", "grade": "9", "lang": "mr"}, headers=H); assert r.status_code == 200, r.text
+# --- profile edit is stored; the class can't be changed by the student ---
+r = c.put("/api/me", json={"name": "Riya S. Patil", "school": "New English School", "lang": "mr"}, headers=H); assert r.status_code == 200, r.text
 me = c.get("/api/me", headers=H).json()
-assert (me["name"], me["school"], me["grade"], me["lang"]) == ("Riya S. Patil", "New English School", "9", "mr"), me
+assert (me["name"], me["school"], me["grade"], me["lang"]) == ("Riya S. Patil", "New English School", "10", "mr"), me
+assert c.put("/api/me", json={"name": "Riya S. Patil", "school": "New English School", "grade": "9"}, headers=H).status_code == 403
+assert c.put("/api/me", json={"name": "Riya S. Patil", "school": "New English School", "grade": "10"}, headers=H).status_code == 200
+assert c.get("/api/me", headers=H).json()["grade"] == "10"
 assert c.put("/api/me/lang", json={"lang": "en"}, headers=H).json()["lang"] == "en"
+# the admin moves her to Std 9 (only the admin can)
+rid = c.get("/api/admin/students", params={"q": email}, headers=A).json()["rows"][0]["id"]
+assert c.put(f"/api/admin/students/{rid}", json={"name": "Riya S. Patil", "school": "New English School", "grade": "9", "lang": "en"}, headers=A).status_code == 200
 
 # --- each class sees only its own content ---
 assert c.get("/api/tree", headers=H).json() == [], "the demo content is Std 10, so a Std 9 student sees none of it"
@@ -46,8 +52,9 @@ std10_topic = c.get("/api/admin/content?grade=10", headers=A).json()["subjects"]
 assert c.get(f"/api/topics/{std10_topic}", headers=H).status_code == 403
 assert c.post("/api/progress", json={"topic_id": std10_topic, "watched": 1}, headers=H).status_code == 403
 assert c.get("/api/stats", headers=H).json()["total"] == 0
-c.put("/api/me", json={"name": "Riya S. Patil", "school": "New English School", "grade": "10", "lang": "en"}, headers=H)
-assert len(c.get("/api/tree", headers=H).json()) >= 3
+c.put(f"/api/admin/students/{rid}", json={"name": "Riya S. Patil", "school": "New English School", "grade": "10", "lang": "en"}, headers=A)
+tr = c.get("/api/tree", headers=H).json()
+assert len(tr) >= 3 and tr[0]["chapters"][0]["topics"][0]["visual"] is True, "demo topics have visual lessons"
 
 # --- progress and stats ---
 tid = c.get("/api/tree", headers=H).json()[0]["chapters"][0]["topics"][0]["id"]
