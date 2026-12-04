@@ -18,7 +18,7 @@
  --m0:#b9b7cc;--m1:#a9d4f5;--m1b:#5fa9e3;--m2:#8fdcc4;--m2b:#33a383;--m3:#1f9d72;--ok:#1f9d72;--okbg:#e6f6ef;--bad:#d64545;--badbg:#fdeceb;--warn:#8a5a00;--warnbg:#fff4dc;
  --s0:#f2714b;--s1:#2f80ed;--s2:#9b51e0;--s3:#d99a00;--s4:#e94f8a;--s5:#27ae60;--s6:#00a3bf}
 *{box-sizing:border-box}html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.6 "Lexend","Noto Sans Devanagari",system-ui,sans-serif}
+body{overflow-x:clip;background:var(--bg);color:var(--ink);font:15px/1.6 "Lexend","Noto Sans Devanagari",system-ui,sans-serif}
 h1,h2,h3{font-weight:600;line-height:1.25;margin:0;letter-spacing:-.01em}
 a{color:inherit}button{font:inherit;cursor:pointer;color:inherit}
 svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px;flex:none}
@@ -86,7 +86,7 @@ a.mb:hover{transform:scale(1.15)}.mb.lk{background:#f1f0f5;border-style:dashed}
 .upn{padding:0;overflow:hidden}
 .nx{display:flex;gap:14px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}.nx:first-child{border-top:0}
 .kind{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.nx b{display:block;font-weight:600;line-height:1.35}.nx small{color:var(--muted);font-size:13px}
-.courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:16px}.courses>*,.split>*,.lgrid>*,.pgrid>*,.two>*,.cgrid>*{min-width:0}
 .course{display:flex;flex-direction:column;gap:12px}.course .t{display:flex;gap:12px;align-items:center;text-decoration:none}.course h3{font-size:18px}
 .chl{display:flex;gap:10px;align-items:center;font-size:14px;padding:8px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink2)}.chl:hover .ct{color:var(--brand2);text-decoration:underline}.chl .ct{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .course .f{display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:10px}.course .f a.note{color:var(--brand2);text-decoration:none;font-weight:500}
@@ -176,18 +176,18 @@ input:focus,select:focus{outline:2px solid var(--brand);outline-offset:0;border-
 
 .toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--nav);color:#fff;padding:11px 20px;border-radius:10px;z-index:50;font-weight:500;box-shadow:0 8px 24px rgba(20,16,50,.25)}
 .tabs{display:none}
-@media(max-width:1100px){.split,.lgrid{grid-template-columns:1fr}.pgrid{grid-template-columns:1fr}}
+@media(max-width:1100px){.split,.lgrid,.pgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){
- .wrap{grid-template-columns:1fr}.side{display:none}main{padding:18px 16px 100px}
+ .wrap{grid-template-columns:minmax(0,1fr)}.side{display:none}main{padding:18px 16px 100px}
  .hdr{display:flex;justify-content:space-between;padding:0 14px}.hdr .l{display:none}.hdr .r{gap:8px}
  .tabs{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:30}
  .tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;text-decoration:none;color:var(--muted);font-weight:500;padding:2px 0}
  .tabs a.on{color:var(--brand2);font-weight:600}.tabs a.on svg{background:var(--tint);border-radius:99px;width:52px;padding:2px 0;box-sizing:content-box;height:20px}
- .hero{padding:20px}.hstats{gap:22px;width:100%}.cgrid{grid-template-columns:1fr}.tlist{columns:1}
- .ab{grid-template-columns:1fr;gap:22px;padding:22px 16px}.ab .lead{font-size:15px;margin-bottom:6px}.steps{display:none}.acard{padding:20px}
+ .hero{padding:20px}.hstats{gap:22px;width:100%}.cgrid{grid-template-columns:minmax(0,1fr)}.tlist{columns:1}
+ .ab{grid-template-columns:minmax(0,1fr);gap:22px;padding:22px 16px}.ab .lead{font-size:15px;margin-bottom:6px}.steps{display:none}.acard{padding:20px}
  .pstats{margin-left:0;width:100%}.exb{padding:20px}.exf{padding:12px 20px}.chnav a{max-width:none;flex:1}
 }
-@media(max-width:520px){.two{grid-template-columns:1fr}.streak{display:none}.lg button{padding:4px 8px}.courses{grid-template-columns:1fr}.pcard .ps{width:92px}.nx{flex-wrap:wrap}.nx .btn{margin-left:54px}}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}.streak{display:none}.lg button{padding:4px 8px}.courses{grid-template-columns:minmax(0,1fr)}.pcard .ps{width:92px}.nx{gap:12px;padding:12px 14px}.nx .sico{width:34px;height:34px;border-radius:9px}.nx .sico svg{width:18px;height:18px}.nx .btn{padding:5px 12px}main{padding-left:14px;padding-right:14px}}
 </style></head><body><div id="root"></div>
 <script>
 const BRAND="ConceptLab";
