@@ -2,244 +2,249 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ConceptLab</title>
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#fff8ec">
+<meta name="theme-color" content="#1b1640">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ConceptLab">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Look: a bright school notebook. Cream paper, ink outlines, one colour per subject, highlighter yellow for actions. */
-:root{--paper:#fff8ec;--dots:#eadfca;--card:#fff;--ink:#1f1a3d;--ink2:#4b4668;--muted:#837d9c;--soft:#ece2cf;--hl:#ffd23f;
- --ok:#1f9d55;--okbg:#ddf5e5;--bad:#e5484d;--badbg:#fde4e4;
- --s0:#ff8a5b;--s1:#2ec4b6;--s2:#ffd23f;--s3:#6aa9ff;--s4:#ff7eb6;--s5:#7bd88f;--s6:#b79cff}
+/* Course-style learning UI: a calm dark header, course sidebars, mastery boxes per topic,
+   Learn / Practice split on chapter pages. Lexend is designed for easy reading. */
+:root{--bg:#f6f6fa;--card:#fff;--ink:#1d1b2e;--ink2:#4b4a5e;--muted:#74728a;--line:#e3e1ec;--brand:#5b3fd9;--brand2:#4a30c2;--tint:#f1eefe;--nav:#1b1640;
+ --m0:#b9b7cc;--m1:#a9d4f5;--m1b:#5fa9e3;--m2:#8fdcc4;--m2b:#33a383;--m3:#1f9d72;--ok:#1f9d72;--okbg:#e6f6ef;--bad:#d64545;--badbg:#fdeceb;--warn:#8a5a00;--warnbg:#fff4dc;
+ --s0:#f2714b;--s1:#2f80ed;--s2:#9b51e0;--s3:#d99a00;--s4:#e94f8a;--s5:#27ae60;--s6:#00a3bf}
 *{box-sizing:border-box}html,body{margin:0}
-body{background:var(--paper) radial-gradient(var(--dots) 1.2px,transparent 1.2px) 0 0/22px 22px;color:var(--ink);font:16px/1.55 "Nunito","Baloo 2",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-h1,h2,h3,.hd{font-family:"Baloo 2","Nunito",sans-serif;line-height:1.1;letter-spacing:-.01em;margin:0}
-button{font:inherit;cursor:pointer;color:inherit}a{color:inherit}
-svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px;flex:none}
-:focus-visible{outline:3px solid var(--s3);outline-offset:2px}
-.hl{background:linear-gradient(transparent 58%,var(--hl) 58%);padding:0 4px}
-.nw{white-space:nowrap}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 "Lexend","Noto Sans Devanagari",system-ui,sans-serif}
+h1,h2,h3{font-weight:600;line-height:1.25;margin:0;letter-spacing:-.01em}
+a{color:inherit}button{font:inherit;cursor:pointer;color:inherit}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px;flex:none}
+:focus-visible{outline:3px solid #8ab4ff;outline-offset:2px}
+.nw{white-space:nowrap}.grow{flex:1;min-width:0}.muted{color:var(--muted)}
+
+/* header */
+.hdr{position:sticky;top:0;z-index:30;height:60px;background:var(--nav);color:#fff;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 20px;gap:12px}
+.hdr .l,.hdr .r{display:flex;align-items:center;gap:12px}.hdr .r{justify-content:flex-end}
+.logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:19px;text-decoration:none;color:#fff}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--brand);display:grid;place-items:center}.mark svg{width:17px;height:17px;stroke:#fff}
+.hbtn{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 12px;font-weight:500;text-decoration:none}
+.hbtn:hover{background:rgba(255,255,255,.1)}.hbtn svg{width:16px;height:16px}
+.menu{position:absolute;top:56px;left:20px;background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 14px 44px rgba(20,16,50,.28);width:340px;padding:8px;display:none}.menu.open{display:block}
+.menu .mh{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:8px 10px 4px}
+.menu a{display:flex;gap:12px;align-items:center;padding:9px 10px;border-radius:8px;text-decoration:none}.menu a:hover{background:var(--tint)}.menu small{display:block;color:var(--muted);font-size:12px}
+.streak{display:flex;align-items:center;gap:4px;font-weight:600;color:#ffb36b}.streak b{color:#fff}.streak svg{width:18px;height:18px}
+.lg{display:flex;border:1px solid rgba(255,255,255,.35);border-radius:8px;overflow:hidden}.lg button{background:none;border:0;color:#fff;padding:4px 10px;font-size:13px;font-weight:500}.lg button.on{background:#fff;color:var(--nav)}
+.av{width:34px;height:34px;border-radius:50%;background:#ffd27a;color:var(--nav);display:grid;place-items:center;font-weight:700;text-decoration:none;flex:none}
 
 /* frame */
-.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}.page{min-width:0}
-aside{position:sticky;top:0;height:100vh;padding:22px 16px;display:flex;flex-direction:column;gap:22px;border-right:2px solid var(--ink);background:var(--card)}
-.logo{display:flex;gap:10px;align-items:center;font:800 24px "Baloo 2",sans-serif;text-decoration:none;color:var(--ink)}
-.mark{width:38px;height:38px;border-radius:12px;background:var(--hl);border:2px solid var(--ink);display:grid;place-items:center;transform:rotate(-6deg)}.mark svg{width:20px;height:20px}
-aside nav{display:grid;gap:4px}
-aside nav a{display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:14px;text-decoration:none;font-weight:800;color:var(--ink2);border:2px solid transparent}
-aside nav a:hover{background:var(--paper)}aside nav a.on{background:var(--ink);color:#fff}
-.side-card{margin-top:auto;display:block;text-decoration:none;background:var(--s6);border:2px solid var(--ink);border-radius:18px;padding:16px;box-shadow:4px 4px 0 var(--ink)}
-.side-card b{display:block;font:800 18px/1.15 "Baloo 2",sans-serif;margin-bottom:4px}.side-card span{font-size:14px;color:var(--ink2);font-weight:600}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 36px}
-.ttl{font-size:20px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.right{display:flex;gap:10px;align-items:center}
-.streak{display:flex;gap:4px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:4px 12px 4px 8px;font-weight:800;color:var(--s0)}.streak b{color:var(--ink)}
-.lg{display:flex;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:2px}.lg button{border:0;background:none;font-weight:800;padding:4px 11px;border-radius:99px;font-size:13px}.lg button.on{background:var(--ink);color:#fff}
-.av{width:40px;height:40px;border-radius:50%;background:var(--s4);border:2px solid var(--ink);font:800 18px "Baloo 2",sans-serif;display:grid;place-items:center;text-decoration:none}
-main{padding:8px 36px 70px;max-width:1100px;width:100%}
+.wrap{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:calc(100vh - 60px)}
+.side{border-right:1px solid var(--line);background:#fff;padding:18px 0 24px;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto}
+main{padding:26px 40px 80px;min-width:0;max-width:1060px;width:100%}
+.me{display:flex;gap:12px;align-items:center;padding:4px 20px 18px;border-bottom:1px solid var(--line);margin-bottom:8px;text-decoration:none}.me .av{width:44px;height:44px;font-size:18px}.me b{display:block;font-weight:600}.me small{color:var(--muted)}
+.slabel{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:14px 20px 6px}
+.snav a,.cnav a,.pl a{display:flex;gap:12px;align-items:center;padding:10px 20px;text-decoration:none;color:var(--ink2);border-left:4px solid transparent}
+.snav a:hover,.cnav a:hover,.pl a:hover{background:var(--bg)}
+.snav a.on,.cnav a.on,.pl a.on{background:var(--tint);border-left-color:var(--brand);color:var(--brand2);font-weight:600}
+.cnav a{display:block}.cnav small{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.chead{display:flex;gap:12px;align-items:center;padding:4px 20px 16px;border-bottom:1px solid var(--line);margin-bottom:6px;text-decoration:none}.chead b{display:block;line-height:1.3}.chead small{color:var(--muted);font-size:13px}
+.pl a{align-items:flex-start;font-size:14px}.pl .st{margin-top:3px}
+.upsell{display:block;margin:18px 16px 0;padding:14px;border-radius:10px;background:var(--tint);text-decoration:none;font-size:13px;color:var(--ink2)}.upsell b{display:block;color:var(--brand2);font-size:14px}
 
-/* type and basics */
-.big{font-size:clamp(32px,5vw,48px);font-weight:800;margin:0 0 6px}
-.sub{color:var(--ink2);margin:0 0 22px;font-weight:600}
-.card{background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:20px}
-.tap{display:block;text-decoration:none;color:inherit;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
-.tap:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}.tap:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
-.btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;background:var(--hl);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:11px 20px;font-weight:800;text-decoration:none;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s;white-space:nowrap}
-.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-.btn.dark{background:var(--ink);color:#fff}.btn.ghost{background:#fff}.btn.sm{padding:7px 14px;font-size:14px;border-radius:12px}.btn[disabled]{opacity:.55;pointer-events:none}.btn.wide{width:100%}
-.chip{display:inline-flex;gap:4px;align-items:center;font-size:12px;font-weight:800;border:1.5px solid var(--ink);background:#fff;border-radius:99px;padding:2px 10px;white-space:nowrap}.chip svg{width:13px;height:13px}
-.chip.y{background:var(--hl)}.chip.g{background:var(--okbg);color:#0d5c31;border-color:#0d5c31}.chip.r{background:var(--badbg);color:#9b1c20;border-color:#9b1c20}.chip.mute{border-color:var(--soft);color:var(--muted)}
-.bar{height:10px;background:#fff;border:2px solid var(--ink);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);border-radius:99px;transition:width .4s}
-.bar.thin{height:8px;margin-top:8px;border-width:1.5px}
-.row{display:flex;justify-content:space-between;align-items:center;margin:34px 0 14px;gap:10px}.row h2{font-size:26px}
-.more{display:inline-flex;gap:4px;align-items:center;font-weight:800;text-decoration:none}
-.back{display:inline-flex;gap:6px;align-items:center;font-weight:800;text-decoration:none;margin-bottom:16px;color:var(--ink2)}.back:hover{color:var(--ink)}
-.crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-weight:800;color:var(--ink2);margin-bottom:12px}.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline}.crumbs svg{width:16px;height:16px}
-.center{max-width:560px;margin:24px auto;text-align:center}
-.sec{font-size:24px;margin:30px 0 4px}
-.grow{flex:1;min-width:0}
+/* basics */
+.crumbs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:8px}.crumbs a{color:var(--brand2);text-decoration:none;font-weight:500}.crumbs a:hover{text-decoration:underline}.crumbs svg{width:14px;height:14px}
+.h1{font-size:clamp(24px,3.4vw,32px);margin:0 0 6px}
+.meta{color:var(--muted);font-size:14px;margin:0 0 20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+a.card{display:block;text-decoration:none;transition:box-shadow .15s,border-color .15s}a.card:hover{border-color:#c9c3f0;box-shadow:0 4px 18px rgba(40,30,110,.08)}
+.btn{display:inline-flex;align-items:center;gap:8px;justify-content:center;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:8px;padding:9px 18px;font-weight:600;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--brand2)}.btn.sec{background:#fff;color:var(--brand2)}.btn.sec:hover{background:var(--tint)}.btn.sm{padding:5px 14px;font-size:14px}.btn.wide{width:100%}.btn[disabled]{opacity:.45;pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600;background:var(--bg);color:var(--ink2);white-space:nowrap}.chip svg{width:13px;height:13px}
+.chip.ok{background:var(--okbg);color:#11734f}.chip.bad{background:var(--badbg);color:#a12f2f}.chip.b{background:var(--tint);color:var(--brand2)}.chip.w{background:var(--warnbg);color:var(--warn)}
+.sec-h{font-size:19px;margin:34px 0 12px}
+.sico{width:40px;height:40px;border-radius:10px;background:var(--c);color:#fff;display:grid;place-items:center;flex:none}.sico svg{width:21px;height:21px}
+.sico.lg2{width:56px;height:56px;border-radius:14px}.sico.lg2 svg{width:28px;height:28px}
+.empty{text-align:center;padding:40px 20px;color:var(--ink2)}
+.hint{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:14px}
+
+/* mastery boxes */
+.mb{width:22px;height:22px;border-radius:5px;border:2px solid var(--m0);background:#fff;display:inline-grid;place-items:center;flex:none;text-decoration:none;color:#fff;font-size:12px;font-weight:700;line-height:1;font-style:normal}
+.mb.m1{background:#e3f1fc;border-color:var(--m1b)}.mb.m2{background:var(--m2);border-color:var(--m2b)}.mb.m3{background:var(--m3);border-color:var(--m3)}.mb.m3::after{content:"✓"}
+a.mb:hover{transform:scale(1.15)}.mb.lk{background:#f1f0f5;border-style:dashed}
+.mb.xs{width:12px;height:12px;border-radius:3px;font-size:7px;border-width:1.5px}.mb.s{width:16px;height:16px;border-radius:4px;font-size:9px}
+.mrow{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);align-items:center}.legend span{display:flex;gap:6px;align-items:center}
+.mbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#eceaf4}.mbar i{display:block;height:100%}.mbar .b3{background:var(--m3)}.mbar .b2{background:var(--m2)}.mbar .b1{background:var(--m1)}
+.mstat{font-size:13px;color:var(--ink2);margin-top:6px}.mstat b{color:var(--ink)}
 
 /* home */
-.hello{margin:6px 0 22px}
-.cont{position:relative;display:flex;gap:18px;align-items:center;justify-content:space-between;background:var(--c);border-radius:24px;padding:24px 26px;overflow:hidden;border:2px solid var(--ink)}
-.cont::after{content:"";position:absolute;right:-50px;bottom:-70px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.28)}
-.cont .tag,.band .tag{display:inline-block;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:2px 12px;font-weight:800;font-size:13px;margin-bottom:10px}
-.cont h2{font-size:clamp(24px,3.4vw,34px);font-weight:800}.cont p{margin:6px 0 0;font-weight:700;color:var(--ink2)}
-.playbig{position:relative;z-index:1;flex:none;width:68px;height:68px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}.playbig svg{width:28px;height:28px;margin-left:4px;fill:#fff}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
-.stat{display:flex;gap:14px;align-items:center;padding:16px 18px}
-.sbadge{width:46px;height:46px;border-radius:14px;border:2px solid var(--ink);display:grid;place-items:center;flex:none;background:var(--c)}
-.stat .n{font:800 30px/1 "Baloo 2",sans-serif}.stat .n small{font-size:17px;color:var(--muted)}.stat span{font-weight:700;color:var(--ink2);font-size:14px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
-.stile{position:relative;overflow:hidden;background:var(--c);border:2px solid var(--ink);border-radius:22px;padding:18px;min-height:190px;display:flex;flex-direction:column}
-.stile::after{content:"";position:absolute;right:-36px;top:-36px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.3)}
-.sico{width:50px;height:50px;border-radius:15px;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;flex:none;position:relative;z-index:1}.sico svg{width:26px;height:26px}
-.stile h3{font-size:23px;font-weight:800;margin:auto 0 2px;padding-top:18px}.stile small{font-weight:700;color:var(--ink2)}.stile .bar{margin-top:10px}
-.nudge{display:flex;gap:14px;align-items:center;margin-top:22px;background:#fff}.nudge b{display:block;font-size:17px}.nudge small{color:var(--ink2);font-weight:600}
+.hero{background:var(--nav);color:#fff;border-radius:14px;padding:24px 28px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+.hero h1{font-size:clamp(23px,3vw,30px)}.hero p{margin:4px 0 0;color:#cfcbe9;font-size:14px}
+.hstats{display:flex;gap:30px}.hstats b{display:block;font-size:24px;font-weight:600;line-height:1.1}.hstats span{font-size:12px;color:#cfcbe9}
+.upn{padding:0;overflow:hidden}
+.nx{display:flex;gap:14px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}.nx:first-child{border-top:0}
+.kind{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.nx b{display:block;font-weight:600;line-height:1.35}.nx small{color:var(--muted);font-size:13px}
+.courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.course{display:flex;flex-direction:column;gap:12px}.course .t{display:flex;gap:12px;align-items:center;text-decoration:none}.course h3{font-size:18px}
+.chl{display:flex;gap:10px;align-items:center;font-size:14px;padding:8px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink2)}.chl:hover .ct{color:var(--brand2);text-decoration:underline}.chl .ct{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.course .f{display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:10px}.course .f a.note{color:var(--brand2);text-decoration:none;font-weight:500}
 
-/* subject and chapter pages */
-.band{display:flex;gap:18px;align-items:center;background:var(--c);border:2px solid var(--ink);border-radius:24px;padding:22px 24px;box-shadow:5px 5px 0 var(--ink)}
-.band h1{font-size:clamp(28px,4.4vw,42px);font-weight:800}.band p{margin:4px 0 10px;font-weight:700;color:var(--ink2)}.band>div{flex:1;min-width:0}.band .sico{width:64px;height:64px;border-radius:18px}.band .sico svg{width:32px;height:32px}
-.chrow{display:flex;gap:16px;align-items:center;margin:14px 0;padding:16px 18px}
-.chrow b{font-size:18px;display:block;line-height:1.25}.chrow small{color:var(--ink2);font-weight:700}
-.num{width:54px;height:54px;border-radius:16px;background:var(--c);border:2px solid var(--ink);display:grid;place-items:center;font:800 24px "Baloo 2",sans-serif;flex:none}
-.num.full{background:var(--ok);color:#fff}.num.big{width:72px;height:72px;font-size:34px;border-radius:20px;background:#fff}
-.lockcard{display:flex;gap:14px;align-items:center;margin-top:18px;background:var(--hl);flex-wrap:wrap}.lockcard b{display:block}.lockcard small{font-weight:600;color:var(--ink2)}
-.path{list-style:none;padding:0;margin:26px 0 0}
-.step{display:grid;grid-template-columns:46px 1fr;gap:14px;position:relative;padding-bottom:16px}
-.step:not(:last-child)::before{content:"";position:absolute;left:21px;top:46px;bottom:0;border-left:3px dashed #c9bda6}
-.dot{width:46px;height:46px;border-radius:50%;border:2px solid var(--ink);background:#fff;display:grid;place-items:center;font:800 19px "Baloo 2",sans-serif;margin-top:8px}
-.dot.done{background:var(--ok);color:#fff}.dot.now{background:var(--hl)}
-.tcard{display:flex;gap:12px;align-items:center;padding:14px 16px}.tcard b{font-size:17px;display:block;line-height:1.3}.tcard.cur{background:#fffbe6}
-.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+/* subject (course) page */
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 34px;margin-top:14px}
+.crow{display:flex;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.crow a.nm{width:96px;flex:none;font-size:13px;font-weight:600;color:var(--ink2);text-decoration:none}.crow a.nm:hover{color:var(--brand2)}.crow svg{width:15px;height:15px}
+.chc{margin-top:16px}.chc .eb{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-right:6px}
+.chc h2{font-size:20px;margin:4px 0 10px}.chc h2 a{text-decoration:none}.chc h2 a:hover{color:var(--brand2)}.chc .row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.tlist{list-style:none;margin:12px 0 0;padding:0;columns:2;column-gap:30px;font-size:14px;color:var(--ink2)}.tlist li{display:flex;gap:8px;align-items:center;padding:3px 0;break-inside:avoid}
+
+/* chapter page */
+.tcard{margin-top:16px}.tcard h2{font-size:19px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.colh{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.item{display:flex;gap:12px;align-items:center;padding:7px 0;text-decoration:none}.item:hover .it{color:var(--brand2);text-decoration:underline}
+.ii{width:28px;height:28px;border:1.5px solid var(--ink2);border-radius:7px;display:grid;place-items:center;flex:none}.ii svg{width:14px;height:14px}
+.item.done .ii{background:var(--ok);border-color:var(--ok);color:#fff}.item.off{color:var(--muted)}.item.off .ii{border-color:var(--m0);color:var(--m0)}
+.pcard{border:1px solid var(--line);border-radius:10px;display:flex;overflow:hidden;background:#fff}.pcard .pm{flex:1;padding:14px 16px}.pcard .pm b{display:block;line-height:1.35}.pcard .pm small{color:var(--ink2);display:block;margin:2px 0 10px}
+.pcard .ps{width:108px;border-left:1px solid var(--line);display:grid;justify-items:center;align-content:center;gap:6px;text-align:center;font-size:13px;color:var(--ink2);padding:8px;background:#fbfbfd}
+.pcard.up{border-top:4px solid var(--brand)}.upl{font-size:12px;color:var(--brand2);font-weight:600}
+.lockbar{display:flex;gap:14px;align-items:center;background:var(--warnbg);border-radius:12px;padding:14px 18px;margin-top:18px;flex-wrap:wrap}.lockbar b{display:block}.lockbar small{color:var(--ink2)}
+.chnav{display:flex;justify-content:space-between;gap:12px;margin-top:26px}.chnav a{max-width:48%;padding:14px 18px}.chnav small{display:block;color:var(--muted);font-size:12px}
 
 /* lesson */
-.lesson{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start;margin-top:6px}
-.frame{border:2px solid var(--ink);border-radius:22px;overflow:hidden;background:var(--ink);box-shadow:5px 5px 0 var(--ink)}
-.vid{width:100%;display:block;background:#000;aspect-ratio:16/9}
-.stage{background:var(--ink) radial-gradient(rgba(255,255,255,.08) 1.2px,transparent 1.2px) 0 0/20px 20px;min-height:340px;color:#fff;padding:28px;text-align:center;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center}
-.stage .tag{position:absolute;left:16px;top:16px;background:var(--c);color:var(--ink);border-radius:99px;font-size:12px;font-weight:800;padding:4px 12px;border:2px solid #fff}
-.tiles2{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0 24px}
-.tile{background:#fff;color:var(--ink);font:800 clamp(16px,2.4vw,22px) "Baloo 2",sans-serif;padding:14px 18px;border-radius:16px;min-width:64px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--c);animation:pop .45s both}
-.tile.op{background:var(--hl)}.tile:nth-child(2){animation-delay:.1s}.tile:nth-child(3){animation-delay:.2s}.tile:nth-child(4){animation-delay:.3s}.tile:nth-child(5){animation-delay:.4s}
-@keyframes pop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
-@media(prefers-reduced-motion:reduce){.tile,.tap,.btn{animation:none;transition:none}}
-.stage h3{font-size:clamp(21px,3vw,29px);margin:0 0 6px}.stage p{margin:0;color:#ddd8f3;max-width:480px;font-weight:600}
-.ctrl{background:#fff;border-top:2px solid var(--ink);padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.play{width:46px;height:46px;border-radius:50%;background:var(--hl);border:2px solid var(--ink);display:grid;place-items:center}
-.track{flex:1;height:10px;background:var(--paper);border:2px solid var(--ink);border-radius:99px;overflow:hidden;min-width:120px}.track i{display:block;height:100%;background:var(--ink);transition:width .3s}
-.nav2{display:flex;justify-content:space-between;width:100%}.nav2 button{background:none;border:0;font-weight:800;color:var(--ink2);padding:4px}.nav2 button:disabled{opacity:.35}
-.side{display:grid;gap:16px}
-.idea{background:var(--hl)}.idea h3{font-size:19px;margin-bottom:6px}.idea p{margin:0;font-weight:600}
-.quizc h3{font-size:21px;margin-bottom:4px}.quizc p{margin:0 0 14px;color:var(--ink2);font-weight:600}
-.nextc{display:flex;gap:14px;align-items:center;margin-top:22px}.nextc small{display:block;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px}.nextc b{font-size:19px}
-.tutor{margin-top:22px}.tutor h3{display:flex;gap:8px;align-items:center;font-size:20px}
-textarea{width:100%;font:inherit;padding:12px;border:2px solid var(--ink);border-radius:14px;resize:vertical;background:#fff}
-.fb{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:14px;margin-top:12px;font-weight:600}
+.player{border-radius:12px;overflow:hidden;background:#000;box-shadow:0 6px 24px rgba(20,16,50,.12)}
+.vid{width:100%;display:block;aspect-ratio:16/9;background:#000}
+.stage{background:#1b1640;min-height:360px;color:#fff;padding:30px;text-align:center;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.stage .tag{position:absolute;left:16px;top:16px;background:rgba(255,255,255,.14);border-radius:6px;font-size:12px;font-weight:600;padding:4px 10px}
+.tiles2{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin:6px 0 24px}
+.tile{background:#fff;color:#2b1b8a;font:600 clamp(15px,2.3vw,21px) "Lexend","Noto Sans Devanagari",sans-serif;padding:14px 18px;border-radius:12px;min-width:64px;animation:pop .45s both}.tile.op{background:var(--m2);color:#0b3d2d}
+.tile:nth-child(2){animation-delay:.1s}.tile:nth-child(3){animation-delay:.2s}.tile:nth-child(4){animation-delay:.3s}
+@keyframes pop{from{transform:scale(.75);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.tile{animation:none}}
+.stage h3{font-size:clamp(20px,2.8vw,26px);margin:0 0 6px}.stage p{margin:0;color:#d8d3f4;max-width:480px}
+.ctrl{background:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line)}
+.play{width:40px;height:40px;border-radius:50%;background:var(--brand);color:#fff;border:0;display:grid;place-items:center}
+.track{flex:1;height:6px;background:var(--line);border-radius:9px;overflow:hidden;min-width:120px}.track i{display:block;height:100%;background:var(--brand);transition:width .3s}
+.nav2{display:flex;justify-content:space-between;width:100%}.nav2 button{background:none;border:0;font-weight:600;color:var(--brand2);padding:2px}.nav2 button:disabled{opacity:.35}
+.lhead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin:18px 0 0}.lhead .btn{white-space:normal;text-align:left}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.lgrid h3,.tutor h3{font-size:16px;display:flex;gap:8px;align-items:center;margin-bottom:8px}.lgrid p{margin:0 0 14px;color:var(--ink2)}
+.tutor{margin-top:16px}
+textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid #cfcde0;border-radius:8px;resize:vertical}textarea:focus{outline:2px solid var(--brand)}
+.fb{border-radius:10px;padding:12px 14px;margin-top:12px;background:var(--bg)}
 
-/* quiz */
-.qwrap{max-width:760px;margin:0 auto}
-.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-weight:800;color:var(--ink2)}
-.qtext{font-size:clamp(23px,3.4vw,30px);font-weight:800;margin:18px 0 8px}
-.opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;margin:12px 0;padding:13px 16px;border:2px solid var(--ink);border-radius:16px;background:#fff;font-weight:700;font-size:17px;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s}
-.opt:hover:not([disabled]){transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}.opt[disabled]{cursor:default}
-.opt .l{width:34px;height:34px;border-radius:11px;border:2px solid var(--ink);display:grid;place-items:center;font:800 16px "Baloo 2",sans-serif;background:var(--paper);flex:none}
-.opt.ok{background:var(--okbg)}.opt.ok .l{background:var(--ok);color:#fff}.opt.bad{background:var(--badbg)}.opt.bad .l{background:var(--bad);color:#fff}
-.ring{width:150px;height:150px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;border:2px solid var(--ink);background:conic-gradient(var(--c) calc(var(--p)*1%),#fff 0)}
-.ring b{width:108px;height:108px;border-radius:50%;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;font:800 34px "Baloo 2",sans-serif}
+/* practice (quiz) */
+.ex{max-width:780px;margin:0 auto}
+.exc{padding:0;overflow:hidden}.exb{padding:26px 28px}
+.exh{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);font-weight:500}
+.qtext{font-size:clamp(19px,2.6vw,23px);font-weight:500;margin:16px 0 14px;line-height:1.45}
+.opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:13px 16px;margin:10px 0;font-size:16px}
+.opt:hover:not([disabled]){border-color:#a99bf0}.opt .r{width:20px;height:20px;border-radius:50%;border:2px solid #9a98b0;flex:none;background:#fff}
+.opt.sel{border-color:var(--brand);background:var(--tint)}.opt.sel .r{border:6px solid var(--brand)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .r{border:6px solid var(--ok)}.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad .r{border:6px solid var(--bad)}.opt[disabled]{cursor:default;color:var(--ink)}
+.exf{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 28px;border-top:1px solid var(--line);background:#fbfbfd}
+.dots{display:flex;gap:7px;flex-wrap:wrap}.dots i{width:12px;height:12px;border-radius:50%;background:#dcdbe6}.dots i.cur{outline:2px solid var(--brand);outline-offset:2px}.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}
+.res{text-align:center;padding:36px 24px}.res .big{width:64px;height:64px;border-radius:14px;font-size:30px;border-width:3px;margin:0 auto 14px}
 
-/* forms, profile, plans */
+/* tables, forms, profile, plans */
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}td{padding:11px 12px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}td a{color:var(--brand2);text-decoration:none;font-weight:500}td a:hover{text-decoration:underline}
+.tw{overflow-x:auto;padding:4px}
 .form{display:grid;gap:14px}
-label{font-weight:800;font-size:14px;display:grid;gap:6px;color:var(--ink2);align-content:start}
-input,select{font:inherit;font-weight:600;padding:12px 14px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);width:100%}
-input:focus,select:focus{outline:3px solid var(--hl);outline-offset:0}input[disabled]{background:var(--paper);color:var(--muted);border-color:var(--soft)}
-.err{color:var(--bad);font-weight:700;min-height:20px}.note{font-size:13px;color:var(--ink2);font-weight:600}.req{color:var(--bad)}
-.hint{background:var(--hl);border:2px solid var(--ink);border-radius:14px;padding:10px 14px;font-weight:700;font-size:14px}
+label{font-weight:500;font-size:14px;display:grid;gap:6px;color:var(--ink2);align-content:start}
+input,select{font:inherit;padding:10px 12px;border:1px solid #cfcde0;border-radius:8px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus{outline:2px solid var(--brand);outline-offset:0;border-color:var(--brand)}input[disabled]{background:var(--bg);color:var(--muted)}
+.err{color:var(--bad);font-weight:500;min-height:20px;font-size:14px}.note{font-size:13px;color:var(--muted)}.req{color:var(--bad)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two .full{grid-column:1/-1}
-.pwrap{position:relative}.pwrap input{padding-right:70px}.pwrap button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;font-weight:800;font-size:13px;padding:6px;text-decoration:underline}
-.locked-f{display:flex;gap:10px;align-items:center;padding:12px 14px;border:2px dashed #c9bda6;border-radius:14px;background:var(--paper);font-weight:700;color:var(--ink)}
-.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
-.idc{position:relative;overflow:hidden;background:var(--s3);border:2px solid var(--ink);border-radius:24px;padding:0;box-shadow:5px 5px 0 var(--ink)}
-.idc .strip{background:var(--ink);color:#fff;padding:10px 20px;font-weight:800;letter-spacing:.12em;font-size:12px;display:flex;justify-content:space-between}
-.idc .body{display:flex;gap:18px;align-items:center;padding:20px}
-.idc .pic{width:84px;height:84px;border-radius:22px;background:var(--s4);border:2px solid var(--ink);display:grid;place-items:center;font:800 40px "Baloo 2",sans-serif;flex:none;transform:rotate(-4deg)}
-.idc h2{font-size:28px}.idc dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 0;font-size:14px}.idc dt{color:var(--ink2);font-weight:700}.idc dd{margin:0;font-weight:800;overflow-wrap:anywhere}
-.idc .code{height:28px;margin:0 20px 18px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 10px);opacity:.75;border-radius:4px}
-.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
-.plan{display:flex;flex-direction:column;gap:10px;padding:22px}.plan.best{background:var(--hl);box-shadow:5px 5px 0 var(--ink)}
-.price{font:800 40px "Baloo 2",sans-serif}.price small{font:700 15px "Nunito";color:var(--ink2)}
-.plan ul{list-style:none;padding:0;margin:4px 0 auto;font-weight:700}.plan li{padding:5px 0;display:flex;gap:8px}.plan li svg{color:var(--ok)}
+.pwrap{position:relative}.pwrap input{padding-right:68px}.pwrap button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--brand2);font-weight:600;font-size:13px;padding:6px}
+.locked-f{display:flex;gap:8px;align-items:center;padding:10px 12px;border:1px dashed #cfcde0;border-radius:8px;background:var(--bg);color:var(--ink)}.locked-f svg{width:16px;height:16px;color:var(--muted)}
+.phead{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.phead .av{width:76px;height:76px;font-size:32px}.phead h1{font-size:26px}
+.pstats{display:flex;gap:30px;margin-left:auto}.pstats b{display:block;font-size:22px;font-weight:600}.pstats span{font-size:12px;color:var(--muted)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:16px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.plan{display:flex;flex-direction:column;gap:10px}.plan.best{border:2px solid var(--brand)}.price{font-size:32px;font-weight:600}.price small{font-size:14px;color:var(--muted);font-weight:400}
+.plan ul{list-style:none;padding:0;margin:4px 0 auto}.plan li{display:flex;gap:8px;padding:4px 0}.plan li svg{color:var(--ok);width:18px;height:18px;margin-top:2px}
 
-/* sign in / create account */
-.auth{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
-.auth-art{position:relative;overflow:hidden;background:var(--s1);border-right:2px solid var(--ink);padding:40px 48px;display:flex;flex-direction:column}
-.auth-art h1{font-size:clamp(36px,4.6vw,58px);font-weight:800;margin:auto 0 14px;max-width:520px;position:relative;z-index:1}
-.pts{list-style:none;padding:0;margin:0 0 auto;display:grid;gap:10px;font-weight:800;font-size:17px;position:relative;z-index:1}.pts li{display:flex;gap:10px;align-items:center}
-.pts svg{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:5px;width:32px;height:32px}
-.stk{position:absolute;background:var(--c);border:2px solid var(--ink);border-radius:16px;padding:10px 16px;font:800 20px "Baloo 2",sans-serif;box-shadow:4px 4px 0 var(--ink);transform:rotate(var(--r));white-space:nowrap}
-.auth-form{display:grid;place-items:center;padding:32px 20px}
-.auth-card{width:100%;max-width:520px;box-shadow:6px 6px 0 var(--ink);padding:30px}
-.seg{display:flex;background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:4px;margin:0 0 22px}.seg button{flex:1;border:0;background:none;font-weight:800;padding:10px;border-radius:11px;color:var(--ink2)}.seg button.on{background:var(--ink);color:#fff}
-.auth-card h2{font-size:32px;font-weight:800;margin-bottom:4px}
+/* sign in */
+.auth{min-height:100vh;display:flex;flex-direction:column}
+.auth .hdr{grid-template-columns:1fr auto}
+.ab{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:60px;align-items:center;max-width:1100px;margin:0 auto;padding:40px 28px;width:100%}
+.ab h1{font-size:clamp(28px,4vw,44px);line-height:1.15}.ab .lead{font-size:17px;color:var(--ink2);margin:14px 0 26px;max-width:480px}
+.steps{display:grid;gap:16px;max-width:460px}.steps>div{display:flex;gap:14px;align-items:center}.steps b{display:block}.steps small{color:var(--muted)}
+.steps .mb{width:36px;height:36px;border-radius:9px;font-size:16px}
+.acard{padding:28px}.acard h2{font-size:24px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;padding:4px;margin:0 0 20px;background:var(--bg)}.seg button{flex:1;border:0;background:none;font-weight:600;padding:8px;border-radius:7px;color:var(--ink2)}.seg button.on{background:#fff;color:var(--brand2);box-shadow:0 1px 3px rgba(20,16,50,.12)}
 
-.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:14px;z-index:40;font-weight:700;border:2px solid var(--hl)}
-.mob{display:none}
-@media(max-width:1000px){.lesson{grid-template-columns:1fr}.pgrid{grid-template-columns:1fr}}
-@media(max-width:860px){
- .app{grid-template-columns:1fr}
- aside{position:fixed;inset:auto 0 0 0;height:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20;border-right:0;border-top:2px solid var(--ink);flex-direction:row}
- aside .logo,.side-card,nav .dsk{display:none}
- aside nav{display:flex;width:100%;justify-content:space-around;gap:0}
- aside nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;border-radius:12px;flex:1;max-width:80px;text-align:center}
- aside nav a.on{background:none;color:var(--ink)}aside nav a.on svg{background:var(--hl);border:2px solid var(--ink);border-radius:10px;width:44px;height:28px;padding:2px 10px}
- .top{padding:12px 16px;position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:2px solid var(--ink)}.ttl{font-size:18px;color:var(--ink)}
- main{padding:18px 16px 110px}.mob{display:inline}.dsk-only{display:none}
- .stats{grid-template-columns:repeat(3,1fr);gap:10px}.stat{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.sbadge{width:36px;height:36px;border-radius:11px}.stat .n{font-size:24px}.stat span{font-size:12px;line-height:1.2}
- .tiles{grid-template-columns:1fr 1fr;gap:12px}.stile{min-height:160px;padding:14px;border-radius:18px}.stile h3{font-size:19px}.sico{width:42px;height:42px;border-radius:12px}
- .cont{padding:20px}.playbig{width:56px;height:56px}
- .band{padding:18px;gap:14px;border-radius:20px}.band .sico,.num.big{width:52px;height:52px;font-size:26px}
- .auth{grid-template-columns:1fr}.auth-art{border-right:0;border-bottom:2px solid var(--ink);padding:22px 22px 26px;min-height:0}
- .auth-art h1{margin:18px 0 10px;font-size:30px}.pts{font-size:15px;gap:6px}.pts svg{width:28px;height:28px}.stk{display:none}
- .auth-card{padding:22px 18px;box-shadow:4px 4px 0 var(--ink)}
+.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--nav);color:#fff;padding:11px 20px;border-radius:10px;z-index:50;font-weight:500;box-shadow:0 8px 24px rgba(20,16,50,.25)}
+.tabs{display:none}
+@media(max-width:1100px){.split,.lgrid{grid-template-columns:1fr}.pgrid{grid-template-columns:1fr}}
+@media(max-width:900px){
+ .wrap{grid-template-columns:1fr}.side{display:none}main{padding:18px 16px 100px}
+ .hdr{display:flex;justify-content:space-between;padding:0 14px}.hdr .l{display:none}.hdr .r{gap:8px}
+ .tabs{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:30}
+ .tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;text-decoration:none;color:var(--muted);font-weight:500;padding:2px 0}
+ .tabs a.on{color:var(--brand2);font-weight:600}.tabs a.on svg{background:var(--tint);border-radius:99px;width:52px;padding:2px 0;box-sizing:content-box;height:20px}
+ .hero{padding:20px}.hstats{gap:22px;width:100%}.cgrid{grid-template-columns:1fr}.tlist{columns:1}
+ .ab{grid-template-columns:1fr;gap:22px;padding:22px 16px}.ab .lead{font-size:15px;margin-bottom:6px}.steps{display:none}.acard{padding:20px}
+ .pstats{margin-left:0;width:100%}.exb{padding:20px}.exf{padding:12px 20px}.chnav a{max-width:none;flex:1}
 }
-@media(max-width:520px){.two{grid-template-columns:1fr}.lg button{padding:4px 8px}.right{gap:6px}.chip.cls{display:none}.stile{min-height:150px;padding:12px}.stile h3{font-size:17px;padding-top:12px}.stile small{font-size:12px}.stile::after{width:90px;height:90px}
- .idc .body{align-items:flex-start;padding:16px;gap:14px}.idc .pic{width:58px;height:58px;font-size:28px;border-radius:16px}.idc h2{font-size:24px}.idc dl{grid-template-columns:1fr;gap:0}.idc dd{margin-bottom:6px}}
+@media(max-width:520px){.two{grid-template-columns:1fr}.streak{display:none}.lg button{padding:4px 8px}.courses{grid-template-columns:1fr}.pcard .ps{width:92px}.nx{flex-wrap:wrap}.nx .btn{margin-left:54px}}
 </style></head><body><div id="root"></div>
 <script>
 const BRAND="ConceptLab";
-const P={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",grid:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",chart:"M4 20V10M10 20V4M16 20v-8M22 20H2",redo:"M20 12a8 8 0 1 1-3-6.2M20 4v5h-5",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",crown:"M3 8l4 4 5-7 5 7 4-4-2 11H5z",lock:"M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3",arrow:"M5 12h14M13 6l6 6-6 6",back:"M19 12H5M11 6l-6 6 6 6",chev:"M9 6l6 6-6 6",play:"M8 5l11 7-11 7z",pause:"M8 5v14M16 5v14",flask:"M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10",sigma:"M18 5H6l6 7-6 7h12",globe:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",book:"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7",spark:"M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",fire:"M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z",check:"M5 12l5 5 9-10",quiz:"M9 9a3 3 0 1 1 4 2.8c-.6.3-1 .9-1 1.6V14M12 18h.01M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z",lang:"M4 5h8M8 3v2c0 4-2 7-5 9M6 9c1 2 3 4 6 5M13 21l4-9 4 9M14.5 18h5"};
+const P={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",grid:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",chart:"M4 20V10M10 20V4M16 20v-8M22 20H2",redo:"M20 12a8 8 0 1 1-3-6.2M20 4v5h-5",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",crown:"M3 8l4 4 5-7 5 7 4-4-2 11H5z",lock:"M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3",arrow:"M5 12h14M13 6l6 6-6 6",chev:"M9 6l6 6-6 6",down:"M6 9l6 6 6-6",play:"M8 5l11 7-11 7z",pause:"M8 5v14M16 5v14",flask:"M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10",sigma:"M18 5H6l6 7-6 7h12",globe:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",book:"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7",spark:"M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",fire:"M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z",check:"M5 12l5 5 9-10",pencil:"M4 20h4L19 9l-4-4L4 16zM13 7l4 4",note:"M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
-const U={en:{home:"Home",subjects:"Subjects",progress:"Progress",revision:"Revise",profile:"Profile",plans:"Plans",
- gm:"Good morning",ga:"Good afternoon",ge:"Good evening",contH:"Pick up where you left off",startH:"Start here",allDone:"You've finished every open topic. Nice work!",
- done:"topics done",streak:"day streak",review:"to revise",yourSubj:"Your subjects",all:"See all",
- subjH:"Subjects",subjS:"Std {g}. Tap a subject to see its chapters.",chapters:"chapters",chapters1:"chapter",topics:"topics",topics1:"topic",qs:"questions",qs1:"question",ofDone:"done",
- chapter:"Chapter",chooseCh:"Chapters",free:"Free",members:"Members",noCh:"Chapters for this subject are coming soon.",noTp:"Topics for this chapter are coming soon.",
- lockedCh:"This chapter is part of the membership",unlock:"Unlock all chapters",video:"Video",visual:"Visual lesson",soonT:"Coming soon",go:"Start",
- keyIdea:"Key idea",practice:"Practice quiz",practiceS:"{n} quick questions to check you've got it.",startQuiz:"Start quiz",nextTopic:"Next topic",endCh:"Chapter finished. Back to",
- noLesson:"The lesson for this topic is coming soon.",note:"Visual note",scene:"Step",prev:"Back",next:"Next",
- ask:"Stuck? Ask the AI tutor",askP:"Ask anything about this topic…",askB:"Ask",
- question:"Question",nextQ:"Next question",see:"See my score",notq:"Not quite.",right:"Correct!",keep:"Good try! Watch once more and you'll get it.",great:"Brilliant!",correct:"correct",reteach:"Watch again",again:"Retry quiz",backLesson:"Back to lesson",
- progH:"Your progress",progS:"Every topic you finish shows up here.",bySub:"By subject",completed:"Finished topics",none:"Finish a topic to see it here.",
- revH:"Revise",revS:"Topics where your last quiz score was under 70%. Watch again, then retry the quiz.",revNone:"Nothing to revise right now. Your quiz scores look good.",revise:"Revise",revN:"{n} topics to revise",revNS:"Your last quiz score was under 70% on these.",
- idc:"STUDENT ID",editH:"Your details",clsLock:"Your class is set by your teacher. To change it, ask your teacher or the ConceptLab admin.",
+const U={en:{home:"Home",subjects:"Subjects",progress:"Progress",revision:"Revise",profile:"Profile",plans:"Plans",learning:"My learning",account:"Account",
+ welcome:"Welcome back, {n}!",mastered:"Mastered",familiar:"Familiar",started:"Started",notStarted:"Not started",mastery:"mastery",subjMastery:"Subject mastery",
+ topicsMastered:"topics mastered",streak:"day streak",toRevise:"to revise",upNext:"Up next for you",watch:"Watch",practice:"Practice",learn:"Learn",
+ allMastered:"Everything open to you is mastered. Great work!",yourSubj:"Your subjects",seeAll:"See all",continue:"Continue",start:"Start",
+ subjS:"Std {g} · Maharashtra SSC",chapters:"chapters",chapters1:"chapter",topics:"topics",topics1:"topic",qs:"questions",qs1:"question",
+ chapter:"Chapter",open:"Open chapter",free:"Free",members:"Membership",noCh:"Chapters for this subject are coming soon.",noTp:"Topics for this chapter are coming soon.",
+ chOf:"{a} of {b} topics mastered",lockedCh:"This chapter is part of the membership",unlock:"Unlock all chapters",upS:"The first chapter of every subject is free. Membership opens the rest.",
+ video:"Video",visual:"Visual lesson",soon:"Coming soon",quizN:"Practice quiz: {n}",masterHint:"Score 90% or more to master this topic.",noQuiz:"No practice questions yet.",
+ lastScore:"Last score",prevCh:"Previous chapter",nextCh:"Next chapter",nextTopic:"Up next",endCh:"Back to the chapter",
+ keyIdea:"Key idea",practiceH:"Practice",practiceS:"{n} questions. Score 90% or more to master this topic.",startQuiz:"Start practice",noLesson:"The lesson for this topic is coming soon.",note:"Visual note",
+ scene:"Step",prev:"Back",next:"Next",ask:"Ask the AI tutor",askP:"Ask anything about this topic…",askB:"Ask",
+ question:"Question {a} of {b}",check:"Check",nextQ:"Next question",see:"See results",right:"Correct!",notq:"Not quite.",answerIs:"The answer is {x}.",
+ resH:"You got {a} of {b} right",resLvl:"Your level for this topic: {l}",watchAgain:"Watch again",tryAgain:"Try again",backCh:"Back to chapter",
+ progH:"Progress",progS:"Your mastery in every subject, and everything you've worked on.",bySub:"Mastery by subject",activity:"Recent activity",topic:"Topic",subject:"Subject",status:"Status",score:"Score",when:"Last activity",noAct:"Nothing yet. Watch a lesson to get started.",
+ revH:"Revise",revS:"Topics where your last practice score was under 70%. Watch the lesson again, then practise.",revNone:"Nothing to revise right now. Your scores look good.",
  soonH:"Lessons for Std {g} are on the way",soonS:"Your class's subjects are being added. They'll appear here as soon as they're ready.",
- member:"Membership",freePlan:"Free plan",activeTill:"Active until",manage:"See plans",upT:"Unlock every chapter",upS:"The first chapter of every subject is free. Membership opens the rest.",sideS:"First chapter of every subject is free.",
- choose:"Choose plan",current:"Your plan is active",best:"Best value",pay:"Pay",demo:"Demo mode: no real money is charged.",month:"month",year:"year",
- f1:"Every chapter of every subject",f2:"English and Marathi lessons",f3:"Quizzes, revision and the AI tutor",f0a:"First chapter of every subject",f0b:"Quizzes and progress",
- tag:"Understand it. Don't just memorise it.",pt1:"Short visual lessons for Std 8, 9 and 10",pt2:"A quick quiz after every topic",pt3:"In English and मराठी",
- signIn:"Sign in",signUp:"Create account",siH:"Welcome back",siS:"Sign in with your email and password.",suH:"Make your account",suS:"Takes a minute. Your class decides which lessons you see.",
+ editH:"Your details",clsLock:"Your class is set by your teacher. To change it, ask your teacher or the ConceptLab admin.",joined:"Joined",
+ member:"Membership",freePlan:"Free plan",activeTill:"Active until",manage:"See plans",upT:"Unlock every chapter",current:"Your plan is active",best:"Best value",choose:"Choose plan",
+ pay:"Pay",demo:"Demo mode: no real money is charged.",month:"month",year:"year",f1:"Every chapter of every subject",f2:"English and Marathi lessons",f3:"Practice, revision and the AI tutor",f0a:"First chapter of every subject",f0b:"Practice and progress",
+ tag:"Learn every chapter, one topic at a time.",lead:"Short visual lessons and practice for Maharashtra SSC Std 8, 9 and 10, in English and मराठी.",
+ st1:"Watch",st1s:"A short visual lesson for each topic",st2:"Practise",st2s:"A quick quiz right after",st3:"Master",st3s:"Score 90% and the topic turns green",
+ signIn:"Sign in",signUp:"Create account",siH:"Welcome back",siS:"Sign in with your email and password.",suH:"Create your student account",suS:"Your class decides which lessons you see.",
  email:"Email address",pw:"Password",pw2:"Confirm password",pwHint:"At least 8 characters, with letters and numbers.",show:"Show",hide:"Hide",name:"Full name",school:"School name",cls:"Class",std:"Std",board:"Board",lang:"Language",
- createGo:"Create account",signGo:"Sign in",noAcc:"New here?",haveAcc:"Already have an account?",forgot:"Forgot your password? Ask your teacher or the ConceptLab admin to reset it.",
- pwMismatch:"The two passwords don't match",pwWeak:"Use at least 8 characters with both letters and numbers",welcome:"Welcome",required:"Required",
- security:"Change password",pwCur:"Current password",pwNew:"New password",pwSave:"Update password",pwDone:"Password updated",save:"Save changes",saved:"Saved",out:"Sign out",joined:"Joined",acct:"Account"},
-mr:{home:"मुख्यपृष्ठ",subjects:"विषय",progress:"प्रगती",revision:"उजळणी",profile:"प्रोफाइल",plans:"योजना",
- gm:"सुप्रभात",ga:"नमस्कार",ge:"शुभ संध्या",contH:"जिथे थांबलात तिथून पुढे",startH:"इथून सुरू करा",allDone:"सर्व खुले उपघटक पूर्ण झाले. छान!",
- done:"उपघटक पूर्ण",streak:"दिवस सलग",review:"उजळणीसाठी",yourSubj:"तुमचे विषय",all:"सर्व पहा",
- subjH:"विषय",subjS:"इयत्ता {g}. प्रकरणे पाहण्यासाठी विषय निवडा.",chapters:"प्रकरणे",chapters1:"प्रकरण",topics:"उपघटक",topics1:"उपघटक",qs:"प्रश्न",qs1:"प्रश्न",ofDone:"पूर्ण",
- chapter:"प्रकरण",chooseCh:"प्रकरणे",free:"मोफत",members:"सदस्य",noCh:"या विषयाची प्रकरणे लवकरच येतील.",noTp:"या प्रकरणाचे उपघटक लवकरच येतील.",
- lockedCh:"हे प्रकरण सदस्यत्वात आहे",unlock:"सर्व प्रकरणे खुली करा",video:"व्हिडिओ",visual:"दृश्य धडा",soonT:"लवकरच",go:"सुरू करा",
- keyIdea:"मुख्य कल्पना",practice:"सराव प्रश्नमंजुषा",practiceS:"समजले का ते तपासण्यासाठी {n} छोटे प्रश्न.",startQuiz:"प्रश्नमंजुषा सुरू करा",nextTopic:"पुढील उपघटक",endCh:"प्रकरण पूर्ण. परत",
- noLesson:"या उपघटकाचा धडा लवकरच येईल.",note:"दृश्य टिपण",scene:"पायरी",prev:"मागे",next:"पुढे",
- ask:"अडलात? AI शिक्षकांना विचारा",askP:"या उपघटकाबद्दल काहीही विचारा…",askB:"विचारा",
- question:"प्रश्न",nextQ:"पुढील प्रश्न",see:"माझे गुण पहा",notq:"जवळपास.",right:"बरोबर!",keep:"छान प्रयत्न! धडा पुन्हा पहा, नक्की जमेल.",great:"उत्तम!",correct:"बरोबर",reteach:"पुन्हा पहा",again:"पुन्हा सोडवा",backLesson:"धड्याकडे परत",
- progH:"तुमची प्रगती",progS:"पूर्ण केलेला प्रत्येक उपघटक येथे दिसतो.",bySub:"विषयानुसार",completed:"पूर्ण झालेले उपघटक",none:"उपघटक पूर्ण केल्यावर तो येथे दिसेल.",
- revH:"उजळणी",revS:"ज्या उपघटकांत शेवटचे गुण ७०% पेक्षा कमी होते. धडा पुन्हा पहा आणि प्रश्नमंजुषा पुन्हा सोडवा.",revNone:"सध्या उजळणीसाठी काही नाही. तुमचे गुण चांगले आहेत.",revise:"उजळणी करा",revN:"{n} उपघटकांची उजळणी बाकी",revNS:"यांत तुमचे शेवटचे गुण ७०% पेक्षा कमी होते.",
- idc:"विद्यार्थी ओळखपत्र",editH:"तुमची माहिती",clsLock:"तुमची इयत्ता शिक्षक ठरवतात. बदलण्यासाठी शिक्षकांना किंवा ConceptLab ॲडमिनला सांगा.",
+ createGo:"Create account",signGo:"Sign in",noAcc:"New to ConceptLab?",haveAcc:"Already have an account?",forgot:"Forgot your password? Ask your teacher or the ConceptLab admin to reset it.",
+ pwMismatch:"The two passwords don't match",pwWeak:"Use at least 8 characters with both letters and numbers",hi:"Welcome",required:"Required",
+ security:"Change password",pwCur:"Current password",pwNew:"New password",pwSave:"Update password",pwDone:"Password updated",save:"Save changes",saved:"Saved",out:"Sign out"},
+mr:{home:"मुख्यपृष्ठ",subjects:"विषय",progress:"प्रगती",revision:"उजळणी",profile:"प्रोफाइल",plans:"योजना",learning:"माझे शिक्षण",account:"खाते",
+ welcome:"पुन्हा स्वागत, {n}!",mastered:"प्रावीण्य",familiar:"परिचित",started:"सुरू",notStarted:"सुरू नाही",mastery:"प्रावीण्य",subjMastery:"विषयातील प्रावीण्य",
+ topicsMastered:"उपघटकांत प्रावीण्य",streak:"दिवस सलग",toRevise:"उजळणीसाठी",upNext:"तुमच्यासाठी पुढे",watch:"पहा",practice:"सराव",learn:"शिका",
+ allMastered:"तुमच्यासाठी खुले सर्व उपघटक पूर्ण. छान!",yourSubj:"तुमचे विषय",seeAll:"सर्व पहा",continue:"पुढे चला",start:"सुरू करा",
+ subjS:"इयत्ता {g} · महाराष्ट्र SSC",chapters:"प्रकरणे",chapters1:"प्रकरण",topics:"उपघटक",topics1:"उपघटक",qs:"प्रश्न",qs1:"प्रश्न",
+ chapter:"प्रकरण",open:"प्रकरण उघडा",free:"मोफत",members:"सदस्यत्व",noCh:"या विषयाची प्रकरणे लवकरच येतील.",noTp:"या प्रकरणाचे उपघटक लवकरच येतील.",
+ chOf:"{b} पैकी {a} उपघटकांत प्रावीण्य",lockedCh:"हे प्रकरण सदस्यत्वात आहे",unlock:"सर्व प्रकरणे खुली करा",upS:"प्रत्येक विषयाचे पहिले प्रकरण मोफत. सदस्यत्वात बाकी सर्व मिळते.",
+ video:"व्हिडिओ",visual:"दृश्य धडा",soon:"लवकरच",quizN:"सराव प्रश्नमंजुषा: {n}",masterHint:"प्रावीण्यासाठी ९०% किंवा अधिक गुण मिळवा.",noQuiz:"अजून सराव प्रश्न नाहीत.",
+ lastScore:"शेवटचे गुण",prevCh:"मागील प्रकरण",nextCh:"पुढील प्रकरण",nextTopic:"पुढे",endCh:"प्रकरणाकडे परत",
+ keyIdea:"मुख्य कल्पना",practiceH:"सराव",practiceS:"{n} प्रश्न. प्रावीण्यासाठी ९०% किंवा अधिक गुण मिळवा.",startQuiz:"सराव सुरू करा",noLesson:"या उपघटकाचा धडा लवकरच येईल.",note:"दृश्य टिपण",
+ scene:"पायरी",prev:"मागे",next:"पुढे",ask:"AI शिक्षकांना विचारा",askP:"या उपघटकाबद्दल काहीही विचारा…",askB:"विचारा",
+ question:"प्रश्न {a} / {b}",check:"तपासा",nextQ:"पुढील प्रश्न",see:"निकाल पहा",right:"बरोबर!",notq:"जवळपास.",answerIs:"उत्तर {x} आहे.",
+ resH:"{b} पैकी {a} बरोबर",resLvl:"या उपघटकातील तुमचा स्तर: {l}",watchAgain:"पुन्हा पहा",tryAgain:"पुन्हा सोडवा",backCh:"प्रकरणाकडे परत",
+ progH:"प्रगती",progS:"प्रत्येक विषयातील तुमचे प्रावीण्य आणि तुम्ही केलेले सर्व काम.",bySub:"विषयानुसार प्रावीण्य",activity:"अलीकडील काम",topic:"उपघटक",subject:"विषय",status:"स्थिती",score:"गुण",when:"शेवटचे",noAct:"अजून काही नाही. सुरुवात करण्यासाठी एक धडा पहा.",
+ revH:"उजळणी",revS:"ज्या उपघटकांत शेवटचे सराव गुण ७०% पेक्षा कमी होते. धडा पुन्हा पहा आणि सराव करा.",revNone:"सध्या उजळणीसाठी काही नाही. तुमचे गुण चांगले आहेत.",
  soonH:"इयत्ता {g} चे धडे लवकरच",soonS:"तुमच्या वर्गाचे विषय जोडले जात आहेत. तयार होताच ते इथे दिसतील.",
- member:"सदस्यत्व",freePlan:"मोफत योजना",activeTill:"वैधता",manage:"योजना पहा",upT:"सर्व प्रकरणे खुली करा",upS:"प्रत्येक विषयाचे पहिले प्रकरण मोफत. सदस्यत्वात बाकी सर्व मिळते.",sideS:"प्रत्येक विषयाचे पहिले प्रकरण मोफत.",
- choose:"योजना निवडा",current:"तुमची योजना सुरू आहे",best:"सर्वोत्तम मूल्य",pay:"भरा",demo:"डेमो मोड: प्रत्यक्ष पैसे घेतले जात नाहीत.",month:"महिना",year:"वर्ष",
- f1:"प्रत्येक विषयाची सर्व प्रकरणे",f2:"मराठी व इंग्रजी धडे",f3:"प्रश्नमंजुषा, उजळणी व AI शिक्षक",f0a:"प्रत्येक विषयाचे पहिले प्रकरण",f0b:"प्रश्नमंजुषा व प्रगती",
- tag:"फक्त पाठ करू नका. समजून घ्या.",pt1:"इयत्ता ८, ९ व १० साठी छोटे दृश्य धडे",pt2:"प्रत्येक उपघटकानंतर छोटी प्रश्नमंजुषा",pt3:"मराठी आणि English मध्ये",
- signIn:"साइन इन",signUp:"खाते तयार करा",siH:"पुन्हा स्वागत",siS:"तुमचा ईमेल आणि पासवर्ड वापरून साइन इन करा.",suH:"तुमचे खाते तयार करा",suS:"एक मिनिट लागेल. तुमच्या इयत्तेनुसार धडे दिसतात.",
+ editH:"तुमची माहिती",clsLock:"तुमची इयत्ता शिक्षक ठरवतात. बदलण्यासाठी शिक्षकांना किंवा ConceptLab ॲडमिनला सांगा.",joined:"सामील",
+ member:"सदस्यत्व",freePlan:"मोफत योजना",activeTill:"वैधता",manage:"योजना पहा",upT:"सर्व प्रकरणे खुली करा",current:"तुमची योजना सुरू आहे",best:"सर्वोत्तम मूल्य",choose:"योजना निवडा",
+ pay:"भरा",demo:"डेमो मोड: प्रत्यक्ष पैसे घेतले जात नाहीत.",month:"महिना",year:"वर्ष",f1:"प्रत्येक विषयाची सर्व प्रकरणे",f2:"मराठी व इंग्रजी धडे",f3:"सराव, उजळणी व AI शिक्षक",f0a:"प्रत्येक विषयाचे पहिले प्रकरण",f0b:"सराव व प्रगती",
+ tag:"प्रत्येक प्रकरण, एकेक उपघटक करत शिका.",lead:"महाराष्ट्र SSC इयत्ता ८, ९ व १० साठी छोटे दृश्य धडे आणि सराव, मराठी व English मध्ये.",
+ st1:"पहा",st1s:"प्रत्येक उपघटकासाठी छोटा दृश्य धडा",st2:"सराव करा",st2s:"लगेच छोटी प्रश्नमंजुषा",st3:"प्रावीण्य मिळवा",st3s:"९०% गुण मिळाले की उपघटक हिरवा होतो",
+ signIn:"साइन इन",signUp:"खाते तयार करा",siH:"पुन्हा स्वागत",siS:"तुमचा ईमेल आणि पासवर्ड वापरून साइन इन करा.",suH:"विद्यार्थी खाते तयार करा",suS:"तुमच्या इयत्तेनुसार धडे दिसतात.",
  email:"ईमेल पत्ता",pw:"पासवर्ड",pw2:"पासवर्डची पुष्टी करा",pwHint:"किमान ८ अक्षरे, अक्षरे आणि अंक दोन्ही.",show:"दाखवा",hide:"लपवा",name:"पूर्ण नाव",school:"शाळेचे नाव",cls:"इयत्ता",std:"इयत्ता",board:"मंडळ",lang:"भाषा",
- createGo:"खाते तयार करा",signGo:"साइन इन करा",noAcc:"नवीन आहात?",haveAcc:"आधीच खाते आहे?",forgot:"पासवर्ड विसरलात? शिक्षकांना किंवा ConceptLab ॲडमिनला तो रीसेट करायला सांगा.",
- pwMismatch:"दोन्ही पासवर्ड जुळत नाहीत",pwWeak:"किमान ८ अक्षरे, अक्षरे आणि अंक दोन्ही वापरा",welcome:"स्वागत",required:"आवश्यक",
- security:"पासवर्ड बदला",pwCur:"सध्याचा पासवर्ड",pwNew:"नवीन पासवर्ड",pwSave:"पासवर्ड बदला",pwDone:"पासवर्ड बदलला",save:"बदल जतन करा",saved:"जतन केले",out:"साइन आउट",joined:"सामील झाले",acct:"खाते"}};
+ createGo:"खाते तयार करा",signGo:"साइन इन करा",noAcc:"ConceptLab वर नवीन आहात?",haveAcc:"आधीच खाते आहे?",forgot:"पासवर्ड विसरलात? शिक्षकांना किंवा ConceptLab ॲडमिनला तो रीसेट करायला सांगा.",
+ pwMismatch:"दोन्ही पासवर्ड जुळत नाहीत",pwWeak:"किमान ८ अक्षरे, अक्षरे आणि अंक दोन्ही वापरा",hi:"स्वागत",required:"आवश्यक",
+ security:"पासवर्ड बदला",pwCur:"सध्याचा पासवर्ड",pwNew:"नवीन पासवर्ड",pwSave:"पासवर्ड बदला",pwDone:"पासवर्ड बदलला",save:"बदल जतन करा",saved:"जतन केले",out:"साइन आउट"}};
 const GRADES=["8","9","10"],BOARDS=["Maharashtra SSC"];
 const S={tok:localStorage.tok||null,user:null,lang:localStorage.lang||"en",tree:[],stats:null,plans:null,L:null,Q:null,draft:{}};
 const t=k=>U[S.lang][k]??U.en[k]??k, tf=(k,v)=>t(k).replace(/\{(\w+)\}/g,(_,x)=>v[x]), pick=(o,k)=>(o&&(o[k+"_"+S.lang]||o[k+"_en"]))||"";
@@ -247,38 +252,51 @@ const pl=(n,k)=>`${n} ${t(n===1?k+"1":k)}`;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
 const fmt=p=>"₹"+(p/100).toLocaleString("en-IN");
+const day=ts=>ts?new Date(ts*1000).toLocaleDateString(S.lang==="mr"?"mr-IN":"en-IN",{day:"numeric",month:"short",year:"numeric"}):"";
 async function api(path,o={}){const h={};if(S.tok)h.Authorization="Bearer "+S.tok;if(o.body){h["Content-Type"]="application/json";o={...o,body:JSON.stringify(o.body)}}
  const r=await fetch("/api"+path,{...o,headers:h});const d=await r.json().catch(()=>({}));
  if(r.status===401&&S.tok){signOut(true);throw new Error("Please sign in again")}if(!r.ok)throw new Error(d.detail||"Something went wrong");return d}
 function toast(m){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),2600)}
 function signOut(silent){localStorage.removeItem("tok");S.tok=null;S.user=null;S.stats=null;if(!silent)toast(S.lang==="mr"?"साइन आउट झाले":"Signed out");if(location.hash==="#/signin")route();else location.hash="#/signin"}
 
-/* ---------- content helpers: each subject gets its own colour ---------- */
+/* ---------- content helpers ---------- */
 const col=i=>`var(--s${i%7})`;
 const sIcon=s=>{const n=(s.name_en||"").toLowerCase();return /hist|geog|social|civic|polit|econ/.test(n)?"globe":/math|alg|geom/.test(n)?"sigma":/sci|phys|chem|bio/.test(n)?"flask":"book"};
-const nT=s=>s.chapters.reduce((n,c)=>n+c.topics.length,0);
-const doneSet=()=>new Set((S.stats?.done||[]).map(d=>d.id));
-const chDone=(c,D)=>c.topics.filter(p=>D.has(p.id)).length;
-const scoreOf=id=>{const x=[...(S.stats?.revise||[]),...(S.stats?.done||[])].find(d=>d.id==id);return x?x.score:null};
 const isFree=(s,ch)=>ch.number===Math.min(...s.chapters.map(c=>c.number));
 const topicLocked=(s,ch)=>!isFree(s,ch)&&!S.user?.premium;
-function findCh(id){for(const [si,s] of S.tree.entries())for(const c of s.chapters)if(c.id==id)return{s,c,si};return null}
+const prog=id=>S.stats?.topics?.[id]||null;
+// Mastery: 0 not started, 1 started (watched, or practised under 70%), 2 familiar (70-89%), 3 mastered (90%+, or watched when the topic has no quiz)
+function lvl(p){const x=prog(p.id);if(!x)return 0;if(x.s!=null)return x.s>=90?3:x.s>=70?2:1;if(x.w>=.9)return p.questions?1:3;return x.w>0?1:0}
+const LV=()=>[t("notStarted"),t("started"),t("familiar"),t("mastered")];
+const mi=(L,cls="")=>`<i class="mb m${L} ${cls}" aria-hidden="true"></i>`;
+const mbox=(p,lk)=>{const L=lvl(p),lab=esc(pick(p,"title"))+": "+LV()[L];return `<a class="mb m${L} ${lk&&!L?"lk":""}" href="#/lesson/${p.id}" title="${lab}" aria-label="${lab}"></a>`};
+const legend=()=>`<div class="legend">${[3,2,1,0].map(l=>`<span>${mi(l,"s")}${LV()[l]}</span>`).join("")}</div>`;
+function mstats(topics){const n=topics.length,c=[0,0,0,0];topics.forEach(p=>c[lvl(p)]++);return{n,c,pc:n?Math.round((c[3]*3+c[2]*2+c[1])/(3*n)*100):0}}
+const mbar=m=>`<div class="mbar" role="img" aria-label="${m.pc}% ${t("mastery")}">${[3,2,1].map(l=>m.n&&m.c[l]?`<i class="b${l}" style="width:${m.c[l]/m.n*100}%"></i>`:"").join("")}</div>`;
+const sTopics=s=>s.chapters.flatMap(c=>c.topics);
+function findCh(id){for(const [si,s] of S.tree.entries())for(const [ci,c] of s.chapters.entries())if(c.id==id)return{s,c,si,ci};return null}
 function findTp(id){for(const [si,s] of S.tree.entries())for(const c of s.chapters){const i=c.topics.findIndex(p=>p.id==id);if(i>=0)return{s,c,si,i,p:c.topics[i]}}return null}
+const hasLesson=p=>p.langs||p.visual;
+// "Up next": the first open topics that are not yet mastered: watch the lesson first, then practise
+function upNext(limit){const out=[];
+ for(const [si,s] of S.tree.entries())for(const c of s.chapters){if(topicLocked(s,c))continue;for(const p of c.topics){if(lvl(p)===3)continue;const x=prog(p.id)||{};
+  if(hasLesson(p)&&(x.w||0)<.9)out.push({k:"watch",p,s,c,si});else if(p.questions)out.push({k:"practice",p,s,c,si});else continue;if(out.length>=limit)return out}}
+ return out}
+const go=x=>`#/${x.k==="watch"?"lesson":"quiz"}/${x.p.id}`;
 
-/* ---------- welcome: sign in / create account ---------- */
+/* ---------- sign in / create account ---------- */
 const opts=(list,val,label=x=>x)=>list.map(x=>`<option value="${esc(x)}" ${String(val)===String(x)?"selected":""}>${esc(label(x))}</option>`).join("");
 const pwField=(id,label,ac,hint="")=>`<label><span>${label} <span class="req">*</span></span><div class="pwrap"><input id="${id}" type="password" autocomplete="${ac}" required minlength="8" maxlength="128"><button type="button" onclick="togglePw('${id}',this)">${t("show")}</button></div>${hint?`<span class="note">${hint}</span>`:""}</label>`;
 function togglePw(id,b){const i=$("#"+id);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?t("show"):t("hide")}
 const goodPw=p=>p.length>=8&&/[a-z]/i.test(p)&&/\d/.test(p);
 const LOGO=`<span class="mark">${ic("spark")}</span>${BRAND}`;
-function authView(){const up=location.hash==="#/signup",d=S.draft,R=`<span class="req">*</span>`;
- const stk=[["H₂O","--s2","-8deg","17%","14%"],["x + 5 = 12","--s3","7deg","8%","50%"],["Std 8 · 9 · 10","--s5","-3deg","21%","58%"],["१८५७","--s0","-5deg","85%","10%"],["a² + b² = c²","--s4","5deg","88%","46%"]];
- $("#root").innerHTML=`<div class="auth"><div class="auth-art"><span class="logo">${LOGO}</span><h1>${t("tag")}</h1>
- <ul class="pts"><li>${ic("play")}${t("pt1")}</li><li>${ic("quiz")}${t("pt2")}</li><li>${ic("lang")}${t("pt3")}</li></ul>
- ${stk.map(([x,c,r,top,left])=>`<span class="stk" aria-hidden="true" style="--c:var(${c});--r:${r};top:${top};left:${left}">${x}</span>`).join("")}</div>
- <div class="auth-form"><div class="card auth-card">
- <div class="seg" role="tablist"><button role="tab" aria-selected="${!up}" class="${up?"":"on"}" onclick="location.hash='#/signin'">${t("signIn")}</button><button role="tab" aria-selected="${up}" class="${up?"on":""}" onclick="location.hash='#/signup'">${t("signUp")}</button></div>
- <h2>${up?t("suH"):t("siH")}</h2><p class="sub">${up?t("suS"):t("siS")}</p>
+const langSw=()=>`<div class="lg"><button class="${S.lang==="en"?"on":""}" onclick="setLang('en')" aria-label="English">EN</button><button class="${S.lang==="mr"?"on":""}" onclick="setLang('mr')" aria-label="मराठी">मरा</button></div>`;
+function authView(){const up=location.hash==="#/signup",d=S.draft,R=`<span class="req">*</span>`;document.title=BRAND;
+ $("#root").innerHTML=`<div class="auth"><header class="hdr"><a class="logo" href="#/signin">${LOGO}</a><div class="r">${langSw()}</div></header>
+ <div class="ab"><div><h1>${t("tag")}</h1><p class="lead">${t("lead")}</p>
+ <div class="steps"><div>${mi(1)}<div><b>${t("st1")}</b><small>${t("st1s")}</small></div></div><div>${mi(2)}<div><b>${t("st2")}</b><small>${t("st2s")}</small></div></div><div>${mi(3)}<div><b>${t("st3")}</b><small>${t("st3s")}</small></div></div></div></div>
+ <div class="card acard"><div class="seg" role="tablist"><button role="tab" aria-selected="${!up}" class="${up?"":"on"}" onclick="location.hash='#/signin'">${t("signIn")}</button><button role="tab" aria-selected="${up}" class="${up?"on":""}" onclick="location.hash='#/signup'">${t("signUp")}</button></div>
+ <h2>${up?t("suH"):t("siH")}</h2><p class="meta">${up?t("suS"):t("siS")}</p>
  ${up?`<form class="form" onsubmit="return doSignup(event)" novalidate><div class="two">
   <label class="full"><span>${t("name")} ${R}</span><input id="rn" autocomplete="name" required maxlength="80" value="${esc(d.name)}"></label>
   <label class="full"><span>${t("email")} ${R}</span><input id="re" type="email" autocomplete="email" required placeholder="you@example.com" value="${esc(d.email)}"></label>
@@ -287,15 +305,14 @@ function authView(){const up=location.hash==="#/signup",d=S.draft,R=`<span class
   <label><span>${t("cls")} ${R}</span><select id="rg" required><option value="">—</option>${opts(GRADES,d.grade,g=>t("std")+" "+g)}</select></label>
   <label><span>${t("board")} ${R}</span><select id="rb">${opts(BOARDS,d.board)}</select></label>
   <label class="full">${t("lang")}<select id="rl">${opts(["en","mr"],d.lang||S.lang,x=>x==="en"?"English":"मराठी")}</select></label></div>
-  <div class="err" id="er" role="alert"></div><button class="btn wide" id="go">${t("createGo")} ${ic("arrow")}</button>
-  <p class="note" style="text-align:center;margin:0">${t("haveAcc")} <a href="#/signin" style="font-weight:800">${t("signIn")}</a></p></form>`
+  <div class="err" id="er" role="alert"></div><button class="btn wide" id="go">${t("createGo")}</button>
+  <p class="note" style="text-align:center;margin:0">${t("haveAcc")} <a href="#/signin" style="color:var(--brand2);font-weight:600">${t("signIn")}</a></p></form>`
  :`<form class="form" onsubmit="return doSignin(event)"><label>${t("email")}<input id="le" type="email" autocomplete="email" required placeholder="you@example.com" value="${esc(d.email)}"></label>
   <label>${t("pw")}<div class="pwrap"><input id="lp" type="password" autocomplete="current-password" required><button type="button" onclick="togglePw('lp',this)">${t("show")}</button></div></label>
-  <div class="err" id="er" role="alert"></div><button class="btn wide" id="go">${t("signGo")} ${ic("arrow")}</button>
+  <div class="err" id="er" role="alert"></div><button class="btn wide" id="go">${t("signGo")}</button>
   <p class="note" style="margin:0">${t("forgot")}</p>
-  <p class="note" style="text-align:center;margin:0">${t("noAcc")} <a href="#/signup" style="font-weight:800">${t("signUp")}</a></p></form>`}
- <div class="lg" style="width:max-content;margin:20px auto 0"><button class="${S.lang==="en"?"on":""}" onclick="setLang('en')">English</button><button class="${S.lang==="mr"?"on":""}" onclick="setLang('mr')">मराठी</button></div></div></div></div>`;
- if(matchMedia("(min-width:861px)").matches)document.querySelector(".auth-card input")?.focus()}
+  <p class="note" style="text-align:center;margin:0">${t("noAcc")} <a href="#/signup" style="color:var(--brand2);font-weight:600">${t("signUp")}</a></p></form>`}</div></div></div>`;
+ if(matchMedia("(min-width:901px)").matches)document.querySelector(".acard input")?.focus()}
 function keepDraft(){const v=id=>$("#"+id)?.value;if($("#rn"))S.draft={name:v("rn"),email:v("re"),school:v("rs"),grade:v("rg"),board:v("rb"),lang:v("rl")};else if($("#le"))S.draft.email=v("le")}
 async function enter(r){S.tok=r.token;localStorage.tok=r.token;S.user=r.user;S.lang=r.user.lang||S.lang;localStorage.lang=S.lang;S.draft={};S.stats=null;location.hash="#/home";await route()}
 async function doSignup(e){e.preventDefault();keepDraft();const d=S.draft,er=$("#er"),p=$("#rp").value;
@@ -303,121 +320,154 @@ async function doSignup(e){e.preventDefault();keepDraft();const d=S.draft,er=$("
  if(miss){er.textContent=t("required")+": "+$("#"+miss[0]).closest("label").firstChild.textContent.replace("*","").trim();$("#"+miss[0]).focus();return false}
  if(!goodPw(p)){er.textContent=t("pwWeak");$("#rp").focus();return false}
  if(p!==$("#rp2").value){er.textContent=t("pwMismatch");$("#rp2").focus();return false}
- $("#go").disabled=true;try{const r=await api("/auth/register",{method:"POST",body:{...d,password:p}});toast(t("welcome")+", "+r.user.name.split(" ")[0]);await enter(r)}catch(x){er.textContent=x.message;$("#go").disabled=false}return false}
+ $("#go").disabled=true;try{const r=await api("/auth/register",{method:"POST",body:{...d,password:p}});toast(t("hi")+", "+r.user.name.split(" ")[0]);await enter(r)}catch(x){er.textContent=x.message;$("#go").disabled=false}return false}
 async function doSignin(e){e.preventDefault();keepDraft();$("#go").disabled=true;
  try{await enter(await api("/auth/login",{method:"POST",body:{email:$("#le").value,password:$("#lp").value}}))}catch(x){$("#er").textContent=x.message;$("#go").disabled=false}return false}
 
-/* ---------- shell ---------- */
-function shell(title,body,nav){const u=S.user,st=S.stats;
- const items=[["home","home"],["subjects","grid"],["progress","chart"],["revision","redo"],["profile","user"]];
- $("#root").innerHTML=`<div class="app"><aside><a class="logo" href="#/home">${LOGO}</a><nav>${items.map(([k,i])=>`<a href="#/${k}" class="${nav===k?"on":""}" ${nav===k?'aria-current="page"':""}>${ic(i)}<span>${t(k)}</span></a>`).join("")}<a href="#/plans" class="dsk ${nav==="plans"?"on":""}">${ic("crown")}<span>${t("plans")}</span></a></nav>
- ${u.premium?"":`<a class="side-card" href="#/plans"><b>${t("upT")}</b><span>${t("sideS")}</span></a>`}</aside>
- <div class="page"><header class="top"><span class="ttl">${esc(title)}</span><div class="right">${st?`<span class="streak" title="${st.streak} ${t("streak")}">${ic("fire")}<b>${st.streak}</b></span>`:""}
- <div class="lg"><button class="${S.lang==="en"?"on":""}" onclick="setLang('en')" aria-label="English">EN</button><button class="${S.lang==="mr"?"on":""}" onclick="setLang('mr')" aria-label="मराठी">मरा</button></div>
- <span class="chip y cls">${t("std")} ${esc(u.grade)}</span><a class="av" href="#/profile" aria-label="${t("profile")}">${esc((u.name||u.email)[0].toUpperCase())}</a></div></header><main>${body}</main></div></div>`;scrollTo(0,0)}
+/* ---------- shell: header, sidebar (learner menu, or the subject's chapters), phone tabs ---------- */
+const NAV=[["home","home"],["subjects","grid"],["progress","chart"],["revision","redo"],["profile","user"]];
+const initial=u=>esc((u.name||u.email)[0].toUpperCase());
+function learnerSide(nav){const u=S.user;return `<a class="me" href="#/profile"><span class="av">${initial(u)}</span><div class="grow"><b>${esc(u.name)}</b><small>${t("std")} ${esc(u.grade)} · ${esc(u.school)}</small></div></a>
+ <div class="slabel">${t("learning")}</div><nav class="snav">${NAV.slice(0,4).map(([k,i])=>`<a href="#/${k}" class="${nav===k?"on":""}" ${nav===k?'aria-current="page"':""}>${ic(i)}${t(k)}</a>`).join("")}</nav>
+ <div class="slabel">${t("account")}</div><nav class="snav"><a href="#/profile" class="${nav==="profile"?"on":""}">${ic("user")}${t("profile")}</a><a href="#/plans" class="${nav==="plans"?"on":""}">${ic("crown")}${t("plans")}</a></nav>
+ ${u.premium?"":`<a class="upsell" href="#/plans"><b>${t("upT")}</b>${t("upS")}</a>`}`}
+function courseSide(s,si,cid){const m=mstats(sTopics(s));return `<a class="chead" href="#/subject/${s.id}"><span class="sico" style="--c:${col(si)}">${ic(sIcon(s))}</span><div class="grow"><b>${esc(pick(s,"name"))}</b><small>${pl(s.chapters.length,"chapters")} · ${m.pc}% ${t("mastery")}</small></div></a>
+ <nav class="cnav" aria-label="${esc(pick(s,"name"))}">${s.chapters.map(c=>`<a href="#/chapter/${c.id}" class="${c.id==cid?"on":""}" ${c.id==cid?'aria-current="page"':""}><small>${t("chapter")} ${c.number}${topicLocked(s,c)?" · "+t("members"):""}</small><span>${esc(pick(c,"title"))}</span></a>`).join("")}</nav>`}
+function shell(title,body,nav,side){const u=S.user,st=S.stats;document.title=title+" · "+BRAND;
+ $("#root").innerHTML=`<header class="hdr"><div class="l" style="position:relative"><button class="hbtn" id="sbtn" onclick="toggleMenu(event)" aria-expanded="false" aria-haspopup="true">${t("subjects")} ${ic("down")}</button>
+ <div class="menu" id="smenu"><div class="mh">${tf("subjS",{g:esc(u.grade)})}</div>${S.tree.map((s,i)=>`<a href="#/subject/${s.id}"><span class="sico" style="--c:${col(i)}">${ic(sIcon(s))}</span><div><b>${esc(pick(s,"name"))}</b><small>${mstats(sTopics(s)).pc}% ${t("mastery")}</small></div></a>`).join("")||`<p class="note" style="padding:8px 10px;margin:0">${tf("soonH",{g:esc(u.grade)})}</p>`}</div></div>
+ <a class="logo" href="#/home">${LOGO}</a><div class="r">${st?`<span class="streak" title="${st.streak} ${t("streak")}">${ic("fire")}<b>${st.streak}</b></span>`:""}${langSw()}<a class="av" href="#/profile" aria-label="${t("profile")}">${initial(u)}</a></div></header>
+ <div class="wrap"><aside class="side">${side||learnerSide(nav)}</aside><main id="main">${body}</main></div>
+ <nav class="tabs">${NAV.map(([k,i])=>`<a href="#/${k}" class="${nav===k?"on":""}">${ic(i)}<span>${t(k)}</span></a>`).join("")}</nav>`;scrollTo(0,0)}
+function toggleMenu(e){e.stopPropagation();const m=$("#smenu"),o=!m.classList.contains("open");m.classList.toggle("open",o);$("#sbtn").setAttribute("aria-expanded",o)}
+addEventListener("click",()=>{$("#smenu")?.classList.remove("open");$("#sbtn")?.setAttribute("aria-expanded","false")});
+addEventListener("keydown",e=>{if(e.key==="Escape")$("#smenu")?.classList.remove("open")});
 async function setLang(l){S.lang=l;localStorage.lang=l;document.documentElement.lang=l;if(S.user){api("/me/lang",{method:"PUT",body:{lang:l}}).then(u=>S.user=u).catch(()=>{});route()}else{keepDraft();authView()}}
+const crumbs=(...p)=>`<nav class="crumbs" aria-label="Breadcrumb">${p.map(([h,l],i)=>(i?ic("chev"):"")+(h?`<a href="${h}">${esc(l)}</a>`:`<span>${esc(l)}</span>`)).join("")}</nav>`;
+function soon(){const g=esc(S.user.grade);return `<div class="card empty"><span class="sico lg2" style="--c:var(--brand);margin:0 auto 14px">${ic("book")}</span><h2 style="font-size:20px;margin-bottom:6px">${tf("soonH",{g})}</h2><p style="margin:0">${t("soonS")}</p></div>`}
 
-/* ---------- home and subjects ---------- */
-function subjTile(s,i,D){const tot=nT(s),d=s.chapters.reduce((n,c)=>n+chDone(c,D),0);
- return `<a class="stile tap" style="--c:${col(i)}" href="#/subject/${s.id}"><span class="sico">${ic(sIcon(s))}</span><h3>${esc(pick(s,"name"))}</h3><small>${pl(s.chapters.length,"chapters")} · ${d}/${tot} ${t("ofDone")}</small><div class="bar"><i style="width:${tot?d/tot*100:0}%"></i></div></a>`}
-function soon(){const g=esc(S.user.grade);return `<div class="card center" style="padding:36px 22px"><span class="sico" style="margin:0 auto 14px;background:var(--hl)">${ic("book")}</span><h2 style="font-size:26px;margin-bottom:6px">${tf("soonH",{g})}</h2><p class="sub" style="margin:0">${t("soonS")}</p></div>`}
-const statCards=st=>[["check",`${st.completed}<small>/${st.total}</small>`,t("done"),5],["fire",st.streak,t("streak"),0],["redo",st.revise.length,t("review"),3]]
- .map(([i,n,l,c])=>`<div class="card stat"><span class="sbadge" style="--c:${col(c)}">${ic(i)}</span><div><div class="n">${n}</div><span>${l}</span></div></div>`).join("");
-function home(){const st=S.stats,D=doneSet(),u=S.user,h=new Date().getHours();
- const all=S.tree.flatMap((s,si)=>s.chapters.flatMap(c=>c.topics.map(p=>({p,s,c,si}))));
- const next=all.find(x=>!topicLocked(x.s,x.c)&&!D.has(x.p.id)&&(x.p.langs||x.p.visual))||all.find(x=>!topicLocked(x.s,x.c)&&!D.has(x.p.id));
- shell(t("home"),`<section class="hello"><h1 class="big">${h<12?t("gm"):h<17?t("ga"):t("ge")}, <span class="hl">${esc(u.name.split(" ")[0])}</span></h1><p class="sub" style="margin:0">${esc(u.school)} · ${t("std")} ${esc(u.grade)}</p></section>
- ${!S.tree.length?soon():`${next?`<a class="cont tap" style="--c:${col(next.si)}" href="#/lesson/${next.p.id}"><div style="position:relative;z-index:1;min-width:0"><span class="tag">${D.size?t("contH"):t("startH")}</span><h2>${esc(pick(next.p,"title"))}</h2><p>${esc(pick(next.s,"name"))} · ${t("chapter")} ${next.c.number}</p></div><span class="playbig">${ic("play")}</span></a>`:`<div class="card center"><h2 style="font-size:24px">${t("allDone")}</h2></div>`}
- <div class="stats">${statCards(st)}</div>
- <div class="row"><h2>${t("yourSubj")}</h2><a class="more" href="#/subjects">${t("all")} ${ic("arrow")}</a></div><div class="tiles">${S.tree.map((s,i)=>subjTile(s,i,D)).join("")}</div>
- ${st.revise.length?`<a class="card tap nudge" href="#/revision"><span class="sbadge" style="--c:var(--s3)">${ic("redo")}</span><div class="grow"><b>${tf("revN",{n:st.revise.length})}</b><small>${t("revNS")}</small></div>${ic("arrow")}</a>`:""}`}`,"home")}
-function subjects(){const D=doneSet();shell(t("subjects"),`<h1 class="big">${t("subjH")}</h1><p class="sub">${tf("subjS",{g:esc(S.user.grade)})}</p>${S.tree.length?`<div class="tiles">${S.tree.map((s,i)=>subjTile(s,i,D)).join("")}</div>`:soon()}`,"subjects")}
+/* ---------- home ---------- */
+function courseCard(s,si){const m=mstats(sTopics(s)),nx=upNext(999).find(x=>x.s===s);
+ return `<div class="card course"><a class="t" href="#/subject/${s.id}"><span class="sico" style="--c:${col(si)}">${ic(sIcon(s))}</span><div class="grow"><h3>${esc(pick(s,"name"))}</h3><span class="note">${pl(s.chapters.length,"chapters")} · ${pl(sTopics(s).length,"topics")}</span></div></a>
+ <div>${mbar(m)}<div class="mstat"><b>${m.pc}%</b> ${t("subjMastery")}</div></div>
+ <div>${s.chapters.slice(0,4).map(c=>`<a class="chl" href="#/chapter/${c.id}"><span class="ct">${t("chapter")} ${c.number}: ${esc(pick(c,"title"))}</span><span class="mrow">${c.topics.map(p=>mi(lvl(p),"xs")).join("")}</span></a>`).join("")}</div>
+ <div class="f"><a href="#/subject/${s.id}" class="note">${s.chapters.length>4?t("seeAll")+" · ":""}${pl(s.chapters.length,"chapters")}</a>${nx?`<a class="btn sm" href="${go(nx)}">${m.pc?t("continue"):t("start")}</a>`:""}</div></div>`}
+function nextRow(x){return `<div class="nx"><span class="sico" style="--c:${col(x.si)}">${ic(x.k==="watch"?"play":"pencil")}</span><div class="grow"><span class="kind">${x.k==="watch"?t("watch"):t("practice")}</span><b>${esc(pick(x.p,"title"))}</b><small>${esc(pick(x.s,"name"))} · ${t("chapter")} ${x.c.number}</small></div><a class="btn sm ${x.k==="watch"?"":"sec"}" href="${go(x)}">${x.k==="watch"?t("watch"):t("practice")}</a></div>`}
+function home(){const st=S.stats,u=S.user,m=mstats(S.tree.flatMap(sTopics)),nx=upNext(3);
+ shell(t("home"),`<section class="hero"><div><h1>${tf("welcome",{n:esc(u.name.split(" ")[0])})}</h1><p>${t("std")} ${esc(u.grade)} · ${esc(u.school)}</p></div>
+ <div class="hstats"><div><b>${m.c[3]}<span style="font-size:15px">/${m.n}</span></b><span>${t("topicsMastered")}</span></div><div><b>${st.streak}</b><span>${t("streak")}</span></div><div><b>${st.revise.length}</b><span>${t("toRevise")}</span></div></div></section>
+ ${!S.tree.length?`<div style="margin-top:20px">${soon()}</div>`:`<h2 class="sec-h">${t("upNext")}</h2>${nx.length?`<div class="card upn">${nx.map(nextRow).join("")}</div>`:`<div class="card empty">${t("allMastered")}</div>`}
+ <h2 class="sec-h">${t("yourSubj")}</h2><div class="courses">${S.tree.map((s,i)=>courseCard(s,i)).join("")}</div>`}`,"home")}
+function subjects(){shell(t("subjects"),`<h1 class="h1">${t("subjects")}</h1><p class="meta">${tf("subjS",{g:esc(S.user.grade)})}</p>${S.tree.length?`<div class="courses">${S.tree.map((s,i)=>courseCard(s,i)).join("")}</div>`:soon()}`,"subjects")}
 
-/* subject > chapters */
-function subject(id){const si=S.tree.findIndex(x=>x.id==id),s=S.tree[si];if(!s){location.hash="#/subjects";return}
- const D=doneSet(),tot=nT(s),d=s.chapters.reduce((n,c)=>n+chDone(c,D),0);
- shell(pick(s,"name"),`<a class="back" href="#/subjects">${ic("back")} ${t("subjects")}</a>
- <section class="band" style="--c:${col(si)}"><span class="sico">${ic(sIcon(s))}</span><div><h1>${esc(pick(s,"name"))}</h1><p>${pl(s.chapters.length,"chapters")} · ${pl(tot,"topics")} · ${d} ${t("ofDone")}</p><div class="bar"><i style="width:${tot?d/tot*100:0}%"></i></div></div></section>
- <h2 class="sec">${t("chooseCh")}</h2>
- ${s.chapters.length?s.chapters.map(c=>{const lk=topicLocked(s,c),n=c.topics.length,k=chDone(c,D),full=n&&k===n;
-  return `<a class="card tap chrow" href="#/chapter/${c.id}" style="--c:${col(si)}"><span class="num ${full?"full":""}">${full?ic("check"):c.number}</span><div class="grow"><b>${esc(pick(c,"title"))}</b><small>${pl(n,"topics")}${n?` · ${k} ${t("ofDone")}`:""}</small>${n?`<div class="bar thin"><i style="width:${k/n*100}%"></i></div>`:""}</div>${lk?`<span class="chip">${ic("lock")}<span class="dsk-only">${t("members")}</span></span>`:!S.user.premium&&isFree(s,c)?`<span class="chip g">${t("free")}</span>`:""}${ic("chev")}</a>`}).join("")
- :`<div class="card center"><p class="sub" style="margin:0">${t("noCh")}</p></div>`}`,"subjects")}
+/* ---------- subject (course) page: mastery overview, then one card per chapter ---------- */
+function subject(id){const si=S.tree.findIndex(x=>x.id==id),s=S.tree[si];if(!s){location.hash="#/subjects";return}const m=mstats(sTopics(s));
+ shell(pick(s,"name"),`${crumbs(["#/subjects",t("subjects")],[null,pick(s,"name")])}
+ <div style="display:flex;gap:16px;align-items:center;margin:6px 0 4px"><span class="sico lg2" style="--c:${col(si)}">${ic(sIcon(s))}</span><div><h1 class="h1" style="margin:0">${esc(pick(s,"name"))}</h1><span class="note">${tf("subjS",{g:esc(S.user.grade)})} · ${pl(s.chapters.length,"chapters")} · ${pl(sTopics(s).length,"topics")}</span></div></div>
+ ${s.chapters.length?`<div class="card" style="margin-top:18px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><b>${t("subjMastery")}: ${m.pc}%</b><span class="note">${m.c[3]} / ${m.n} ${t("topicsMastered")}</span></div><div style="margin:10px 0 14px">${mbar(m)}</div>${legend()}
+ <div class="cgrid">${s.chapters.map(c=>`<div class="crow"><a class="nm" href="#/chapter/${c.id}">${t("chapter")} ${c.number}</a><span class="mrow">${c.topics.map(p=>mbox(p,topicLocked(s,c))).join("")||`<span class="note">—</span>`}</span>${topicLocked(s,c)?`<span class="muted" title="${t("members")}">${ic("lock")}</span>`:""}</div>`).join("")}</div></div>
+ ${s.chapters.map(c=>{const cm=mstats(c.topics),lk=topicLocked(s,c);return `<div class="card chc"><span class="eb">${t("chapter")} ${c.number}</span>${lk?`<span class="chip w">${ic("lock")} ${t("members")}</span>`:!S.user.premium&&isFree(s,c)?`<span class="chip ok">${t("free")}</span>`:""}
+  <h2><a href="#/chapter/${c.id}">${esc(pick(c,"title"))}</a></h2>${mbar(cm)}<div class="mstat">${tf("chOf",{a:cm.c[3],b:cm.n})}</div>
+  ${c.topics.length?`<ul class="tlist">${c.topics.map(p=>`<li>${mi(lvl(p),"xs")}${esc(pick(p,"title"))}</li>`).join("")}</ul>`:`<p class="note">${t("noTp")}</p>`}
+  <div class="row"><span class="note">${pl(c.topics.length,"topics")}</span><a class="btn sm ${cm.pc?"sec":""}" href="#/chapter/${c.id}">${t("open")} ${ic("arrow")}</a></div></div>`}).join("")}`
+ :`<div class="card empty" style="margin-top:18px">${t("noCh")}</div>`}`,"subjects",courseSide(s,si,null))}
 
-/* chapter > topics */
-function chapter(id){const f=findCh(id);if(!f){location.hash="#/subjects";return}const {s,c,si}=f,D=doneSet(),lk=topicLocked(s,c),n=c.topics.length,k=chDone(c,D),cur=lk?null:c.topics.find(p=>!D.has(p.id));
- shell(`${t("chapter")} ${c.number}`,`<nav class="crumbs"><a href="#/subjects">${t("subjects")}</a>${ic("chev")}<a href="#/subject/${s.id}">${esc(pick(s,"name"))}</a></nav>
- <section class="band" style="--c:${col(si)}"><span class="num big">${c.number}</span><div><h1>${esc(pick(c,"title"))}</h1><p>${pl(n,"topics")} · ${k} ${t("ofDone")}</p><div class="bar"><i style="width:${n?k/n*100:0}%"></i></div></div></section>
- ${lk?`<div class="card lockcard"><span class="sbadge" style="--c:#fff">${ic("lock")}</span><div class="grow"><b>${t("lockedCh")}</b><small>${t("upS")}</small></div><a class="btn dark sm" href="#/plans">${t("unlock")}</a></div>`:""}
- ${n?`<ol class="path">${c.topics.map((p,i)=>{const dn=D.has(p.id),sc=scoreOf(p.id),now=p===cur;
-  return `<li class="step"><span class="dot ${dn?"done":now?"now":""}">${dn?ic("check"):lk?ic("lock"):i+1}</span><a class="card tap tcard ${now?"cur":""}" href="#/lesson/${p.id}"><div class="grow"><b>${esc(pick(p,"title"))}</b><div class="meta">${p.langs?`<span class="chip">${ic("play")} ${t("video")}</span>`:p.visual?`<span class="chip">${ic("spark")} ${t("visual")}</span>`:`<span class="chip mute">${t("soonT")}</span>`}${p.questions?`<span class="chip">${ic("quiz")} ${pl(p.questions,"qs")}</span>`:""}${sc!=null?`<span class="chip ${sc>=70?"g":"r"}">${sc}%</span>`:""}</div></div>${now?`<span class="btn sm">${t("go")}</span>`:ic("chev")}</a></li>`}).join("")}</ol>`
- :`<div class="card center"><p class="sub" style="margin:0">${t("noTp")}</p></div>`}`,"subjects")}
+/* ---------- chapter page: each topic split into Learn (watch) and Practice (quiz) ---------- */
+function chapter(id){const f=findCh(id);if(!f){location.hash="#/subjects";return}const {s,c,si,ci}=f,lk=topicLocked(s,c),cm=mstats(c.topics);
+ const up=lk?null:upNext(999).find(x=>x.c===c),pv=s.chapters[ci-1],nx=s.chapters[ci+1];
+ shell(`${t("chapter")} ${c.number}`,`${crumbs(["#/subjects",t("subjects")],["#/subject/"+s.id,pick(s,"name")],[null,`${t("chapter")} ${c.number}`])}
+ <h1 class="h1">${t("chapter")} ${c.number}: ${esc(pick(c,"title"))}</h1>
+ ${c.topics.length?`<div class="card" style="margin-top:14px"><div class="mrow" style="gap:6px">${c.topics.map(p=>mbox(p,lk)).join("")}</div><div style="margin:12px 0">${mbar(cm)}<div class="mstat">${tf("chOf",{a:cm.c[3],b:cm.n})}</div></div>${legend()}</div>`:""}
+ ${lk?`<div class="lockbar"><span class="sico" style="--c:var(--warn)">${ic("lock")}</span><div class="grow"><b>${t("lockedCh")}</b><small>${t("upS")}</small></div><a class="btn" href="#/plans">${t("unlock")}</a></div>`:""}
+ ${c.topics.length?c.topics.map(p=>{const L=lvl(p),x=prog(p.id)||{},isUp=up&&up.p===p,watched=(x.w||0)>=.9;
+  return `<section class="card tcard" id="t${p.id}"><h2>${esc(pick(p,"title"))} <span class="chip ${L===3?"ok":L===2?"b":""}">${mi(L,"xs")}${LV()[L]}</span></h2>
+  <div class="split"><div><div class="colh">${t("learn")}</div>
+   ${hasLesson(p)?`<a class="item ${watched?"done":""}" href="#/lesson/${p.id}"><span class="ii">${ic(watched?"check":"play")}</span><span class="it">${p.langs?t("video"):t("visual")}: ${esc(pick(p,"title"))}</span></a>`:`<div class="item off"><span class="ii">${ic("play")}</span><span>${t("soon")}</span></div>`}
+   ${isUp&&up.k==="watch"?`<span class="upl">${t("upNext")}</span>`:""}</div>
+   <div><div class="colh">${t("practice")}</div>
+   ${p.questions?`<div class="pcard ${isUp&&up.k==="practice"?"up":""}"><div class="pm">${isUp&&up.k==="practice"?`<span class="upl">${t("upNext")}</span>`:""}<b>${tf("quizN",{n:pl(p.questions,"qs")})}</b><small>${t("masterHint")}</small><a class="btn sm ${isUp&&up.k==="practice"?"":"sec"}" href="#/${lk?"lesson":"quiz"}/${p.id}">${x.s!=null?t("tryAgain"):t("start")}</a></div><div class="ps">${mi(L)}${x.s!=null?`<span>${t("lastScore")}</span><b>${x.s}%</b>`:`<span>${LV()[L]}</span>`}</div></div>`
+   :`<p class="note" style="margin:6px 0">${t("noQuiz")}</p>`}</div></div></section>`}).join("")
+ :`<div class="card empty" style="margin-top:16px">${t("noTp")}</div>`}
+ <div class="chnav">${pv?`<a class="card" href="#/chapter/${pv.id}"><small>← ${t("prevCh")}</small>${esc(pick(pv,"title"))}</a>`:"<span></span>"}${nx?`<a class="card" style="text-align:right" href="#/chapter/${nx.id}"><small>${t("nextCh")} →</small>${esc(pick(nx,"title"))}</a>`:""}</div>`,"subjects",courseSide(s,si,c.id))}
 
-/* ---------- lesson ---------- */
+/* ---------- lesson: player, key idea, practice, AI tutor; the sidebar lists the chapter's topics ---------- */
+function playlist(s,si,c,cur){return `<a class="chead" href="#/chapter/${c.id}"><span class="sico" style="--c:${col(si)}">${ic(sIcon(s))}</span><div class="grow"><small>${esc(pick(s,"name"))} · ${t("chapter")} ${c.number}</small><b>${esc(pick(c,"title"))}</b></div></a>
+ <nav class="pl">${c.topics.map(p=>`<a href="#/lesson/${p.id}" class="${p.id==cur?"on":""}" ${p.id==cur?'aria-current="page"':""}>${mi(lvl(p),"s st")}<span>${esc(pick(p,"title"))}</span></a>`).join("")}</nav>`}
 async function lesson(id){let d;try{d=await api("/topics/"+id)}catch(e){return toast(e.message)}
- const f=findTp(id);if(!f){location.hash="#/subjects";return}const {s,c,si,i}=f,title=pick(d,"title"),nx=c.topics[i+1];
- const crumbs=`<nav class="crumbs"><a href="#/subject/${s.id}">${esc(pick(s,"name"))}</a>${ic("chev")}<a href="#/chapter/${c.id}">${t("chapter")} ${c.number}: ${esc(pick(c,"title"))}</a></nav>`;
- if(d.locked)return shell(title,`${crumbs}<div class="card center" style="padding:34px 22px"><span class="sico" style="margin:0 auto 14px;background:var(--hl)">${ic("lock")}</span><h2 style="font-size:26px;margin-bottom:6px">${t("lockedCh")}</h2><p class="sub">${t("upS")}</p><a class="btn" href="#/plans">${t("unlock")}</a></div>`,"subjects");
+ const f=findTp(id);if(!f){location.hash="#/subjects";return}const {s,c,si,i,p}=f,title=pick(d,"title"),nx=c.topics[i+1];
+ const cr=crumbs(["#/subject/"+s.id,pick(s,"name")],["#/chapter/"+c.id,`${t("chapter")} ${c.number}: ${pick(c,"title")}`]);
+ if(d.locked)return shell(title,`${cr}<h1 class="h1">${esc(title)}</h1><div class="lockbar"><span class="sico" style="--c:var(--warn)">${ic("lock")}</span><div class="grow"><b>${t("lockedCh")}</b><small>${t("upS")}</small></div><a class="btn" href="#/plans">${t("unlock")}</a></div>`,"subjects",playlist(s,si,c,id));
  const sc=(d.scenes.scenes||[]),vid=d.lessons.find(l=>l.lang===S.lang)||d.lessons[0];S.L={id,i:0,n:sc.length,play:false,tm:null,sc};
- const player=vid?`<div class="frame"><video class="vid" id="v" controls playsinline preload="metadata" src="${esc(vid.video_url)}">${vid.subs_url?`<track kind="subtitles" src="${esc(vid.subs_url)}" srclang="${S.lang}" default>`:""}</video>${vid.note_url?`<div class="ctrl"><a class="chip y" href="${esc(vid.note_url)}" target="_blank" rel="noopener">${ic("book")} ${t("note")}</a></div>`:""}</div>`
-  :sc.length?`<div class="frame"><div class="stage" id="stage"></div><div class="ctrl"><button class="play" id="pp" onclick="togglePlay()" aria-label="Play">${ic("play")}</button><div class="track"><i id="tr"></i></div><b id="ct"></b><div class="nav2"><button id="pv" onclick="goScene(-1)">← ${t("prev")}</button><button id="nx" onclick="goScene(1)">${t("next")} →</button></div></div></div>`
-  :`<div class="card center" style="margin:0;max-width:none;padding:44px 20px"><span class="sico" style="margin:0 auto 12px">${ic("play")}</span><p class="sub" style="margin:0">${t("noLesson")}</p></div>`;
- const idea=d.scenes["idea_"+S.lang]||d.scenes.idea_en;
- shell(title,`${crumbs}<h1 class="big">${esc(title)}</h1>
- <div class="lesson" style="--c:${col(si)}"><div>${player}</div><div class="side">
-  ${idea?`<div class="card idea"><h3>${ic("spark")} ${t("keyIdea")}</h3><p>${esc(idea)}</p></div>`:""}
-  ${d.questions.length?`<div class="card quizc"><h3>${t("practice")}</h3><p>${tf("practiceS",{n:d.questions.length})}</p><a class="btn wide" href="#/quiz/${id}">${t("startQuiz")} ${ic("arrow")}</a></div>`:""}
-  <a class="card tap nextc" style="margin:0" href="${nx?"#/lesson/"+nx.id:"#/chapter/"+c.id}"><div class="grow"><small>${nx?t("nextTopic"):t("endCh")}</small><b>${esc(nx?pick(nx,"title"):pick(c,"title"))}</b></div>${ic("arrow")}</a></div></div>
- <div class="card tutor"><h3>${ic("spark")} ${t("ask")}</h3><div id="ans"></div><textarea id="qs" rows="2" placeholder="${t("askP")}" maxlength="500" style="margin-top:12px"></textarea><button class="btn dark sm" style="margin-top:10px" onclick="ask(${id})">${t("askB")}</button></div>`,"subjects");
- const v=$("#v");if(v){let last=0;v.ontimeupdate=()=>{if(v.duration&&Date.now()-last>5000){last=Date.now();api("/progress",{method:"POST",body:{topic_id:id,watched:v.currentTime/v.duration}}).catch(()=>{})}};v.onended=()=>api("/progress",{method:"POST",body:{topic_id:id,watched:1}}).then(()=>S.stats=null).catch(()=>{})}else if(sc.length)paintScene()}
+ const player=vid?`<div class="player"><video class="vid" id="v" controls playsinline preload="metadata" src="${esc(vid.video_url)}">${vid.subs_url?`<track kind="subtitles" src="${esc(vid.subs_url)}" srclang="${S.lang}" default>`:""}</video></div>`
+  :sc.length?`<div class="player"><div class="stage" id="stage"></div><div class="ctrl"><button class="play" id="pp" onclick="togglePlay()" aria-label="Play">${ic("play")}</button><div class="track"><i id="tr"></i></div><b id="ct"></b><div class="nav2"><button id="pv" onclick="goScene(-1)">← ${t("prev")}</button><button id="nx" onclick="goScene(1)">${t("next")} →</button></div></div></div>`
+  :`<div class="card empty"><span class="sico" style="--c:var(--m0);margin:0 auto 12px">${ic("play")}</span>${t("noLesson")}</div>`;
+ const idea=d.scenes["idea_"+S.lang]||d.scenes.idea_en,x=prog(id)||{},L=lvl(p);
+ shell(title,`${cr}${player}
+ <div class="lhead"><div><h1 class="h1" style="margin:0 0 6px">${esc(title)}</h1><span class="chip">${mi(L,"xs")}${LV()[L]}</span>${vid?.note_url?` <a class="chip b" style="text-decoration:none" href="${esc(vid.note_url)}" target="_blank" rel="noopener">${ic("note")} ${t("note")}</a>`:""}</div>
+ <a class="btn sec" href="${nx?"#/lesson/"+nx.id:"#/chapter/"+c.id}">${nx?`${t("nextTopic")}: ${esc(pick(nx,"title"))}`:t("endCh")} ${ic("arrow")}</a></div>
+ ${idea||d.questions.length?`<div class="lgrid">${idea?`<div class="card"><h3>${ic("spark")} ${t("keyIdea")}</h3><p style="margin:0">${esc(idea)}</p></div>`:""}
+  ${d.questions.length?`<div class="card"><h3>${ic("pencil")} ${t("practiceH")}</h3><p>${tf("practiceS",{n:d.questions.length})}${x.s!=null?` ${t("lastScore")}: <b>${x.s}%</b>.`:""}</p><a class="btn" href="#/quiz/${id}">${t("startQuiz")}</a></div>`:""}</div>`:""}
+ <div class="card tutor"><h3>${ic("spark")} ${t("ask")}</h3><div id="ans"></div><textarea id="qs" rows="2" placeholder="${t("askP")}" maxlength="500" style="margin-top:8px" aria-label="${t("ask")}"></textarea><button class="btn sm sec" style="margin-top:10px" onclick="ask(${id})">${t("askB")}</button></div>`,"subjects",playlist(s,si,c,id));
+ const v=$("#v");if(v){let last=0;v.ontimeupdate=()=>{if(v.duration&&Date.now()-last>5000){last=Date.now();api("/progress",{method:"POST",body:{topic_id:id,watched:v.currentTime/v.duration}}).catch(()=>{})}};v.onended=()=>api("/progress",{method:"POST",body:{topic_id:id,watched:1}}).catch(()=>{})}else if(sc.length)paintScene()}
 function paintScene(){const L=S.L,s=L.sc[L.i];if(!s||!$("#stage"))return;
  $("#stage").innerHTML=`<span class="tag">${t("scene")} ${L.i+1} / ${L.n}</span><div class="tiles2">${s.chips.map(c=>`<div class="tile ${["→","+","÷","=","−","×"].includes(c)?"op":""}">${esc(c)}</div>`).join("")}</div><h3>${esc(s["title_"+S.lang]||s.title_en)}</h3><p>${esc(s["text_"+S.lang]||s.text_en)}</p>`;
  $("#tr").style.width=(L.i+1)/L.n*100+"%";$("#ct").textContent=`${L.i+1} / ${L.n}`;$("#pv").disabled=L.i===0;$("#nx").disabled=L.i===L.n-1;
- api("/progress",{method:"POST",body:{topic_id:L.id,watched:(L.i+1)/L.n}}).catch(()=>{});if(L.i===L.n-1)S.stats=null}
+ api("/progress",{method:"POST",body:{topic_id:L.id,watched:(L.i+1)/L.n}}).catch(()=>{})}
 function goScene(d){const L=S.L;L.i=Math.max(0,Math.min(L.n-1,L.i+d));paintScene()}
 function togglePlay(){const L=S.L;if(L.play){clearInterval(L.tm);L.play=false;$("#pp").innerHTML=ic("play");return}
  if(L.i===L.n-1)L.i=0;paintScene();L.play=true;$("#pp").innerHTML=ic("pause");L.tm=setInterval(()=>{if(!$("#stage")){clearInterval(L.tm);return}if(L.i<L.n-1){L.i++;paintScene()}else{clearInterval(L.tm);L.play=false;$("#pp").innerHTML=ic("play")}},5000)}
 async function ask(id){const q=$("#qs").value.trim();if(!q)return;$("#ans").innerHTML=`<div class="fb">…</div>`;try{const r=await api("/tutor",{method:"POST",body:{topic_id:id,question:q}});$("#ans").innerHTML=`<div class="fb">${esc(r.answer||r.error)}</div>`}catch(e){$("#ans").innerHTML=`<div class="fb">${esc(e.message)}</div>`}}
 
-/* ---------- quiz ---------- */
-async function quiz(id){const d=await api("/topics/"+id);if(d.locked||!d.questions.length){location.hash="#/lesson/"+id;return}S.Q={id,d,i:0,score:0,ans:false};quizQ()}
-function quizQ(){const Q=S.Q,q=Q.d.questions[Q.i],n=Q.d.questions.length,o=q.options[S.lang]||q.options.en;Q.ans=false;
- shell(t("practice"),`<div class="qwrap"><a class="back" href="#/lesson/${Q.id}">${ic("back")} ${t("backLesson")}</a><div class="card" style="padding:24px"><div class="qhead"><span>${esc(pick(Q.d,"title"))}</span><span class="chip y">${t("question")} ${Q.i+1}/${n}</span></div><div class="bar"><i style="width:${Q.i/n*100}%"></i></div>
- <h2 class="qtext">${esc(q.q[S.lang]||q.q.en)}</h2>${o.map((x,k)=>`<button class="opt" onclick="answer(${k})"><span class="l">${"ABCD"[k]}</span><span>${esc(x)}</span></button>`).join("")}<div id="fb" aria-live="polite"></div></div></div>`,"subjects")}
-function answer(k){const Q=S.Q;if(Q.ans)return;Q.ans=true;const q=Q.d.questions[Q.i],b=document.querySelectorAll(".opt");b.forEach(x=>x.disabled=true);b[q.answer].classList.add("ok");if(k===q.answer)Q.score++;else b[k].classList.add("bad");
- const last=Q.i===Q.d.questions.length-1,ex=(q.explanation&&(q.explanation[S.lang]||q.explanation.en))||"";
- $("#fb").innerHTML=`<div class="fb" style="background:${k===q.answer?"var(--okbg)":"var(--badbg)"}"><b>${k===q.answer?t("right"):t("notq")}</b> ${esc(ex)}</div><div style="text-align:right;margin-top:16px"><button class="btn" onclick="${last?"quizEnd()":"Q_next()"}">${last?t("see"):t("nextQ")} ${ic("arrow")}</button></div>`}
-function Q_next(){S.Q.i++;quizQ()}
-async function quizEnd(){const Q=S.Q,n=Q.d.questions.length,pc=Math.round(Q.score/n*100);await api("/progress",{method:"POST",body:{topic_id:Q.id,score:pc}}).catch(()=>{});S.stats=await api("/stats");
- shell(t("practice"),`<div class="card center" style="padding:36px 24px"><div class="ring" style="--p:${pc};--c:${pc>=70?"var(--s5)":"var(--s0)"}"><b>${pc}%</b></div><h1 class="big" style="font-size:36px">${pc>=70?t("great"):t("keep")}</h1><p class="sub">${Q.score} / ${n} ${t("correct")}</p>
- <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn ghost" href="#/lesson/${Q.id}">${t("reteach")}</a><a class="btn ghost" href="#/quiz/${Q.id}">${t("again")}</a><a class="btn" href="#/progress">${t("progress")} ${ic("arrow")}</a></div></div>`,"subjects")}
+/* ---------- practice: choose an answer, Check, then Next ---------- */
+async function quiz(id){let d;try{d=await api("/topics/"+id)}catch(e){return toast(e.message)}if(d.locked||!d.questions.length){location.hash="#/lesson/"+id;return}S.Q={id,d,i:0,score:0,sel:null,done:false,res:[]};quizQ()}
+function quizQ(){const Q=S.Q,q=Q.d.questions[Q.i],n=Q.d.questions.length,o=q.options[S.lang]||q.options.en,f=findTp(Q.id);Q.sel=null;Q.done=false;
+ shell(t("practice"),`<div class="ex">${f?crumbs(["#/chapter/"+f.c.id,`${t("chapter")} ${f.c.number}`],["#/lesson/"+Q.id,pick(Q.d,"title")],[null,t("practice")]):""}
+ <div class="card exc"><div class="exb"><div class="exh"><span>${esc(pick(Q.d,"title"))}</span><span>${tf("question",{a:Q.i+1,b:n})}</span></div>
+ <h2 class="qtext">${esc(q.q[S.lang]||q.q.en)}</h2><div role="radiogroup">${o.map((x,k)=>`<button class="opt" role="radio" aria-checked="false" onclick="choose(${k})"><span class="r"></span><span>${esc(x)}</span></button>`).join("")}</div><div id="fb" aria-live="polite"></div></div>
+ <div class="exf"><div class="dots">${Q.d.questions.map((_,k)=>`<i class="${k===Q.i?"cur":""} ${Q.res[k]===true?"ok":Q.res[k]===false?"bad":""}"></i>`).join("")}</div><button class="btn" id="qb" disabled onclick="qStep()">${t("check")}</button></div></div></div>`,"subjects")}
+function choose(k){const Q=S.Q;if(Q.done)return;Q.sel=k;document.querySelectorAll(".opt").forEach((b,i)=>{b.classList.toggle("sel",i===k);b.setAttribute("aria-checked",i===k)});$("#qb").disabled=false}
+function qStep(){const Q=S.Q;if(Q.done){if(Q.i===Q.d.questions.length-1)return quizEnd();Q.i++;return quizQ()}
+ const q=Q.d.questions[Q.i],k=Q.sel,ok=k===q.answer,b=document.querySelectorAll(".opt"),o=q.options[S.lang]||q.options.en;Q.done=true;Q.res[Q.i]=ok;if(ok)Q.score++;
+ b.forEach(x=>{x.disabled=true;x.classList.remove("sel")});b[q.answer].classList.add("ok");if(!ok)b[k].classList.add("bad");
+ const ex=(q.explanation&&(q.explanation[S.lang]||q.explanation.en))||"";
+ $("#fb").innerHTML=`<div class="fb" style="background:${ok?"var(--okbg)":"var(--badbg)"}"><b>${ok?t("right"):t("notq")}</b> ${ok?"":esc(tf("answerIs",{x:o[q.answer]}))} ${esc(ex)}</div>`;
+ document.querySelectorAll(".dots i")[Q.i].classList.add(ok?"ok":"bad");$("#qb").textContent=Q.i===Q.d.questions.length-1?t("see"):t("nextQ");$("#qb").focus()}
+async function quizEnd(){const Q=S.Q,n=Q.d.questions.length,pc=Math.round(Q.score/n*100);$("#qb").disabled=true;
+ await api("/progress",{method:"POST",body:{topic_id:Q.id,score:pc}}).catch(()=>{});S.stats=await api("/stats");
+ const f=findTp(Q.id),L=f?lvl(f.p):0;
+ shell(t("practice"),`<div class="ex"><div class="card res">${mi(L,"big")}<h1 class="h1">${tf("resH",{a:Q.score,b:n})}</h1><p class="meta" style="font-size:16px;margin-bottom:6px">${pc}% · ${tf("resLvl",{l:`<b>${LV()[L]}</b>`})}</p>${L<3?`<p class="note" style="margin:0">${t("masterHint")}</p>`:""}
+ <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px"><a class="btn sec" href="#/lesson/${Q.id}">${t("watchAgain")}</a><a class="btn sec" href="#/quiz/${Q.id}">${t("tryAgain")}</a>${f?`<a class="btn" href="#/chapter/${f.c.id}">${t("backCh")}</a>`:""}</div></div></div>`,"subjects")}
 
 /* ---------- progress and revision ---------- */
-function progress(){const st=S.stats;shell(t("progress"),`<h1 class="big">${t("progH")}</h1><p class="sub">${t("progS")}</p><div class="stats" style="margin-top:0">${statCards(st)}</div>
- <h2 class="sec" style="margin-bottom:12px">${t("bySub")}</h2><div class="card">${st.subjects.length?st.subjects.map(s=>{const i=Math.max(0,S.tree.findIndex(x=>x.id===s.id));return `<a href="#/subject/${s.id}" style="display:flex;gap:14px;align-items:center;margin:8px 0;text-decoration:none"><span class="sbadge" style="--c:${col(i)}">${ic(sIcon(s))}</span><div class="grow"><b>${esc(pick(s,"name"))}</b><div class="bar thin" style="margin-top:6px"><i style="width:${s.total?s.done/s.total*100:0}%"></i></div></div><b class="nw">${s.done}/${s.total}</b></a>`}).join(""):`<p class="sub" style="margin:0">${t("none")}</p>`}</div>
- <h2 class="sec" style="margin-bottom:12px">${t("completed")}</h2>${st.done.length?st.done.map(d=>`<a class="card tap tcard" style="margin-bottom:12px" href="#/lesson/${d.id}"><span class="dot done" style="margin:0;width:36px;height:36px">${ic("check")}</span><div class="grow"><b>${esc(pick(d,"title"))}</b><span class="note">${esc(pick(d,"subject"))}</span></div>${d.score!=null?`<span class="chip ${d.score>=70?"g":"r"}">${d.score}%</span>`:""}</a>`).join(""):`<div class="card"><p class="sub" style="margin:0">${t("none")}</p></div>`}`,"progress")}
-function revision(){const st=S.stats;shell(t("revision"),`<h1 class="big">${t("revH")}</h1><p class="sub">${t("revS")}</p>${st.revise.length?st.revise.map(d=>`<div class="card tcard" style="margin-bottom:14px"><span class="sbadge" style="--c:var(--s3)">${ic("redo")}</span><div class="grow"><b>${esc(pick(d,"title"))}</b><span class="note">${esc(pick(d,"subject"))}</span></div><span class="chip r">${d.score}%</span><a class="btn sm" href="#/lesson/${d.id}">${t("revise")}</a></div>`).join(""):`<div class="card center" style="padding:34px 22px"><span class="sico" style="margin:0 auto 12px;background:var(--s5)">${ic("check")}</span><p class="sub" style="margin:0">${t("revNone")}</p></div>`}`,"revision")}
+function progress(){const st=S.stats,m=mstats(S.tree.flatMap(sTopics));
+ const rows=Object.entries(st.topics||{}).map(([id,x])=>({x,f:findTp(+id)})).filter(r=>r.f).sort((a,b)=>(b.x.u||0)-(a.x.u||0));
+ shell(t("progress"),`<h1 class="h1">${t("progH")}</h1><p class="meta">${t("progS")}</p>
+ <div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px"><b>${m.pc}% ${t("mastery")}</b><span class="note">${m.c[3]} ${t("mastered")} · ${m.c[2]} ${t("familiar")} · ${m.c[1]} ${t("started")} · ${st.streak} ${t("streak")}</span></div><div style="margin-bottom:14px">${mbar(m)}</div>${legend()}</div>
+ <h2 class="sec-h">${t("bySub")}</h2><div class="card" style="padding:8px 20px">${S.tree.length?S.tree.map((s,i)=>{const sm=mstats(sTopics(s));return `<a href="#/subject/${s.id}" style="display:flex;gap:14px;align-items:center;padding:12px 0;text-decoration:none;${i?"border-top:1px solid var(--line)":""}"><span class="sico" style="--c:${col(i)}">${ic(sIcon(s))}</span><div class="grow"><span>${esc(pick(s,"name"))}</span><div style="margin-top:6px">${mbar(sm)}</div></div><b class="nw">${sm.pc}%</b></a>`}).join(""):`<p class="note">${t("noAct")}</p>`}</div>
+ <h2 class="sec-h">${t("activity")}</h2><div class="card" style="padding:6px 8px">${rows.length?`<div class="tw"><table><thead><tr><th>${t("topic")}</th><th>${t("subject")}</th><th>${t("status")}</th><th>${t("score")}</th><th>${t("when")}</th></tr></thead><tbody>
+ ${rows.map(({x,f})=>`<tr><td><a href="#/lesson/${f.p.id}">${esc(pick(f.p,"title"))}</a></td><td class="nw">${esc(pick(f.s,"name"))}</td><td class="nw"><span class="chip">${mi(lvl(f.p),"xs")}${LV()[lvl(f.p)]}</span></td><td>${x.s!=null?x.s+"%":"—"}</td><td class="nw">${day(x.u)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="note" style="margin:12px">${t("noAct")}</p>`}</div>`,"progress")}
+function revision(){const st=S.stats;shell(t("revision"),`<h1 class="h1">${t("revH")}</h1><p class="meta">${t("revS")}</p>
+ ${st.revise.length?`<div class="card upn">${st.revise.map(d=>{const f=findTp(d.id);return `<div class="nx"><span class="sico" style="--c:${f?col(f.si):"var(--brand)"}">${ic("redo")}</span><div class="grow"><b>${esc(pick(d,"title"))}</b><small>${esc(pick(d,"subject"))} · ${t("lastScore")} ${d.score}%</small></div><a class="btn sm sec" href="#/lesson/${d.id}">${t("watch")}</a><a class="btn sm" href="#/quiz/${d.id}">${t("practice")}</a></div>`}).join("")}</div>`
+ :`<div class="card empty">${mi(3,"big")}<p style="margin:12px 0 0">${t("revNone")}</p></div>`}`,"revision")}
 
 /* ---------- profile ---------- */
-const dt=ts=>ts?new Date(ts*1000).toLocaleDateString(S.lang==="mr"?"mr-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"}):"";
-function profile(){const u=S.user;
- shell(t("profile"),`<h1 class="big">${t("profile")}</h1><div class="pgrid"><div style="display:grid;gap:22px">
- <div class="idc"><div class="strip"><span>${t("idc")}</span><span>${BRAND}</span></div><div class="body"><div class="pic">${esc((u.name||u.email)[0].toUpperCase())}</div><div class="grow"><h2>${esc(u.name)}</h2>
- <dl><dt>${t("school")}</dt><dd>${esc(u.school)}</dd><dt>${t("cls")}</dt><dd>${t("std")} ${esc(u.grade)} · ${esc(u.board)}</dd><dt>${t("joined")}</dt><dd>${dt(u.created)}</dd></dl></div></div><div class="code" aria-hidden="true"></div></div>
- <form class="card form" onsubmit="return saveProfile(event)" novalidate><h2 style="font-size:24px">${t("editH")}</h2>
+function profile(){const u=S.user,m=mstats(S.tree.flatMap(sTopics));
+ shell(t("profile"),`<div class="card phead"><span class="av">${initial(u)}</span><div><h1>${esc(u.name)}</h1><span class="note">${esc(u.email)}</span><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip b">${t("std")} ${esc(u.grade)}</span><span class="chip">${esc(u.board)}</span><span class="chip">${t("joined")} ${day(u.created)}</span></div></div>
+ <div class="pstats"><div><b>${m.c[3]}</b><span>${t("topicsMastered")}</span></div><div><b>${S.stats.streak}</b><span>${t("streak")}</span></div></div></div>
+ <div class="pgrid"><form class="card form" onsubmit="return saveProfile(event)" novalidate><h2 style="font-size:18px">${t("editH")}</h2>
  <label>${t("name")}<input id="pn" value="${esc(u.name)}" maxlength="80" required autocomplete="name"></label>
  <label>${t("email")}<input value="${esc(u.email)}" disabled></label>
  <label>${t("school")}<input id="ps" value="${esc(u.school)}" maxlength="120" required autocomplete="organization"></label>
  <div class="two"><label>${t("cls")}<div class="locked-f">${ic("lock")} ${t("std")} ${esc(u.grade)}</div></label><label>${t("board")}<select id="pb">${opts(BOARDS,u.board)}</select></label></div>
  <p class="note" style="margin:-4px 0 0">${t("clsLock")}</p>
  <label>${t("lang")}<select id="pl">${opts(["en","mr"],u.lang,x=>x==="en"?"English":"मराठी")}</select></label>
- <div class="err" id="per" role="alert"></div><button class="btn" id="psave">${t("save")}</button></form></div>
- <div style="display:grid;gap:22px">
- <div class="card" style="${u.premium?"background:var(--s5)":""}"><span class="chip y">${t("member")}</span><h2 style="font-size:26px;margin:10px 0 4px">${u.premium?t("current"):t("freePlan")}</h2><p class="sub">${u.premium?t("activeTill")+" "+dt(u.valid_until):t("upS")}</p><a class="btn ${u.premium?"ghost":""}" href="#/plans">${ic("crown")} ${t("manage")}</a></div>
- <form class="card form" onsubmit="return savePw(event)"><h2 style="font-size:24px">${t("security")}</h2>
+ <div class="err" id="per" role="alert"></div><div><button class="btn" id="psave">${t("save")}</button></div></form>
+ <div style="display:grid;gap:16px"><div class="card"><span class="chip b">${t("member")}</span><h2 style="font-size:18px;margin:10px 0 4px">${u.premium?t("current"):t("freePlan")}</h2><p class="note" style="margin:0 0 14px">${u.premium?t("activeTill")+" "+day(u.valid_until):t("upS")}</p><a class="btn sec" href="#/plans">${ic("crown")} ${t("manage")}</a></div>
+ <form class="card form" onsubmit="return savePw(event)"><h2 style="font-size:18px">${t("security")}</h2>
   <label>${t("pwCur")}<div class="pwrap"><input id="pc" type="password" autocomplete="current-password" required><button type="button" onclick="togglePw('pc',this)">${t("show")}</button></div></label>
   ${pwField("pn1",t("pwNew"),"new-password",t("pwHint"))}${pwField("pn2",t("pw2"),"new-password")}
-  <div class="err" id="pwer" role="alert"></div><button class="btn ghost" id="pwsave">${t("pwSave")}</button></form>
- <button class="btn ghost" onclick="signOut()">${t("out")}</button></div></div>`,"profile")}
+  <div class="err" id="pwer" role="alert"></div><div><button class="btn sec" id="pwsave">${t("pwSave")}</button></div></form>
+ <button class="btn sec" onclick="signOut()">${t("out")}</button></div></div>`,"profile")}
 async function saveProfile(e){e.preventDefault();const er=$("#per"),b={name:$("#pn").value.trim(),school:$("#ps").value.trim(),board:$("#pb").value,lang:$("#pl").value};
  if(!b.name||!b.school){er.textContent=t("required")+": "+(!b.name?t("name"):t("school"));return false}
  $("#psave").disabled=true;try{S.user=await api("/me",{method:"PUT",body:b});S.lang=S.user.lang;localStorage.lang=S.lang;document.documentElement.lang=S.lang;toast("✓ "+t("saved"));profile()}catch(x){er.textContent=x.message;$("#psave").disabled=false}return false}
@@ -427,9 +477,9 @@ async function savePw(e){e.preventDefault();const er=$("#pwer"),n=$("#pn1").valu
 
 /* ---------- plans ---------- */
 async function plans(){S.plans=S.plans||await api("/plans");const P=S.plans.plans,u=S.user,li=k=>`<li>${ic("check")}${t(k)}</li>`;
- shell(t("plans"),`<h1 class="big">${t("upT")}</h1><p class="sub">${t("upS")}</p>${S.plans.mode==="demo"?`<div class="hint" style="margin-bottom:20px">${t("demo")}</div>`:""}<div class="plans">
- <div class="card plan"><h3 style="font-size:22px">${t("freePlan")}</h3><div class="price">₹0</div><ul>${li("f0a")}${li("f0b")}</ul><button class="btn ghost" disabled>${u.premium?"—":t("current")}</button></div>
- ${Object.entries(P).map(([k,p])=>`<div class="card plan ${k==="yearly"?"best":""}">${k==="yearly"?`<span class="chip" style="width:max-content">${t("best")}</span>`:""}<h3 style="font-size:22px">${pick(p,"name")}</h3><div class="price">${fmt(p.price)}<small> / ${k==="yearly"?t("year"):t("month")}</small></div><ul>${li("f1")}${li("f2")}${li("f3")}</ul><button class="btn ${k==="yearly"?"dark":""}" id="buy-${k}" onclick="buy('${k}')">${t("choose")}</button></div>`).join("")}</div>`,"plans")}
+ shell(t("plans"),`<h1 class="h1">${t("upT")}</h1><p class="meta">${t("upS")}</p>${S.plans.mode==="demo"?`<div class="hint" style="margin-bottom:18px">${t("demo")}</div>`:""}<div class="plans">
+ <div class="card plan"><h3>${t("freePlan")}</h3><div class="price">₹0</div><ul>${li("f0a")}${li("f0b")}</ul><button class="btn sec" disabled>${u.premium?"—":t("current")}</button></div>
+ ${Object.entries(P).map(([k,p])=>`<div class="card plan ${k==="yearly"?"best":""}">${k==="yearly"?`<span class="chip b" style="width:max-content">${t("best")}</span>`:""}<h3>${pick(p,"name")}</h3><div class="price">${fmt(p.price)}<small> / ${k==="yearly"?t("year"):t("month")}</small></div><ul>${li("f1")}${li("f2")}${li("f3")}</ul><button class="btn ${k==="yearly"?"":"sec"}" id="buy-${k}" onclick="buy('${k}')">${t("choose")}</button></div>`).join("")}</div>`,"plans")}
 async function buy(k){const b=$("#buy-"+k);b.disabled=true;try{const o=await api("/checkout",{method:"POST",body:{plan:k}});
  if(o.mode==="razorpay"){await new Promise((r,j)=>{if(window.Razorpay)return r();const s=document.createElement("script");s.src="https://checkout.razorpay.com/v1/checkout.js";s.onload=r;s.onerror=j;document.head.append(s)});
   new Razorpay({key:o.key,order_id:o.order_id,amount:o.amount,currency:"INR",name:BRAND,prefill:{email:S.user.email},handler:async r=>{try{await finishPay({order_id:r.razorpay_order_id,payment_id:r.razorpay_payment_id,signature:r.razorpay_signature})}catch(x){toast(x.message)}},modal:{ondismiss:()=>b.disabled=false}}).open()}
@@ -440,17 +490,17 @@ async function finishPay(b){S.user=await api("/checkout/verify",{method:"POST",b
 // Gate: nothing but the welcome screen until the student has an account (sign-up collects the full profile).
 async function route(){if(!S.user)return authView();if(["#/signin","#/signup"].includes(location.hash)){location.hash="#/home";return}
  const [,pg="home",arg]=location.hash.split("/");
- try{S.tree=await api("/tree");if(["home","progress","revision","subject","chapter","subjects"].includes(pg)||!S.stats)S.stats=await api("/stats");
+ try{const [tree,stats]=await Promise.all([api("/tree"),api("/stats")]);S.tree=tree;S.stats=stats;
   clearInterval(S.L?.tm);({home,subjects,progress,revision,profile,plans,subject:()=>subject(arg),chapter:()=>chapter(arg),lesson:()=>lesson(arg),quiz:()=>quiz(arg)}[pg]||home)()}catch(e){if(S.user)toast(e.message)}}
 async function boot(){document.documentElement.lang=S.lang;if(S.tok){try{S.user=await api("/me");S.lang=S.user.lang||S.lang}catch{}}route()}
 addEventListener("hashchange",route);boot();
 </script>
 <style>
-.install{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:10px;background:var(--hl);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:10px 14px 10px 10px;font-weight:800;box-shadow:3px 3px 0 var(--ink)}
-.install img{width:26px;height:26px;border-radius:8px;border:1.5px solid var(--ink)}
+.install{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;display:flex;align-items:center;gap:10px;background:var(--nav);color:#fff;border:0;border-radius:12px;padding:10px 14px 10px 10px;font-weight:500;box-shadow:0 8px 24px rgba(20,16,50,.3)}
+.install img{width:26px;height:26px;border-radius:7px}
 .install .x{margin-left:4px;opacity:.7;font-size:20px;line-height:1;padding:0 2px}
-.install.hint{max-width:300px;font-weight:700;font-size:14px;text-align:left;cursor:default}
-@media(max-width:860px){.install{bottom:calc(84px + env(safe-area-inset-bottom));right:12px}}
+.install.hint{max-width:300px;font-size:14px;text-align:left;cursor:default}
+@media(max-width:900px){.install{bottom:calc(76px + env(safe-area-inset-bottom));right:12px}}
 </style>
 <script>
 // Installable app (PWA): register the service worker and offer an "Install app" button.

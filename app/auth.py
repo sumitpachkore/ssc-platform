@@ -255,7 +255,10 @@ def student_stats(c, sid: int, grade: str) -> dict:
     days = {r["day"] for r in c.all("select day from activity where student_id=?", (sid,))}
     d0 = date.today() if date.today().isoformat() in days else date.today() - timedelta(days=1); streak = 0
     while d0.isoformat() in days: streak += 1; d0 -= timedelta(days=1)
-    return {"completed": len(done), "total": len(rows), "streak": streak, "revise": revise, "done": done, "subjects": list(subj.values())}
+    ids = {r["tid"] for r in rows}   # per-topic progress (watched share, last quiz score) for mastery boxes
+    topics = {str(k): {"w": v.get("watched") or 0, "s": v.get("score"), "u": v.get("updated")} for k, v in pr.items() if k in ids}
+    return {"completed": len(done), "total": len(rows), "streak": streak, "revise": revise, "done": done,
+            "subjects": list(subj.values()), "topics": topics}
 
 @router.get("/stats")
 def stats(s=Depends(student_req)):
