@@ -97,10 +97,10 @@ td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}tbody 
 @media(max-width:520px){.stats{grid-template-columns:1fr}}
 </style></head><body><div id="root"></div>
 <script>
-const P={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",users:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 0 1 0 7.5M22 21c0-3-2-5-5-5.6",book:"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7",upload:"M12 16V4M7 9l5-5 5 5M4 20h16",spark:"M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",search:"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5",x:"M6 6l12 12M18 6L6 18",download:"M12 4v12M7 11l5 5 5-5M4 20h16",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",new:"M12 5v14M5 12h14",fire:"M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z",crown:"M3 8l4 4 5-7 5 7 4-4-2 11H5z",out:"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11",key:"M15 7a4 4 0 1 1-3.5 6L5 19.5V22H2v-3l6.5-6.5A4 4 0 0 1 15 7z",play:"M8 5l11 7-11 7z",db:"M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"};
+const P={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",users:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 0 1 0 7.5M22 21c0-3-2-5-5-5.6",book:"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7",upload:"M12 16V4M7 9l5-5 5 5M4 20h16",spark:"M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",search:"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5",x:"M6 6l12 12M18 6L6 18",download:"M12 4v12M7 11l5 5 5-5M4 20h16",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",new:"M12 5v14M5 12h14",fire:"M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z",crown:"M3 8l4 4 5-7 5 7 4-4-2 11H5z",out:"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11",key:"M15 7a4 4 0 1 1-3.5 6L5 19.5V22H2v-3l6.5-6.5A4 4 0 0 1 15 7z",play:"M8 5l11 7-11 7z",chat:"M4 5h16v11H9l-5 4zM8 9h8M8 12h5",trash:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5",db:"M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const A={tok:sessionStorage.adminTok||"",ov:null,list:null,f:{q:"",grade:"",school:"",page:1},content:null,detail:null};
+const A={tok:sessionStorage.adminTok||"",ov:null,list:null,f:{q:"",grade:"",school:"",page:1},content:null,detail:null,cf:{q:"",grade:"",page:1}};
 const GRADES=["8","9","10"],BOARDS=["Maharashtra SSC"];
 const day=ts=>ts?new Date(ts*1000).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):"—";
 const ago=d=>{if(!d)return"never";const n=Math.round((new Date(new Date().toDateString())-new Date(d+"T00:00:00"))/864e5);return n<=0?"today":n===1?"yesterday":n+" days ago"};
@@ -120,7 +120,7 @@ async function doLogin(e){e.preventDefault();A.tok=$("#tk").value;$("#go").disab
 function signOut(){sessionStorage.removeItem("adminTok");A.tok="";loginView()}
 
 /* ---------- shell ---------- */
-function shell(nav,title,body){const items=[["overview","home","Overview"],["students","users","Students"],["content","book","Content"]];
+function shell(nav,title,body){const items=[["overview","home","Overview"],["students","users","Students"],["content","book","Content"],["community","chat","Community"]];
  $("#root").innerHTML=`<div class="app"><aside><div class="logo"><div class="mark">${ic("spark")}</div>ConceptLab</div><nav><div class="eyebrow" style="margin:0 12px 8px">Admin</div>${items.map(([k,i,l])=>`<a href="#/${k}" class="${nav===k?"on":""}">${ic(i)}<span>${l}</span></a>`).join("")}</nav>
  <div class="side-card">${ic("db")}<b>${A.ov?.db==="postgres"?"Postgres database":"Local database"}</b>${A.ov?.db==="postgres"?"Student records are stored safely.":"SQLite file. On Render free it resets on restart: set DATABASE_URL."}</div></aside>
  <div><div class="top"><div><span class="eyebrow">ConceptLab admin</span><b>${title}</b></div><div class="right"><a class="btn ghost sm hide-m" href="/" target="_blank">Student app</a><button class="btn ghost sm" onclick="signOut()" aria-label="Sign out">${ic("out")}<span class="hide-m">Sign out</span></button></div></div><main>${body}</main></div></div>`;scrollTo(0,0)}
@@ -152,7 +152,7 @@ async function students(){const f=A.f,qs=new URLSearchParams({q:f.q,grade:f.grad
  <div class="card" style="padding:8px 0">${L.rows.length?`<div class="tablewrap"><table><thead><tr><th>Student</th><th class="hide-m">School</th><th>Class</th><th class="hide-m">Joined</th><th class="hide-m">Last active</th><th class="hide-m">Completed</th><th>Status</th></tr></thead><tbody>
  ${L.rows.map(s=>`<tr onclick="openStudent(${s.id})" tabindex="0" onkeydown="if(event.key==='Enter')openStudent(${s.id})"><td><div class="person"><div class="av">${initial(s)}</div><div style="min-width:0"><b>${esc(s.name)}</b><small>${esc(s.email)}</small><small class="only-m">${esc(s.school)}</small></div></div></td>
  <td class="hide-m">${esc(s.school)}</td><td class="nw">Std ${esc(s.grade)}</td><td class="hide-m nw">${day(s.created)}</td><td class="hide-m nw">${ago(s.last_active)}</td><td class="hide-m">${s.completed}</td>
- <td class="nw">${s.disabled?`<span class="chip bad">Disabled</span>`:s.premium?`<span class="chip ok">Premium</span>`:`<span class="chip mute">Free</span>`}</td></tr>`).join("")}</tbody></table></div>`
+ <td class="nw">${s.role==="teacher"?`<span class="chip ok">${ic("shield").replace('class="i"','class="i" style="width:13px;height:13px;vertical-align:-2px"')} Teacher</span> `:""}${s.disabled?`<span class="chip bad">Disabled</span>`:s.premium?`<span class="chip ok">Premium</span>`:`<span class="chip mute">Free</span>`}</td></tr>`).join("")}</tbody></table></div>`
  :`<div class="empty">${f.q||f.grade||f.school?"No students match these filters.":"No students yet. They appear here as soon as they create an account."}</div>`}</div>
  <div class="pager"><span>Page ${L.page} of ${pages}</span><div style="display:flex;gap:8px"><button class="btn ghost sm" ${L.page<=1?"disabled":""} onclick="A.f.page--;students()">← Previous</button><button class="btn ghost sm" ${L.page>=pages?"disabled":""} onclick="A.f.page++;students()">Next →</button></div></div>`)}
 function applyF(e){e&&e.preventDefault();A.f={q:$("#fq").value.trim(),grade:$("#fg").value,school:$("#fs").value,page:1};students();return false}
@@ -163,7 +163,7 @@ async function openStudent(id){let d;try{d=A.detail=await api("/admin/students/"
  const last30=d.days.filter(x=>(new Date()-new Date(x+"T00:00:00"))/864e5<=30).length;
  closeDrawer();const bg=document.createElement("div");bg.className="drawer-bg";bg.id="dr";bg.onclick=e=>{if(e.target===bg)closeDrawer()};
  bg.innerHTML=`<div class="drawer" role="dialog" aria-modal="true" aria-label="Student details"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><span class="eyebrow">Student #${s.id}</span><button class="x" onclick="closeDrawer()" aria-label="Close">${ic("x")}</button></div>
- <div class="person" style="margin-bottom:16px"><div class="av" style="width:56px;height:56px;font-size:22px;border-radius:16px">${initial(s)}</div><div style="min-width:0"><h2 class="hd" style="margin:0;font-size:24px">${esc(s.name)}</h2><small>${esc(s.email)}</small></div></div>
+ <div class="person" style="margin-bottom:16px"><div class="av" style="width:56px;height:56px;font-size:22px;border-radius:16px">${initial(s)}</div><div style="min-width:0"><h2 class="hd" style="margin:0;font-size:24px">${esc(s.name)}</h2><small>${esc(s.email)}</small>${s.role==="teacher"?`<span class="chip ok" style="margin-top:4px">Verified teacher</span>`:""}</div></div>
  <div class="card"><dl class="kv"><dt>School</dt><dd>${esc(s.school)}</dd><dt>Class</dt><dd>Std ${esc(s.grade)} · ${esc(s.board)}</dd><dt>Language</dt><dd>${s.lang==="mr"?"Marathi":"English"}</dd><dt>Joined</dt><dd>${day(s.created)}</dd><dt>Last sign-in</dt><dd>${day(s.last_login)}</dd><dt>Last active</dt><dd>${ago(s.last_active)} · ${last30} active days in the last 30</dd><dt>Plan</dt><dd>${s.premium?`<span class="chip ok">Premium until ${day(s.valid_until)}</span>`:`<span class="chip mute">Free</span>`} ${s.disabled?`<span class="chip bad">Disabled</span>`:""}</dd></dl></div>
  <div class="card"><h2>Progress</h2><p class="sub" style="margin:-8px 0 8px;font-size:14px">${st.completed} of ${st.total} topics completed · ${st.streak}-day streak</p>
  ${st.subjects.map(x=>`<div class="hbar"><span class="t">${esc(x.name_en)}</span><div class="bar"><i style="width:${x.total?x.done/x.total*100:0}%"></i></div><span class="n">${x.done}/${x.total}</span></div>`).join("")}
@@ -172,6 +172,7 @@ async function openStudent(id){let d;try{d=A.detail=await api("/admin/students/"
  <label>Full name<input id="dn" value="${esc(s.name)}" maxlength="80" required></label><label>School name<input id="ds" value="${esc(s.school)}" maxlength="120" required></label>
  <div class="two"><label>Class<select id="dg">${GRADES.map(g=>`<option value="${g}" ${s.grade===g?"selected":""}>Std ${g}</option>`).join("")}</select></label><label>Board<select id="db">${BOARDS.map(b=>`<option ${s.board===b?"selected":""}>${esc(b)}</option>`).join("")}</select></label></div>
  <label>Language<select id="dl"><option value="en" ${s.lang==="en"?"selected":""}>English</option><option value="mr" ${s.lang==="mr"?"selected":""}>Marathi</option></select></label>
+ <label class="switch" style="accent-color:var(--ok)"><input type="checkbox" id="dt" style="accent-color:var(--ok)" ${s.role==="teacher"?"checked":""}> Verified teacher (answers doubts in every class with a "Verified teacher" badge)</label>
  <label class="switch"><input type="checkbox" id="dd" ${s.disabled?"checked":""}> Disable this account (signs the student out and blocks sign-in)</label>
  <div class="err" id="der"></div><button class="btn" id="dsave">Save changes</button></form>
  <div class="card"><h2>Password</h2><p class="sub" style="font-size:14px;margin:-6px 0 12px">Students who forget their password can't reset it themselves yet. Make a temporary one here and give it to them; they can change it in their profile.</p>
@@ -180,7 +181,7 @@ async function openStudent(id){let d;try{d=A.detail=await api("/admin/students/"
  document.body.append(bg);document.body.style.overflow="hidden";addEventListener("keydown",escClose)}
 function escClose(e){if(e.key==="Escape")closeDrawer()}
 function closeDrawer(){$("#dr")?.remove();document.body.style.overflow="";removeEventListener("keydown",escClose)}
-async function saveStudent(e,id){e.preventDefault();const b={name:$("#dn").value.trim(),school:$("#ds").value.trim(),grade:$("#dg").value,board:$("#db").value,lang:$("#dl").value,disabled:$("#dd").checked};
+async function saveStudent(e,id){e.preventDefault();const b={name:$("#dn").value.trim(),school:$("#ds").value.trim(),grade:$("#dg").value,board:$("#db").value,lang:$("#dl").value,disabled:$("#dd").checked,role:$("#dt").checked?"teacher":"student"};
  if(!b.name||!b.school){$("#der").textContent="Name and school are required";return false}
  $("#dsave").disabled=true;try{await api("/admin/students/"+id,{method:"PUT",body:b});toast("✓ Student saved");await openStudent(id);if(location.hash.startsWith("#/students"))refreshList()}catch(x){$("#der").textContent=x.message;$("#dsave").disabled=false}return false}
 async function refreshList(){const sy=scrollY;const keep=$("#dr");keep?.remove();await students();if(keep){document.body.append(keep);document.body.style.overflow="hidden"}scrollTo(0,sy)}
@@ -276,9 +277,37 @@ function qAdd(){qRead();A.quiz.push({q:{},options:{en:["","","",""]},answer:-1,e
 function qDel(i){qRead();A.quiz.splice(i,1);qDraw()}
 function qSave(tid){qRead();send(null,`/admin/topics/${tid}/questions`,"PUT",{questions:A.quiz},"Quiz saved")}
 
+/* ---------- community moderation ---------- */
+const when=ts=>new Date(ts*1000).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+const who=x=>`<b>${esc(x.author)}</b>${x.role==="teacher"?` <span class="chip ok">Teacher</span>`:""} <small style="color:var(--muted)">${esc(x.email)}</small>`;
+async function community(){const f=A.cf,L=await api("/admin/community?"+new URLSearchParams(f)),k=L.counts,pages=Math.max(1,Math.ceil(L.total/L.per));
+ shell("community","Community",`<span class="eyebrow">Moderation</span><h1 class="big">Community</h1><p class="sub">Every doubt students have posted, and the answers. Open one to read it in full; delete anything unkind, off-topic or sharing personal details. Mark teachers as verified in <a href="#/students" style="color:var(--brand);font-weight:700">Students</a>.</p>
+ <div class="stats">${[["chat",k.doubts,"Doubts"],["users",k.answers,"Answers"],["new",k.unanswered,"Waiting for an answer"],["shield",k.teachers,"Verified teachers"]].map(([i,n,l])=>`<div class="card stat"><div class="ico">${ic(i)}</div><div><div class="n">${n}</div><small>${l}</small></div></div>`).join("")}</div>
+ <div class="tools"><form class="search" onsubmit="return applyC(event)">${ic("search")}<input id="cq" type="search" placeholder="Search text, student name or email" value="${esc(f.q)}" aria-label="Search doubts"></form>
+ <select id="cg" onchange="applyC()" aria-label="Class"><option value="">All classes</option>${GRADES.map(g=>`<option value="${g}" ${f.grade===g?"selected":""}>Std ${g}</option>`).join("")}</select></div>
+ <div class="card" style="padding:8px 0">${L.rows.length?`<div class="tablewrap"><table><thead><tr><th>Doubt</th><th class="hide-m">Asked by</th><th>Class</th><th class="hide-m">Answers</th><th class="hide-m">Posted</th><th></th></tr></thead><tbody>
+ ${L.rows.map(d=>`<tr onclick="openDoubt(${d.id})" tabindex="0" onkeydown="if(event.key==='Enter')openDoubt(${d.id})"><td style="max-width:420px"><b style="display:block">${esc(d.title)}</b><small style="color:var(--muted)">${d.subject?esc(d.subject)+" · ":""}${esc((d.body||"").slice(0,90))}</small><small class="only-m" style="color:var(--muted)">${esc(d.author)} · ${d.answers} answers</small></td>
+ <td class="hide-m"><div style="min-width:0"><b>${esc(d.author)}</b>${d.role==="teacher"?` <span class="chip ok">Teacher</span>`:""}<small style="display:block;color:var(--muted)">${esc(d.email)}</small></div></td>
+ <td class="nw">Std ${esc(d.grade)}</td><td class="hide-m">${d.answers?d.answers:`<span class="chip mute">0</span>`}${d.best_answer?` <span class="chip ok">Solved</span>`:""}</td><td class="hide-m nw">${when(d.created)}</td>
+ <td><button class="btn danger sm" onclick="event.stopPropagation();delDoubt(${d.id})" aria-label="Delete doubt">${ic("trash")}<span class="hide-m">Delete</span></button></td></tr>`).join("")}</tbody></table></div>`
+ :`<div class="empty">${f.q||f.grade?"No doubts match these filters.":"No doubts yet. When students ask in the Community, they appear here."}</div>`}</div>
+ <div class="pager"><span>Page ${L.page} of ${pages} · ${L.total} ${L.total===1?"doubt":"doubts"}</span><div style="display:flex;gap:8px"><button class="btn ghost sm" ${L.page<=1?"disabled":""} onclick="A.cf.page--;community()">← Previous</button><button class="btn ghost sm" ${L.page>=pages?"disabled":""} onclick="A.cf.page++;community()">Next →</button></div></div>`)}
+function applyC(e){e&&e.preventDefault();A.cf={q:$("#cq").value.trim(),grade:$("#cg").value,page:1};community();return false}
+async function openDoubt(id){let d;try{d=await api("/admin/community/"+id)}catch(x){return toast(x.message)}
+ drawer(`Doubt #${d.id}`,`<div class="card"><span class="chip">Std ${esc(d.grade)}${d.subject?" · "+esc(d.subject):""}</span><h2 style="margin:10px 0 6px">${esc(d.title)}</h2>${d.body?`<p style="white-space:pre-wrap;margin:0 0 12px">${esc(d.body)}</p>`:""}
+ <div style="font-size:14px">${who(d)}<br><small style="color:var(--muted)">${when(d.created)}</small></div>
+ <button class="btn danger sm" style="margin-top:14px" onclick="delDoubt(${d.id})">${ic("trash")} Delete doubt and its answers</button></div>
+ <h2 style="margin:18px 0 10px;font-size:18px">${d.answer_list.length} ${d.answer_list.length===1?"answer":"answers"}</h2>
+ ${d.answer_list.map(a=>`<div class="card">${a.id===d.best_answer?`<span class="chip ok" style="margin-bottom:8px">Marked best by the student</span>`:""}<p style="white-space:pre-wrap;margin:0 0 10px">${esc(a.body)}</p>
+ <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-end;flex-wrap:wrap"><div style="font-size:14px">${who(a)}<br><small style="color:var(--muted)">${when(a.created)}</small></div><button class="btn danger sm" onclick="delAnswer(${a.id},${d.id})">${ic("trash")} Delete</button></div></div>`).join("")||`<p class="sub">No answers yet.</p>`}`)}
+async function delDoubt(id){if(!confirm("Delete this doubt and all its answers? Students won't see it any more. This can't be undone."))return;
+ try{await api("/admin/community/"+id,{method:"DELETE"});closeDrawer();toast("Doubt deleted");community()}catch(x){toast(x.message)}}
+async function delAnswer(id,did){if(!confirm("Delete this answer? This can't be undone."))return;
+ try{await api("/admin/community/answers/"+id,{method:"DELETE"});toast("Answer deleted");await openDoubt(did);const sy=scrollY,keep=$("#dr");keep?.remove();await community();if(keep){document.body.append(keep);document.body.style.overflow="hidden"}scrollTo(0,sy)}catch(x){toast(x.message)}}
+
 /* ---------- router ---------- */
 async function route(){if(!A.tok)return loginView();closeDrawer();const pg=(location.hash.split("/")[1]||"overview");
- try{if(!A.ov&&pg!=="overview")A.ov=await api("/admin/overview");({overview,students,content}[pg]||overview)()}catch(x){if(A.tok)toast(x.message)}}
+ try{if(!A.ov&&pg!=="overview")A.ov=await api("/admin/overview");({overview,students,content,community}[pg]||overview)()}catch(x){if(A.tok)toast(x.message)}}
 addEventListener("hashchange",route);
 (async()=>{if(!A.tok)return loginView();try{await api("/admin/check");route()}catch{signOut()}})();
 </script></body></html>

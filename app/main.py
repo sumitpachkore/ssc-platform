@@ -10,6 +10,7 @@ from pydantic import BaseModel
 from .db import db, init, now, DATA, ROOT, PG
 from .auth import (router as student_router, student_req, student_stats, hash_password, clean_profile, media_url, media_ok,
                    signed_lessons, topic_grade, GRADES)
+from .community import router as community_router
 
 MEDIA = DATA / "media"
 MEDIA.mkdir(parents=True, exist_ok=True)
@@ -277,7 +278,7 @@ def delete_lesson(lid: int):
     _remove_files(files); return {"ok": True}
 
 # ---------- admin: students ----------
-STUDENT_COLS = ("s.id, s.email, s.name, s.school, s.grade, s.board, s.lang, s.created, s.last_login, s.disabled, "
+STUDENT_COLS = ("s.id, s.email, s.name, s.school, s.grade, s.board, s.lang, s.created, s.last_login, s.disabled, s.role, "
                 "(select max(valid_until) from subs where student_id=s.id) valid_until, "
                 "(select count(*) from progress p where p.student_id=s.id and p.watched >= 0.9) completed, "
                 "(select max(day) from activity a where a.student_id=s.id) last_active")
@@ -350,16 +351,18 @@ def student_detail(sid: int):
 
 class AdminStudentIn(BaseModel):
     name: str; school: str; grade: str; board: str = "Maharashtra SSC"; lang: str = "en"; disabled: bool = False
+    role: str | None = None   # 'student' or 'teacher' (verified teacher in the community); None keeps it
 
 @app.put("/api/admin/students/{sid}", dependencies=[Depends(admin)])
 def admin_update_student(sid: int, b: AdminStudentIn):
     p = clean_profile(b.name, b.school, b.grade, b.board, b.lang)
+    if b.role not in (None, "student", "teacher"): raise HTTPException(400, "Role must be student or teacher")
     with db() as c:
-        old = c.one("select disabled from students where id=?", (sid,))
+        old = c.one("select disabled, role from students where id=?", (sid,))
         if not old: raise HTTPException(404, "Student not found")
         bump = 1 if bool(old["disabled"]) != b.disabled else 0   # disabling signs the student out everywhere
-        c.run("update students set name=?,school=?,grade=?,board=?,lang=?,disabled=?,token_version=token_version+? where id=?",
-              (*p.values(), int(b.disabled), bump, sid))
+        c.run("update students set name=?,school=?,grade=?,board=?,lang=?,disabled=?,role=?,token_version=token_version+? where id=?",
+              (*p.values(), int(b.disabled), b.role or old["role"] or "student", bump, sid))
     return student_detail(sid)
 
 @app.post("/api/admin/students/{sid}/reset-password", dependencies=[Depends(admin)])
@@ -373,8 +376,55 @@ def admin_reset_password(sid: int):
         c.run("update students set pw_hash=?, token_version=token_version+1 where id=?", (hash_password(temp), sid))
     return {"password": temp}
 
+# ---------- community moderation ----------
+@app.get("/api/admin/community", dependencies=[Depends(admin)])
+def admin_community(grade: str = "", q: str = "", page: int = 1):
+    page = max(page, 1); per = 25; where, args = [], []
+    if grade: where.append("d.grade = ?"); args.append(grade)
+    if q.strip():
+        like = f"%{q.strip().lower()[:80]}%"
+        where.append("(lower(d.title) like ? or lower(d.body) like ? or lower(st.name) like ? or lower(st.email) like ?)"); args += [like] * 4
+    w = (" where " + " and ".join(where)) if where else ""
+    with db() as c:
+        total = c.val(f"select count(*) n from doubts d join students st on st.id=d.student_id{w}", args)
+        rows = c.all("select d.id, d.title, d.body, d.grade, d.created, d.best_answer, st.id author_id, st.name author, st.email, st.role, "
+                     "su.name_en subject, (select count(*) from answers a where a.doubt_id=d.id) answers "
+                     f"from doubts d join students st on st.id=d.student_id left join subjects su on su.id=d.subject_id{w} "
+                     "order by d.created desc limit ? offset ?", (*args, per, (page - 1) * per))
+        counts = {"doubts": c.val("select count(*) n from doubts"), "answers": c.val("select count(*) n from answers"),
+                  "teachers": c.val("select count(*) n from students where role='teacher'"),
+                  "unanswered": c.val("select count(*) n from doubts d where not exists (select 1 from answers a where a.doubt_id=d.id)")}
+    return {"total": total, "page": page, "per": per, "rows": rows, "counts": counts}
+
+@app.get("/api/admin/community/{did}", dependencies=[Depends(admin)])
+def admin_doubt(did: int):
+    with db() as c:
+        d = c.one("select d.*, st.name author, st.email, st.role, su.name_en subject from doubts d join students st on st.id=d.student_id "
+                  "left join subjects su on su.id=d.subject_id where d.id=?", (did,))
+        if not d: raise HTTPException(404, "Doubt not found")
+        d["answer_list"] = c.all("select a.id, a.body, a.created, st.id author_id, st.name author, st.email, st.role from answers a "
+                                 "join students st on st.id=a.student_id where a.doubt_id=? order by a.created", (did,))
+    return d
+
+@app.delete("/api/admin/community/{did}", dependencies=[Depends(admin)])
+def admin_delete_doubt(did: int):
+    with db() as c:
+        if not c.one("select 1 x from doubts where id=?", (did,)): raise HTTPException(404, "Doubt not found")
+        c.run("delete from doubts where id=?", (did,))   # its answers go with it
+    return {"ok": True}
+
+@app.delete("/api/admin/community/answers/{aid}", dependencies=[Depends(admin)])
+def admin_delete_answer(aid: int):
+    with db() as c:
+        a = c.one("select doubt_id from answers where id=?", (aid,))
+        if not a: raise HTTPException(404, "Answer not found")
+        c.run("update doubts set best_answer=null where id=? and best_answer=?", (a["doubt_id"], aid))
+        c.run("delete from answers where id=?", (aid,))
+    return {"ok": True}
+
 # ---------- student API, demo content, static files ----------
 app.include_router(student_router)
+app.include_router(community_router)
 
 with db() as _c:
     _empty = not _c.one("select 1 x from subjects")

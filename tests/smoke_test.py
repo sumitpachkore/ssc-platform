@@ -134,6 +134,51 @@ assert c.get("/api/tree", headers=H9).json() == [] and c.get("/api/stats", heade
 assert c.get(lesson["video_url"]).status_code == 404, "video file deleted with its subject"
 assert c.get(f"/api/topics/{t9}", headers=H9).status_code == 404
 
+# --- community: doubts per class, answers, verified teachers, admin moderation ---
+assert c.get("/api/community").status_code == 401
+sci10 = next(s["id"] for s in c.get("/api/tree", headers=H).json() if s["name_en"].startswith("Science"))
+assert c.post("/api/community", json={"title": "Why?"}, headers=H).status_code == 400, "question too short"
+r = c.post("/api/community", json={"title": "Why is rusting a slow oxidation reaction?", "body": "I don't get it.", "subject_id": sci10}, headers=H)
+assert r.status_code == 200, r.text; did = r.json()["id"]
+assert c.post("/api/community", json={"title": "A valid length question", "subject_id": 999999}, headers=H).status_code == 400, "subject of another class"
+L = c.get("/api/community", headers=H).json()
+assert L["grade"] == "10" and L["rows"][0]["id"] == did and L["rows"][0]["mine"] and L["rows"][0]["author"] == "Riya P.", L["rows"][0]
+assert c.get("/api/community?filter=unanswered", headers=H).json()["total"] >= 1
+# a Std 9 student neither sees nor answers Std 10 doubts
+assert all(d["id"] != did for d in c.get("/api/community", headers=H9).json()["rows"])
+assert c.get(f"/api/community/{did}", headers=H9).status_code == 403
+assert c.post(f"/api/community/{did}/answers", json={"body": "Hi"}, headers=H9).status_code == 403
+# another Std 10 student answers; the asker marks it best; only the author can delete it
+r10 = c.post("/api/auth/register", json={**base, "email": f"neha.{uuid.uuid4().hex[:8]}@example.com", "name": "Neha Kulkarni"}).json()
+HN = {"Authorization": f"Bearer {r10['token']}"}
+a1 = c.post(f"/api/community/{did}/answers", json={"body": "Iron reacts with oxygen and water slowly."}, headers=HN).json()["id"]
+assert c.post(f"/api/community/{did}/best", json={"answer_id": a1}, headers=HN).status_code == 403
+assert c.post(f"/api/community/{did}/best", json={"answer_id": a1}, headers=H).status_code == 200
+assert c.delete(f"/api/community/answers/{a1}", headers=H).status_code == 403
+# the admin makes Neha a verified teacher: her answers get the badge and she can answer any class
+nid = r10["user"]["id"]
+st = c.get(f"/api/admin/students/{nid}", headers=A).json()["student"]
+assert st["role"] == "student"
+assert c.put(f"/api/admin/students/{nid}", json={**{k: st[k] for k in ("name", "school", "grade", "board", "lang")}, "role": "teacher"}, headers=A).status_code == 200
+assert c.get("/api/me", headers=HN).json()["role"] == "teacher"
+a2 = c.post(f"/api/community/{did}/answers", json={"body": "Teacher note: it needs both air and moisture."}, headers=HN).json()["id"]
+D = c.get(f"/api/community/{did}", headers=H).json()
+assert D["solved"] and [a["id"] for a in D["answer_list"]] == [a1, a2] and D["answer_list"][1]["teacher"] and D["answer_list"][1]["author"] == "Neha Kulkarni", D
+assert c.get("/api/community?grade=9", headers=HN).json()["grade"] == "9", "teachers can open other classes"
+assert c.get("/api/community?grade=9", headers=H).json()["grade"] == "10", "students stay in their class"
+# admin sees and deletes answers and doubts
+M = c.get("/api/admin/community?grade=10", headers=A).json()
+assert any(d["id"] == did and d["answers"] == 2 and d["email"] == email for d in M["rows"]) and M["counts"]["teachers"] >= 1, M
+assert len(c.get(f"/api/admin/community/{did}", headers=A).json()["answer_list"]) == 2
+assert c.delete(f"/api/admin/community/answers/{a1}", headers=A).status_code == 200
+D = c.get(f"/api/community/{did}", headers=H).json(); assert not D["solved"] and len(D["answer_list"]) == 1
+assert c.delete(f"/api/admin/community/{did}", headers=A).status_code == 200
+assert c.get(f"/api/community/{did}", headers=H).status_code == 404 and c.get("/api/admin/community", headers=A).status_code == 200
+assert c.get("/api/admin/community").status_code == 401
+# students can delete their own doubt
+d2 = c.post("/api/community", json={"title": "What is a balanced equation?"}, headers=H).json()["id"]
+assert c.delete(f"/api/community/{d2}", headers=HN).status_code == 403 and c.delete(f"/api/community/{d2}", headers=H).status_code == 200
+
 # --- pages and installable-app files ---
 assert c.get("/").status_code == 200 and c.get("/admin.html").status_code == 200
 for f in ("/manifest.json", "/sw.js", "/offline.html", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/icons/apple-touch-icon.png"):

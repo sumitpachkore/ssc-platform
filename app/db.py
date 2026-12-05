@@ -40,6 +40,12 @@ TABLES = [
                   "score integer", "updated {FLOAT}", "primary key(student_id, topic_id)"]),
     ("activity", ["student_id integer references students(id) on delete cascade", "day text",
                   "primary key(student_id, day)"]),
+    # Community: doubts are per class; answers come from students of that class or verified teachers
+    ("doubts", ["id {PK}", "student_id integer references students(id) on delete cascade", "grade text not null",
+                "subject_id integer references subjects(id) on delete set null", "title text not null", "body text",
+                "best_answer integer", "created {FLOAT}"]),
+    ("answers", ["id {PK}", "doubt_id integer references doubts(id) on delete cascade",
+                 "student_id integer references students(id) on delete cascade", "body text not null", "created {FLOAT}"]),
 ]
 # Tables from the earlier email-code version (SQLite only); dropped once so the new schema can be created.
 OLD_TABLES = ["user_progress", "activity", "subs", "orders", "otps", "progress", "users"]
@@ -133,7 +139,11 @@ def init():
         for name, cols in TABLES:
             body = ", ".join(col.replace("{PK}", pk).replace("{FLOAT}", fl) for col in cols)
             c.run(f"create table if not exists {name} ({body})")
+        if not has_column(c, "students", "role"):   # 'student' or 'teacher' (verified by the admin)
+            c.run("alter table students add column role text default 'student'")
         c.run("create unique index if not exists subjects_grade_name on subjects(grade, name_en)")
+        c.run("create index if not exists doubts_grade on doubts(grade, created)")
+        c.run("create index if not exists answers_doubt on answers(doubt_id)")
         c.run("create index if not exists students_grade on students(grade)")
         c.run("create index if not exists students_school on students(lower(school))")
 

@@ -74,7 +74,7 @@ def premium_until(c, sid: int) -> float:
 def public(c, s: dict) -> dict:
     v = premium_until(c, s["id"])
     return {**{k: s[k] for k in ("id", "email", "name", "school", "grade", "board", "lang", "created")},
-            "premium": v > time.time(), "valid_until": v or None}
+            "role": s.get("role") or "student", "premium": v > time.time(), "valid_until": v or None}
 
 # ---------- validation ----------
 def clean_profile(name: str, school: str, grade: str, board: str, lang: str) -> dict:
