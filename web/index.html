@@ -387,10 +387,252 @@ a.chc{display:block;color:inherit}a.chc:hover h2{color:var(--brand2)}
 @media(max-width:380px){.lg button{padding:4px 9px}}
 html[lang=mr] :is(h1,h2,h3,.logo,.hpill,.score b,.sring b,.stile .pc,.vun b,.bub){font-family:"Noto Sans Devanagari",sans-serif}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- v4: pastel cards, pictures, Ullu ---------- */
+.art{display:block;width:100%;height:100%}
+.owl{display:block}
+.cbtn{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;cursor:pointer;padding:0}
+.cbtn svg{width:22px;height:22px}
+.cbtn.on{color:var(--brand)}.cbtn.on svg{fill:currentColor}
+.sech{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:26px 0 12px}
+.sech h2{font-size:21px;font-weight:700;margin:0}
+.sech a{font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;padding:8px 0}
+.sech a:hover{color:var(--brand)}
+/* home header row */
+.hh{display:flex;align-items:center;gap:12px;margin:2px 0 6px}
+.hav{position:relative;width:52px;height:52px;flex:none;border-radius:16px;display:grid;place-items:center;font-weight:700;font-size:20px;color:#fff;text-decoration:none;background:linear-gradient(135deg,#ffb36b,#ff7a2f)}
+.hst{position:absolute;right:-8px;bottom:-6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;font-size:11px;font-weight:700;padding:1px 6px;line-height:16px;white-space:nowrap}
+.hht{min-width:0}
+.hht h1{font-size:21px;font-weight:700;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hht span{font-size:13px;color:var(--muted)}
+.bell{position:relative}.bell .dot{position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:50%;background:#ff5b3a;border:2px solid var(--card)}
+.hh .lg{flex:none}
+@media(min-width:901px){.hh .lg{display:none}}
+/* continue learning cards */
+.clist{display:grid;gap:14px}
+@media(min-width:1100px){.clist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ccard{position:relative;display:block;overflow:hidden;border-radius:26px;padding:20px 20px 22px;min-height:178px;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--c) 16%,var(--card));isolation:isolate;transition:transform .15s}
+.ccard:hover{transform:translateY(-2px)}
+.ccard::before{content:"";position:absolute;inset:auto -10% -38% -10%;height:70%;border-radius:50%;background:color-mix(in srgb,var(--c) 9%,var(--card));z-index:-1}
+.cc-t{position:relative;max-width:62%}
+.cc-t h3{font-size:18px;font-weight:700;margin:0;line-height:1.25}
+.cc-t small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.cc-m{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);margin-top:22px}
+.cc-m svg{width:16px;height:16px}
+.cc-b{display:block;font-size:24px;font-weight:800;line-height:1.15;margin-top:4px;letter-spacing:-.01em}
+.cc-go{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;z-index:2;box-shadow:0 2px 8px rgba(40,20,90,.08)}
+.cc-go svg{width:20px;height:20px;transform:rotate(-45deg)}
+.cc-art{position:absolute;right:8px;bottom:18px;width:132px;height:132px;z-index:1}
+.cc-bar{position:relative;height:8px;border-radius:99px;background:var(--card);margin-top:16px;max-width:calc(100% - 8px);z-index:2}
+.cc-bar i{display:block;height:100%;border-radius:inherit;background:var(--c)}
+/* saved lessons */
+.bml{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.bml a{display:flex;gap:12px;align-items:center;padding:10px 14px 10px 10px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-width:0}
+.bml .art{width:48px;height:48px;flex:none;border-radius:14px;background:color-mix(in srgb,var(--c) 15%,var(--card));padding:4px}
+.bml span{min-width:0}.bml b,.bml small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bml small{color:var(--muted);font-size:13px}
+/* doubt corner */
+.dcor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dcor a{position:relative;overflow:hidden;border-radius:22px;padding:16px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;text-decoration:none}
+.dc1{background:linear-gradient(135deg,#9a5cf5,#7a3ee6);color:#fff}
+.dc1 .pill{align-self:flex-start;background:#fff;color:#7a3ee6;font-weight:700;font-size:13px;border-radius:99px;padding:3px 12px}
+.dc1 b{font-size:17px;line-height:1.25;max-width:75%;position:relative;z-index:1}
+.dcm{position:absolute;right:-10px;bottom:-12px;width:78px;height:78px;opacity:.95}
+.dc2{background:color-mix(in srgb,#2f80ed 13%,var(--card));color:var(--ink)}
+.dc2 b{font-size:16px;line-height:1.3}
+.avs{display:flex}.avs i{width:32px;height:32px;border-radius:50%;border:2px solid var(--card);margin-right:-10px;background:#ffe4cf}.avs i:nth-child(2){background:#e7dcff}.avs i:nth-child(3){background:#d2f2e1}
+/* subjects strip */
+.stl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.stile2{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:22px;background:color-mix(in srgb,var(--c) 13%,var(--card));text-decoration:none;color:var(--ink);min-width:0}
+.stile2 .art{width:74px;height:74px}
+.stile2 b{font-size:15px;line-height:1.25}
+.stile2 small{font-size:12px;color:var(--muted)}
+.mini{display:block;height:6px;border-radius:99px;background:var(--track);overflow:hidden}.mini i{display:block;height:100%;border-radius:inherit;background:var(--c,var(--brand))}
+/* subject hero */
+.shero{position:relative;overflow:hidden;border-radius:30px;background:color-mix(in srgb,var(--c) 17%,var(--card));padding:16px 18px 22px;isolation:isolate}
+.shero::before,.plh::before{content:"";position:absolute;width:120%;height:60%;left:-30%;top:-26%;border-radius:50%;border:26px solid color-mix(in srgb,var(--c) 9%,transparent);z-index:-1;transform:rotate(-8deg)}
+.tbar{display:flex;justify-content:space-between}
+.sh-in{display:flex;align-items:flex-end;gap:10px;margin-top:6px}
+.sh-t{flex:1;min-width:0;padding-bottom:4px}
+.sh-t h1{font-size:28px;font-weight:800;line-height:1.15;margin:0 0 14px;letter-spacing:-.01em}
+.sh-l{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink2)}.sh-l svg{width:16px;height:16px}
+.sh-t>b{display:block;font-size:16px;margin:2px 0 8px}
+.hbar{height:8px;border-radius:99px;background:var(--card);max-width:200px;overflow:hidden}.hbar i{display:block;height:100%;background:var(--c)}
+.sh-art{width:150px;height:150px;flex:none;margin:-10px -6px -10px 0}
+.st3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.st3>div{border-radius:20px;padding:14px;background:color-mix(in srgb,var(--c) 13%,var(--card));display:flex;flex-direction:column;gap:2px}
+.st3 svg{width:20px;height:20px;color:var(--c);margin-bottom:6px}
+.st3 b{font-size:24px;font-weight:800;line-height:1}
+.st3 span{font-size:13px;color:var(--ink2)}
+.sdesc{color:var(--ink2);margin:16px 0 0;font-size:15px}
+.chl2{display:grid;gap:10px}
+.chrow{display:flex;align-items:center;gap:14px;padding:10px 14px 10px 10px;border-radius:20px;background:var(--card2);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:76px}
+.chrow:hover{border-color:var(--brand)}
+.chrow .grow{min-width:0}
+.chrow b{display:block;font-size:16px;line-height:1.3}
+.chrow small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.chrow .mrow{margin-top:6px}
+.chrow.off{opacity:.75}
+.cha{width:58px;height:58px;flex:none;border-radius:16px;background:color-mix(in srgb,var(--c) 15%,var(--card));padding:5px}
+.stt{position:relative;width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--line2);border:2px solid var(--line2)}
+.stt svg{width:16px;height:16px}
+.stt.dn{background:var(--brand);border-color:var(--brand);color:#fff}
+.stt.lk{border:0;color:var(--muted)}.stt.lk svg{width:22px;height:22px}
+.stt.pc{border:0}.stt.pc .ring{position:static;width:32px;height:32px}
+/* chapter hero */
+.chh{position:relative;display:flex;align-items:center;gap:12px;border-radius:26px;padding:18px 18px 18px 22px;margin:6px 0 4px;background:color-mix(in srgb,var(--c) 15%,var(--card))}
+.chh>div{flex:1;min-width:0}
+.chh .eb{display:inline-block;font-size:12px;font-weight:700;color:var(--c);background:var(--card);border-radius:99px;padding:2px 10px}
+.chh h1{font-size:24px;font-weight:800;margin:8px 0 2px;line-height:1.2}
+.chh small{color:var(--ink2);font-size:14px}
+.chh .art{width:110px;height:110px;flex:none}
+/* lesson */
+.ltop{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.ttl{flex:1;min-width:0;text-align:center}
+.ttl b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl small{font-size:13px;color:var(--muted)}
+.bmk svg{fill:none}.bmk.on svg{fill:currentColor}
+.player{border-radius:24px;overflow:hidden}
+.lctl{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.vlang{display:flex;gap:8px}
+.vlang button,.pill2{min-height:44px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;padding:0 16px;cursor:pointer}
+.vlang button.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.vlang button[disabled]:not(.on){opacity:.5;cursor:default}
+.pill2{padding:0 12px;min-width:48px}.pill2.on{border-color:var(--brand);color:var(--brand)}
+.lh2{font-size:21px;font-weight:700;margin:22px 0 10px}
+.kp{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.kp li{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.45}
+.kp li span{width:28px;height:28px;flex:none;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,var(--card))}
+.kpi{color:var(--ink2);margin:12px 0 0;font-size:15px}
+.lcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.lc{display:flex;gap:12px;align-items:center;padding:14px;border-radius:20px;border:0;text-align:left;cursor:pointer;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--c) 14%,var(--card));font:inherit;min-height:72px}
+.lc>svg{width:26px;height:26px;color:var(--c);flex:none}
+.lc b{display:block;font-size:15px}.lc small{display:block;font-size:13px;color:var(--ink2)}
+.tutor{margin-top:14px}
+.upbig{margin-top:16px}
+.lcta{position:sticky;bottom:16px;margin-top:18px;z-index:5}
+.lcta .btn{width:100%;justify-content:center;min-height:58px;border-radius:18px;font-size:17px;box-shadow:0 8px 24px rgba(90,40,200,.25)}
+/* quiz */
+.qtop2{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.qlab{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.qlab span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.qtop2 .qprog{margin:0}
+.qcard{position:relative;display:flex;align-items:flex-end;gap:6px;border-radius:26px;padding:18px 8px 0 20px;background:color-mix(in srgb,#7a3ee6 16%,var(--card));overflow:hidden;min-height:150px}
+.qcard>div:first-child{flex:1;padding-bottom:18px;align-self:center}
+.qpill{display:inline-block;background:var(--card);color:var(--brand);font-weight:700;font-size:12px;border-radius:99px;padding:3px 12px;margin-bottom:10px}
+.qcard .qtext{font-size:22px;font-weight:700;line-height:1.3;margin:0}
+.qm{width:120px;flex:none;align-self:flex-end;margin-bottom:-6px}
+.qm .owl{width:120px;height:120px}
+.opts{margin-top:14px}
+.opt{min-height:62px;border-radius:18px}
+.opt.ok .mk::after{content:"";display:block;width:24px;height:24px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.qsheet{display:none}
+.qsheet.show{display:block;margin-top:16px;border-radius:24px;padding:18px;animation:up .25s ease-out}
+.qsheet.good{background:var(--okbg)}.qsheet.oops{background:var(--badbg)}
+.qs-h{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.qs-i{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--ok)}
+.oops .qs-i{background:var(--bad)}
+.qs-i svg{width:18px;height:18px;stroke-width:3}
+.qs-h b{font-size:19px;color:var(--ok)}.oops .qs-h b{color:var(--bad)}
+.qs-h p{margin:2px 0 0;font-size:15px;color:var(--ink)}
+.qsheet .btn{width:100%;justify-content:center;min-height:56px;border-radius:16px}
+.qsheet.good .btn{background:var(--ok);border-color:var(--ok)}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+/* results */
+.res2{text-align:center}
+.rtop{position:relative;border-radius:32px;margin:0;padding:24px 20px 76px;background:color-mix(in srgb,#7a3ee6 17%,var(--card))}
+.rx{position:absolute;top:18px;right:18px}
+.rm{width:170px;height:170px;margin:0 auto}
+.rtop h1{font-size:30px;font-weight:800;margin:4px 0 4px}
+.rtop p{color:var(--ink2);margin:0;font-size:15px}
+.sring.big2{width:150px;height:150px;margin:-62px auto 0;background:var(--card);border-radius:50%;box-shadow:0 10px 30px rgba(90,40,200,.2);position:relative}
+.sring.big2 svg{width:150px;height:150px}
+.sring.big2 b{font-size:34px}
+.rst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}
+.rst>div{border-radius:18px;padding:12px 8px;background:color-mix(in srgb,var(--c) 14%,var(--card))}
+.rst b{display:block;font-size:21px;font-weight:800}.rst span{font-size:13px;color:var(--ink2)}
+.rbtns2{display:grid;gap:10px}
+.rbtns2 .btn{justify-content:center;min-height:56px;border-radius:16px}
+/* progress */
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wkc{border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:600;background:var(--card)}
+.pov{display:flex;align-items:center;gap:18px;border-radius:26px;padding:18px;margin-top:14px;background:color-mix(in srgb,#7a3ee6 15%,var(--card))}
+.pring{position:relative;width:96px;height:96px;flex:none;background:var(--card);border-radius:50%}
+.pring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.pring .rt{fill:none;stroke:var(--track);stroke-width:10}.pring .rf{fill:none;stroke:#7a3ee6;stroke-width:10;stroke-linecap:round}
+.pring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:800}
+.pov h2{font-size:19px;margin:0 0 4px}.pov p{margin:0;color:var(--ink2);font-size:14px}
+.stime{margin-top:14px;border-radius:24px}
+.sth{display:flex;justify-content:space-between;align-items:baseline}.sth span{font-size:14px;color:var(--muted);font-weight:600}
+.wbars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
+.wbars>div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600}
+.bw{display:flex;align-items:flex-end;width:100%;height:96px}
+.bw i{display:block;width:100%;border-radius:10px;background:color-mix(in srgb,#7a3ee6 22%,var(--card))}
+.wbars .td{color:var(--ink)}.wbars .td i{background:#7a3ee6}
+.bys{display:grid;gap:14px}
+.bys a{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink)}
+.bya{width:46px;height:46px;flex:none;border-radius:14px;padding:4px;background:color-mix(in srgb,var(--c) 15%,var(--card))}
+.byt{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}
+.revc{display:flex;align-items:center;gap:12px;margin-top:18px;padding:14px 16px;border-radius:18px;background:var(--warnbg);color:var(--ink);text-decoration:none}
+.revc svg{width:20px;height:20px}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.bdg>div{border-radius:20px;padding:16px 8px;text-align:center;background:var(--card2);color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:6px}
+.bdg>div span[aria-hidden]{font-size:28px;line-height:1;filter:grayscale(1);opacity:.6}
+.bdg .on{background:color-mix(in srgb,var(--c) 15%,var(--card));color:var(--ink)}.bdg .on span[aria-hidden]{filter:none;opacity:1}
+.bdg b{font-size:14px}
+/* plans */
+.plh{position:relative;overflow:hidden;border-radius:30px;--c:#ff7a2f;background:color-mix(in srgb,#ff7a2f 15%,var(--card));padding:16px 14px 0 20px;isolation:isolate}
+.plh-in{display:flex;align-items:flex-end;gap:8px}
+.plh-in>div{flex:1;padding-bottom:22px}
+.plh h1{font-size:28px;font-weight:800;line-height:1.15;margin:8px 0 8px}
+.plh p{margin:0;color:var(--ink2);font-size:15px}
+.plm{width:150px;height:150px;flex:none;margin-bottom:-8px}
+.plist{list-style:none;padding:0;margin:18px 0;display:grid;gap:12px}
+.plist li{display:flex;gap:12px;align-items:center;font-size:16px}
+.plist svg{width:24px;height:24px;flex:none;padding:4px;border-radius:8px;background:var(--tint);color:var(--brand);stroke-width:3}
+.pchs{display:grid;gap:12px}
+.pch{position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:20px;border:2px solid var(--line);background:var(--card);cursor:pointer}
+.pch input{position:absolute;opacity:0;pointer-events:none}
+.pch .rd{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--line2)}
+.pch.on{border-color:var(--brand);background:var(--tint)}.pch.on .rd{border:7px solid var(--brand)}
+.pch:focus-within{outline:3px solid var(--brand);outline-offset:2px}
+.pch b{font-size:17px}.pch small{display:block;font-size:13px;color:var(--muted)}
+.pr{font-size:20px;white-space:nowrap}.pr small{display:inline;font-size:13px;font-weight:500}
+.sv{position:absolute;top:-12px;right:16px;background:var(--ink);color:var(--card);font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px}
+.lcta .btn,.pbuy,.rbtns2 .btn:not(.sec),.qsheet.oops .btn{background:#7a3ee6;border-color:#7a3ee6;color:#fff}
+.pbuy{margin-top:18px;min-height:58px;border-radius:18px;justify-content:center;font-size:17px}
+.paysafe{display:flex;justify-content:center;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:12px 0 0}.paysafe svg{width:14px;height:14px}
+.pmem{display:flex;gap:14px;align-items:center}.pmem svg{width:28px;height:28px;color:#f5a300}.pmem small{display:block;color:var(--muted)}
+/* bottom tab bar: dark, rounded */
+@media(max-width:900px){
+ body.bare .hdr{display:none}
+ body.bare #main{padding-top:16px}
+ .tabs{background:#17122e;border:0;border-radius:26px 26px 0 0;padding:8px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(20,10,60,.18)}
+ .tabs a{color:#a9a3c9}
+ .tabs a.on{color:#fff}
+ .tabs a.on svg{background:none;width:auto;padding:0}
+ .lcta{bottom:calc(86px + env(safe-area-inset-bottom))}
+ body.focus .qsheet.show{position:fixed;left:0;right:0;bottom:0;margin:0;border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));z-index:40;box-shadow:0 -10px 30px rgba(20,10,60,.15)}
+ body.focus #main{padding-bottom:230px}
+ .rtop{margin:-16px -16px 0;border-radius:0 0 36px 36px}
+ .hh .lg button{padding:0 9px}
+}
+@media(max-width:520px){
+ .hht h1{font-size:18px}.hav{width:46px;height:46px;border-radius:14px}
+ .cc-art{width:112px;height:112px;right:2px}.cc-b{font-size:21px}.cc-t{max-width:64%}
+ .sh-t h1,.plh h1{font-size:24px}.sh-art{width:120px;height:120px}.plm{width:124px;height:124px}
+ .qcard .qtext{font-size:19px}.qm,.qm .owl{width:96px;height:96px}
+ .dcor a{min-height:128px}.dc1 b{font-size:16px}
+ .chh .art{width:84px;height:84px}.chh h1{font-size:20px}
+ .lc{padding:12px;gap:10px}
+}
+html[data-theme=dark] .tabs{background:#0c0919}
+html[data-theme=dark] .ccard::before{background:color-mix(in srgb,var(--c) 6%,var(--card))}
+html[lang=mr] :is(.cc-b,.sh-t h1,.plh h1,.rtop h1,.hht h1,.pring b,.st3 b,.rst b){font-family:"Noto Sans Devanagari",sans-serif}
+@media(max-width:520px){.rtop{margin:-16px -14px 0}}
 </style></head><body><div id="root"></div>
 <script>
 const BRAND="ConceptLab";
-const P={moon:"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",sun:"M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",chat:"M4 5h16v11H9l-5 4zM8 9h8M8 12h5",shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5",send:"M4 12l16-8-6 16-3-6zM11 14l9-10",trash:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",search:"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5",plus:"M12 5v14M5 12h14",home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",grid:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",chart:"M4 20V10M10 20V4M16 20v-8M22 20H2",redo:"M20 12a8 8 0 1 1-3-6.2M20 4v5h-5",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",crown:"M3 8l4 4 5-7 5 7 4-4-2 11H5z",lock:"M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3",arrow:"M5 12h14M13 6l6 6-6 6",chev:"M9 6l6 6-6 6",down:"M6 9l6 6 6-6",play:"M8 5l11 7-11 7z",pause:"M8 5v14M16 5v14",flask:"M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10",sigma:"M18 5H6l6 7-6 7h12",globe:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",book:"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7",spark:"M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",fire:"M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z",check:"M5 12l5 5 9-10",pencil:"M4 20h4L19 9l-4-4L4 16zM13 7l4 4",note:"M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"};
+const P={back:"M15 18l-6-6 6-6",x:"M18 6L6 18M6 6l12 12",bm:"M6 3h12v18l-6-4.5L6 21z",bell:"M18 16v-5a6 6 0 0 0-12 0v5l-2 2h16zM10 21a2 2 0 0 0 4 0",moon:"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",sun:"M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",chat:"M4 5h16v11H9l-5 4zM8 9h8M8 12h5",shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5",send:"M4 12l16-8-6 16-3-6zM11 14l9-10",trash:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",search:"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5",plus:"M12 5v14M5 12h14",home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",grid:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",chart:"M4 20V10M10 20V4M16 20v-8M22 20H2",redo:"M20 12a8 8 0 1 1-3-6.2M20 4v5h-5",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",crown:"M3 8l4 4 5-7 5 7 4-4-2 11H5z",lock:"M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3",arrow:"M5 12h14M13 6l6 6-6 6",chev:"M9 6l6 6-6 6",down:"M6 9l6 6 6-6",play:"M8 5l11 7-11 7z",pause:"M8 5v14M16 5v14",flask:"M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10",sigma:"M18 5H6l6 7-6 7h12",globe:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",book:"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7",spark:"M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",fire:"M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z",check:"M5 12l5 5 9-10",pencil:"M4 20h4L19 9l-4-4L4 16zM13 7l4 4",note:"M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const U={en:{home:"Home",subjects:"Subjects",progress:"Progress",revision:"Revise",profile:"Profile",plans:"Plans",learning:"My learning",account:"Account",
  welcome:"Welcome back, {n}!",mastered:"Mastered",familiar:"Familiar",started:"Started",notStarted:"Not started",mastery:"mastery",subjMastery:"Subject mastery",
@@ -446,6 +688,7 @@ mr:{home:"मुख्यपृष्ठ",subjects:"विषय",progress:"प�
  security:"पासवर्ड बदला",pwCur:"सध्याचा पासवर्ड",pwNew:"नवीन पासवर्ड",pwSave:"पासवर्ड बदला",pwDone:"पासवर्ड बदलला",save:"बदल जतन करा",saved:"जतन केले",out:"साइन आउट"}};
 Object.assign(U.en,{"community": "Community", "cmH": "Ask. Answer. Learn together.", "cmS": "Doubts from Std {g} students. Everyone in your class can see them, and classmates and verified teachers answer.", "askDoubt": "Ask a doubt", "cmAll": "All doubts", "cmOpen": "Unanswered", "cmMine": "My doubts", "cmSearch": "Search doubts", "cmAllSub": "All subjects", "general": "General", "solved": "Solved", "tAnswered": "Teacher answered", "teacher": "Teacher", "vTeacher": "Verified teacher", "you": "You", "cmNone": "No doubts yet. Be the first to ask!", "cmNoMatch": "No doubts match this.", "cmNoMine": "You haven't asked anything yet.", "askH": "Ask your doubt", "askS": "All Std {g} students and verified teachers can see it and answer.", "askQ": "Your question", "askQP": "e.g. Why does iron rust faster near the sea?", "askQN": "Write it as a clear question (8 to 150 characters).", "askD": "Details (optional)", "askDP": "Add what you tried, or where you got stuck.", "rulesH": "Community rules", "rules": "Be kind and stick to studies. Never share your phone number, address or other personal details. The admin removes posts that break these rules.", "post": "Post doubt", "cancel": "Cancel", "askShort": "Write your question in at least 8 characters", "posted": "Posted", "answersN": "answers", "answersN1": "answer", "noAns": "No answers yet", "bestA": "Best answer", "markBest": "Mark as best", "unbest": "Remove best", "yourAns": "Your answer", "ansAsT": "Answer as a verified teacher", "ansP": "Explain it step by step…", "ansRule": "Explain how, don't just give the final answer. Be kind.", "postAns": "Post answer", "del": "Delete", "delQ": "Delete this doubt and all its answers?", "delA": "Delete your answer?", "gm": "Good morning, {n}!", "ga": "Good afternoon, {n}!", "ge": "Good evening, {n}!", "heroS": "Let's keep learning today.", "contL": "Continue learning"});Object.assign(U.mr,{"community": "समुदाय", "cmH": "विचारा. उत्तर द्या. एकत्र शिका.", "cmS": "इयत्ता {g} च्या विद्यार्थ्यांच्या शंका. तुमच्या वर्गातील सर्वजण त्या पाहू शकतात; वर्गमित्र आणि सत्यापित शिक्षक उत्तर देतात.", "askDoubt": "शंका विचारा", "cmAll": "सर्व शंका", "cmOpen": "उत्तर नसलेल्या", "cmMine": "माझ्या शंका", "cmSearch": "शंका शोधा", "cmAllSub": "सर्व विषय", "general": "सामान्य", "solved": "सुटली", "tAnswered": "शिक्षकांचे उत्तर", "teacher": "शिक्षक", "vTeacher": "सत्यापित शिक्षक", "you": "तुम्ही", "cmNone": "अजून शंका नाहीत. पहिली शंका तुम्ही विचारा!", "cmNoMatch": "यासाठी शंका सापडल्या नाहीत.", "cmNoMine": "तुम्ही अजून काही विचारले नाही.", "askH": "तुमची शंका विचारा", "askS": "इयत्ता {g} चे सर्व विद्यार्थी आणि सत्यापित शिक्षक ती पाहू शकतात आणि उत्तर देऊ शकतात.", "askQ": "तुमचा प्रश्न", "askQP": "उदा. समुद्राजवळ लोखंड लवकर का गंजते?", "askQN": "स्पष्ट प्रश्न लिहा (८ ते १५० अक्षरे).", "askD": "अधिक माहिती (ऐच्छिक)", "askDP": "तुम्ही काय प्रयत्न केला किंवा कुठे अडलात ते लिहा.", "rulesH": "समुदायाचे नियम", "rules": "आदराने बोला आणि अभ्यासाशी संबंधित रहा. तुमचा फोन नंबर, पत्ता किंवा इतर वैयक्तिक माहिती कधीही शेअर करू नका. नियम मोडणाऱ्या पोस्ट ॲडमिन काढून टाकतात.", "post": "शंका पोस्ट करा", "cancel": "रद्द करा", "askShort": "प्रश्न किमान ८ अक्षरांचा लिहा", "posted": "पोस्ट झाले", "answersN": "उत्तरे", "answersN1": "उत्तर", "noAns": "अजून उत्तर नाही", "bestA": "सर्वोत्तम उत्तर", "markBest": "सर्वोत्तम म्हणून निवडा", "unbest": "सर्वोत्तम काढा", "yourAns": "तुमचे उत्तर", "ansAsT": "सत्यापित शिक्षक म्हणून उत्तर द्या", "ansP": "टप्प्याटप्प्याने समजावून सांगा…", "ansRule": "फक्त अंतिम उत्तर न देता कसे ते समजावून सांगा. आदराने बोला.", "postAns": "उत्तर पोस्ट करा", "del": "हटवा", "delQ": "ही शंका आणि तिची सर्व उत्तरे हटवायची?", "delA": "तुमचे उत्तर हटवायचे?", "gm": "शुभ सकाळ, {n}!", "ga": "शुभ दुपार, {n}!", "ge": "शुभ संध्याकाळ, {n}!", "heroS": "चला, आज पुढे शिकूया.", "contL": "शिकणे सुरू ठेवा"});
 Object.assign(U.en,{"thenNext": "Then try these", "startLesson": "Start lesson", "watchedPc": "{n}% watched", "notStartedYet": "Not started yet", "keepStreak": "Don't break your {n}-day streak! One lesson today keeps it going.", "startStreak": "Finish one lesson today to start a streak.", "yourScore": "Your score", "r90": "Topic mastered! 🎉", "r70": "Great work! You're nearly there.", "r50": "So close! One more try.", "r0": "Good start. Watch the lesson again, then try once more.", "vunH": "Video unavailable", "vunS": "We couldn't load this video. Check your internet connection and try again.", "soonV": "Lesson coming soon", "waking": "Waking up the server… the first load can take up to 30 seconds.", "appearance": "Appearance", "th_light": "Light", "th_dark": "Dark", "th_auto": "Automatic", "darkMode": "Dark mode", "lockedSr": "Membership chapter"});Object.assign(U.mr,{"thenNext": "त्यानंतर हे", "startLesson": "धडा सुरू करा", "watchedPc": "{n}% पाहिले", "notStartedYet": "अजून सुरू केले नाही", "keepStreak": "तुमचा {n} दिवसांचा सलग अभ्यास तुटू देऊ नका! आज एक धडा पुरेसा आहे.", "startStreak": "सलग अभ्यास सुरू करण्यासाठी आज एक धडा पूर्ण करा.", "yourScore": "तुमचे गुण", "r90": "उपघटकात प्रावीण्य! 🎉", "r70": "छान! प्रावीण्य अगदी जवळ आहे.", "r50": "अगदी जवळ! अजून एकदा प्रयत्न करा.", "r0": "चांगली सुरुवात. धडा पुन्हा पहा आणि परत प्रयत्न करा.", "vunH": "व्हिडिओ उपलब्ध नाही", "vunS": "हा व्हिडिओ लोड झाला नाही. इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.", "soonV": "धडा लवकरच", "waking": "सर्व्हर सुरू होत आहे… पहिल्यांदा उघडायला ३० सेकंद लागू शकतात.", "appearance": "दिसणे", "th_light": "फिकट", "th_dark": "गडद", "th_auto": "आपोआप", "darkMode": "गडद मोड", "lockedSr": "सदस्यत्वातील प्रकरण"});
+Object.assign(U.en,{"hiThere": "Hi there, {n}", "contL": "Continue learning", "backTo": "Back to learning", "startCh": "Start chapter", "nLeft": "{n} left", "freeCh": "Free chapter", "newCh": "New", "dCorner": "Doubt corner", "checkAll": "Check all", "askNow": "Ask now", "stuck": "Stuck on a question?", "newAns": "{n} new answers on your doubts", "newAns1": "1 new answer on your doubt", "seeAsk": "See what your class is asking", "notif": "New answers", "savedL": "Saved lessons", "bmAdd": "Save lesson", "bmDone": "Lesson saved", "bmOff": "Removed from saved", "back": "Back", "close": "Close", "topicOf": "Topic {a} of {b}", "keyPts": "Key points", "vNote": "Visual note", "aiT": "Ask AI tutor", "anyDoubt": "Any doubt", "askCom": "Ask the class", "comSub": "Post in Doubt corner", "startPQ": "Start practice quiz", "speed": "Playback speed", "subsL": "Subtitles", "mcq": "MCQ · 1 mark", "okH": "Correct, well done!", "noH": "Not quite", "turnedGreen": "{t} just turned green.", "nowFam": "{t} is now familiar. Score 90% to master it.", "tryMore": "Watch the lesson again, then try once more.", "nRight": "{a} of {b} right", "xp": "XP earned", "daysN": "{n} days", "day1": "1 day", "streakW": "Streak", "chDone": "Chapter done", "myProg": "My progress", "thisWk": "This week", "overall": "Overall mastery", "ovS": "{a} of {b} topics mastered. Keep going!", "stTime": "Study time", "hm": "{h} h {m} min", "mOnly": "{m} min", "wd": "M,T,W,T,F,S,S", "badges": "Badges", "b1": "First topic", "b2": "5-day streak", "b3": "Chapter hero", "b4": "Perfect score", "earned": "Earned", "notYet": "Not earned yet", "revDue": "{n} topics to revise", "revDue1": "1 topic to revise", "stCh": "Chapters", "stQz": "Quizzes", "stTp": "Topics", "pcM": "{n}% mastered", "nStarted": "{a} of {b} started", "comingSoon": "Coming soon", "quiz1": "{n} quiz", "quizN2": "{n} quizzes", "sDesc": "Short visual lessons for every chapter. Watch, practise, and turn each topic green.", "plH": "Unlock every chapter", "plS": "The first chapter of each subject is free. Membership opens the rest.", "pl1": "All chapters of every subject", "pl2": "Lessons in English and मराठी", "pl3": "Practice, revision and the AI tutor", "billM": "Billed every month", "billY": "{p} a month, billed yearly", "saveP": "Save {n}%", "contW": "Continue with {p}", "paySafe": "Pay safely with UPI, cards or net banking", "perM": "/mo", "perY": "/yr", "memberOn": "You're a member"});Object.assign(U.mr,{"hiThere": "नमस्कार, {n}", "contL": "शिकणे सुरू ठेवा", "backTo": "पुन्हा शिकूया", "startCh": "प्रकरण सुरू करा", "nLeft": "{n} बाकी", "freeCh": "मोफत प्रकरण", "newCh": "नवीन", "dCorner": "शंका कोपरा", "checkAll": "सर्व पहा", "askNow": "आता विचारा", "stuck": "प्रश्नात अडकलात?", "newAns": "तुमच्या शंकांवर {n} नवीन उत्तरे", "newAns1": "तुमच्या शंकेवर १ नवीन उत्तर", "seeAsk": "वर्ग काय विचारतो ते पहा", "notif": "नवीन उत्तरे", "savedL": "जतन केलेले धडे", "bmAdd": "धडा जतन करा", "bmDone": "धडा जतन केला", "bmOff": "जतन यादीतून काढला", "back": "मागे", "close": "बंद करा", "topicOf": "{b} पैकी उपघटक {a}", "keyPts": "मुख्य मुद्दे", "vNote": "दृश्य नोंद", "aiT": "AI शिक्षकाला विचारा", "anyDoubt": "कोणतीही शंका", "askCom": "वर्गाला विचारा", "comSub": "शंका कोपऱ्यात विचारा", "startPQ": "सराव प्रश्नमंजुषा सुरू करा", "speed": "वेग", "subsL": "उपशीर्षके", "mcq": "बहुपर्यायी · १ गुण", "okH": "बरोबर, शाब्बास!", "noH": "थोडक्यात चुकले", "turnedGreen": "{t} आता हिरवा झाला.", "nowFam": "{t} आता ओळखीचा झाला. प्रावीण्यासाठी ९०% मिळवा.", "tryMore": "धडा पुन्हा पहा आणि परत प्रयत्न करा.", "nRight": "{b} पैकी {a} बरोबर", "xp": "XP मिळाले", "daysN": "{n} दिवस", "day1": "१ दिवस", "streakW": "सलग अभ्यास", "chDone": "प्रकरण पूर्ण", "myProg": "माझी प्रगती", "thisWk": "हा आठवडा", "overall": "एकूण प्रावीण्य", "ovS": "{b} पैकी {a} उपघटकांत प्रावीण्य. असेच चालू ठेवा!", "stTime": "अभ्यासाचा वेळ", "hm": "{h} तास {m} मि", "mOnly": "{m} मि", "wd": "सो,मं,बु,गु,शु,श,र", "badges": "बॅज", "b1": "पहिला उपघटक", "b2": "५ दिवस सलग", "b3": "प्रकरण हिरो", "b4": "पूर्ण गुण", "earned": "मिळाला", "notYet": "अजून मिळाला नाही", "revDue": "उजळणीसाठी {n} उपघटक", "revDue1": "उजळणीसाठी १ उपघटक", "stCh": "प्रकरणे", "stQz": "प्रश्नमंजुषा", "stTp": "उपघटक", "pcM": "{n}% प्रावीण्य", "nStarted": "{b} पैकी {a} सुरू", "comingSoon": "लवकरच", "quiz1": "{n} प्रश्नमंजुषा", "quizN2": "{n} प्रश्नमंजुषा", "sDesc": "प्रत्येक प्रकरणासाठी छोटे दृश्य धडे. पहा, सराव करा आणि प्रत्येक उपघटक हिरवा करा.", "plH": "प्रत्येक प्रकरण उघडा", "plS": "प्रत्येक विषयाचे पहिले प्रकरण मोफत आहे. सदस्यत्वाने बाकी सर्व उघडतात.", "pl1": "प्रत्येक विषयाची सर्व प्रकरणे", "pl2": "English आणि मराठीत धडे", "pl3": "सराव, उजळणी आणि AI शिक्षक", "billM": "दर महिन्याला बिल", "billY": "महिन्याला {p}, वार्षिक बिल", "saveP": "{n}% बचत", "contW": "{p} सह पुढे चला", "paySafe": "UPI, कार्ड किंवा नेट बँकिंगने सुरक्षित पेमेंट", "perM": "/महिना", "perY": "/वर्ष", "memberOn": "तुम्ही सदस्य आहात"});
 const GRADES=["8","9","10"],BOARDS=["Maharashtra SSC"];
 const S={tok:localStorage.tok||null,user:null,lang:localStorage.lang||"en",tree:[],stats:null,plans:null,L:null,Q:null,draft:{}};
 const t=k=>U[S.lang][k]??U.en[k]??k, tf=(k,v)=>t(k).replace(/\{(\w+)\}/g,(_,x)=>v[x]), pick=(o,k)=>(o&&(o[k+"_"+S.lang]||o[k+"_en"]))||"";
@@ -492,7 +735,7 @@ function togglePw(id,b){const i=$("#"+id);i.type=i.type==="password"?"text":"pas
 const goodPw=p=>p.length>=8&&/[a-z]/i.test(p)&&/\d/.test(p);
 const LOGO=`<span class="mark">${ic("spark")}</span><span class="lw">${BRAND}</span>`;
 const langSw=()=>`<div class="lg"><button class="${S.lang==="en"?"on":""}" onclick="setLang('en')" aria-label="English">EN</button><button class="${S.lang==="mr"?"on":""}" onclick="setLang('mr')" aria-label="मराठी">मराठी</button></div>`;
-function authView(){clearTimeout(skT);const up=location.hash==="#/signup",d=S.draft,R=`<span class="req">*</span>`;document.title=BRAND;
+function authView(){clearTimeout(skT);document.body.classList.remove("bare");const up=location.hash==="#/signup",d=S.draft,R=`<span class="req">*</span>`;document.title=BRAND;
  $("#root").innerHTML=`<div class="auth"><header class="hdr"><a class="logo" href="#/signin">${LOGO}</a><div class="r">${langSw()}${themeBtn()}</div></header>
  <div class="ab"><div class="apanel"><div class="bubs" aria-hidden="true"><i class="bub b1">${ic("sigma")}</i><i class="bub b2">${ic("flask")}</i><i class="bub b3">${ic("globe")}</i><i class="bub b4">${ic("chat")}</i></div><h1>${t("tag")}</h1><p class="lead">${t("lead")}</p>
  <div class="steps"><div>${mi(1)}<div><b>${t("st1")}</b><small>${t("st1s")}</small></div></div><div>${mi(2)}<div><b>${t("st2")}</b><small>${t("st2s")}</small></div></div><div>${mi(3)}<div><b>${t("st3")}</b><small>${t("st3s")}</small></div></div></div></div>
@@ -534,7 +777,7 @@ function learnerSide(nav){const u=S.user;return `<a class="me" href="#/profile">
  ${u.premium?"":`<a class="upsell" href="#/plans"><b>${t("upT")}</b>${t("upS")}</a>`}`}
 function courseSide(s,si,cid){const m=mstats(sTopics(s));return `<a class="chead" href="#/subject/${s.id}"><span class="sico" style="--c:${col(si)}">${ic(sIcon(s))}</span><div class="grow"><b>${esc(pick(s,"name"))}</b><small>${pl(s.chapters.length,"chapters")} · ${m.pc}% ${t("mastery")}</small></div></a>
  <nav class="cnav" aria-label="${esc(pick(s,"name"))}">${s.chapters.map(c=>`<a href="#/chapter/${c.id}" class="${c.id==cid?"on":""}" ${c.id==cid?'aria-current="page"':""}><small>${t("chapter")} ${c.number}${topicLocked(s,c)?" 🔒":""}</small><span>${esc(pick(c,"title"))}</span></a>`).join("")}</nav>`}
-function shell(title,body,nav,side){const u=S.user,st=S.stats;document.title=title+" · "+BRAND;clearTimeout(skT);document.body.classList.remove("focus");
+function shell(title,body,nav,side,bare){const u=S.user,st=S.stats;document.title=title+" · "+BRAND;clearTimeout(skT);document.body.classList.remove("focus");document.body.classList.toggle("bare",!!bare);
  $("#root").innerHTML=`<header class="hdr"><div class="l" style="position:relative"><button class="hbtn" id="sbtn" onclick="toggleMenu(event)" aria-expanded="false" aria-haspopup="true">${t("subjects")} ${ic("down")}</button>
  <div class="menu" id="smenu"><div class="mh">${tf("subjS",{g:esc(u.grade)})}</div>${S.tree.map((s,i)=>`<a href="#/subject/${s.id}"><span class="sico" style="--c:${col(i)}">${ic(sIcon(s))}</span><div><b>${esc(pick(s,"name"))}</b><small>${mstats(sTopics(s)).pc}% ${t("mastery")}</small></div></a>`).join("")||`<p class="note" style="padding:8px 10px;margin:0">${tf("soonH",{g:esc(u.grade)})}</p>`}</div></div>
  <a class="logo" href="#/home">${LOGO}</a><div class="r">${langSw()}${themeBtn()}${st?`<span class="streak" title="${st.streak} ${t("streak")}">${ic("fire")}<b>${st.streak}</b></span>`:""}<a class="av" href="#/profile" aria-label="${t("profile")}">${initial(u)}</a></div></header>
@@ -549,7 +792,7 @@ function soon(){const g=esc(S.user.grade);return `<div class="card empty"><span 
 
 /* ---------- home ---------- */
 function courseCard(s,si){const m=mstats(sTopics(s)),nx=upNext(999).find(x=>x.s===s);
- return `<div class="card course"><a class="t" href="#/subject/${s.id}"><span class="sico" style="--c:${col(si)}">${ic(sIcon(s))}</span><div class="grow"><h3>${esc(pick(s,"name"))}</h3><span class="note">${pl(s.chapters.length,"chapters")} · ${pl(sTopics(s).length,"topics")}</span></div></a>
+ return `<div class="card course"><a class="t" href="#/subject/${s.id}"><span class="cha" style="--c:${tone(si)}">${sArt(s)}</span><div class="grow"><h3>${esc(pick(s,"name"))}</h3><span class="note">${pl(s.chapters.length,"chapters")} · ${pl(sTopics(s).length,"topics")}</span></div></a>
  <div>${mbar(m)}<div class="mstat"><b>${m.pc}%</b> ${t("subjMastery")}</div></div>
  <div>${s.chapters.slice(0,4).map(c=>`<a class="chl" href="#/chapter/${c.id}"><span class="ct">${t("chapter")} ${c.number}: ${esc(pick(c,"title"))}</span><span class="mrow">${c.topics.map(p=>mi(lvl(p),"xs")).join("")}</span></a>`).join("")}</div>
  <div class="f"><a href="#/subject/${s.id}" class="note">${s.chapters.length>4?t("seeAll")+" · ":""}${pl(s.chapters.length,"chapters")}</a>${nx?`<a class="btn sm" href="${go(nx)}">${m.pc?t("continue"):t("start")}</a>`:""}</div></div>`}
@@ -557,22 +800,11 @@ function nextRow(x){return `<div class="nx"><span class="sico" style="--c:${col(
 function subjects(){shell(t("subjects"),`<h1 class="h1">${t("subjects")}</h1><p class="meta">${tf("subjS",{g:esc(S.user.grade)})}</p>${S.tree.length?`<div class="courses">${S.tree.map((s,i)=>courseCard(s,i)).join("")}</div>`:soon()}`,"subjects")}
 
 /* ---------- subject (course) page: mastery overview, then one card per chapter ---------- */
-function subject(id){const si=S.tree.findIndex(x=>x.id==id),s=S.tree[si];if(!s){location.hash="#/subjects";return}const m=mstats(sTopics(s));
- shell(pick(s,"name"),`${crumbs(["#/subjects",t("subjects")],[null,pick(s,"name")])}
- <div style="display:flex;gap:16px;align-items:center;margin:6px 0 4px"><span class="sico lg2" style="--c:${col(si)}">${ic(sIcon(s))}</span><div><h1 class="h1" style="margin:0">${esc(pick(s,"name"))}</h1><span class="note">${tf("subjS",{g:esc(S.user.grade)})} · ${pl(s.chapters.length,"chapters")} · ${pl(sTopics(s).length,"topics")}</span></div></div>
- ${s.chapters.length?`<div class="card" style="margin-top:18px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><b>${t("subjMastery")}: ${m.pc}%</b><span class="note">${m.c[3]} / ${m.n} ${t("topicsMastered")}</span></div><div style="margin:10px 0 14px">${mbar(m)}</div>${legend()}
- <div class="cgrid">${s.chapters.map(c=>`<div class="crow"><a class="nm" href="#/chapter/${c.id}">${t("chapter")} ${c.number}</a><span class="mrow">${c.topics.map(p=>mbox(p,topicLocked(s,c))).join("")||`<span class="note">—</span>`}</span>${topicLocked(s,c)?`<span class="muted" title="${t("members")}">${ic("lock")}</span>`:""}</div>`).join("")}</div></div>
- ${s.chapters.map(c=>{const cm=mstats(c.topics),lk=topicLocked(s,c);return `<a class="card chc" href="#/chapter/${c.id}"><span class="eb">${t("chapter")} ${c.number}</span>${lk?`<span class="chip w" title="${t("lockedSr")}">🔒<span class="sr">${t("lockedSr")}</span></span>`:!S.user.premium&&isFree(s,c)?`<span class="chip ok">${t("free")}</span>`:""}
-  <h2>${esc(pick(c,"title"))}</h2>${mbar(cm)}<div class="mstat">${tf("chOf",{a:cm.c[3],b:cm.n})}</div>
-  ${c.topics.length?`<ul class="tlist">${c.topics.map(p=>`<li>${mi(lvl(p),"xs")}${esc(pick(p,"title"))}</li>`).join("")}</ul>`:`<p class="note">${t("noTp")}</p>`}
-  <div class="row"><span class="note">${pl(c.topics.length,"topics")}</span><span class="btn sm ${cm.pc?"sec":""}">${t("open")} ${ic("arrow")}</span></div></a>`}).join("")}`
- :`<div class="card empty" style="margin-top:18px">${t("noCh")}</div>`}`,"subjects",courseSide(s,si,null))}
-
 /* ---------- chapter page: each topic split into Learn (watch) and Practice (quiz) ---------- */
 function chapter(id){const f=findCh(id);if(!f){location.hash="#/subjects";return}const {s,c,si,ci}=f,lk=topicLocked(s,c),cm=mstats(c.topics);
  const up=lk?null:upNext(999).find(x=>x.c===c),pv=s.chapters[ci-1],nx=s.chapters[ci+1];
  shell(`${t("chapter")} ${c.number}`,`${crumbs(["#/subjects",t("subjects")],["#/subject/"+s.id,pick(s,"name")],[null,`${t("chapter")} ${c.number}`])}
- <h1 class="h1">${t("chapter")} ${c.number}: ${esc(pick(c,"title"))}</h1>
+ <div class="chh" style="--c:${tone(ci)}"><div><span class="eb">${t("chapter")} ${c.number}</span><h1>${esc(pick(c,"title"))}</h1><small>${esc(pick(s,"name"))}</small></div>${chArt(c,s)}</div>
  ${c.topics.length?`<div class="card" style="margin-top:14px"><div class="mrow big" style="gap:6px">${c.topics.map(p=>mbox(p,lk)).join("")}</div><div style="margin:12px 0">${mbar(cm)}<div class="mstat">${tf("chOf",{a:cm.c[3],b:cm.n})}</div></div>${legend()}</div>`:""}
  ${lk?`<div class="lockbar"><span class="sico" style="--c:var(--warn)">${ic("lock")}</span><div class="grow"><b>${t("lockedCh")}</b><small>${t("upS")}</small></div><a class="btn" href="#/plans">${t("unlock")}</a></div>`:""}
  ${c.topics.length?c.topics.map(p=>{const L=lvl(p),x=prog(p.id)||{},isUp=up&&up.p===p,watched=(x.w||0)>=.9;
@@ -589,38 +821,16 @@ function chapter(id){const f=findCh(id);if(!f){location.hash="#/subjects";return
 /* ---------- lesson: player, key idea, practice, AI tutor; the sidebar lists the chapter's topics ---------- */
 function playlist(s,si,c,cur){return `<a class="chead" href="#/chapter/${c.id}"><span class="sico" style="--c:${col(si)}">${ic(sIcon(s))}</span><div class="grow"><small>${esc(pick(s,"name"))} · ${t("chapter")} ${c.number}</small><b>${esc(pick(c,"title"))}</b></div></a>
  <nav class="pl">${c.topics.map(p=>`<a href="#/lesson/${p.id}" class="${p.id==cur?"on":""}" ${p.id==cur?'aria-current="page"':""}>${mi(lvl(p),"s st")}<span>${esc(pick(p,"title"))}</span></a>`).join("")}</nav>`}
-async function lesson(id){let d;try{d=await api("/topics/"+id)}catch(e){return toast(e.message)}
- const f=findTp(id);if(!f){location.hash="#/subjects";return}const {s,c,si,i,p}=f,title=pick(d,"title"),nx=c.topics[i+1];
- const cr=crumbs(["#/subject/"+s.id,pick(s,"name")],["#/chapter/"+c.id,`${t("chapter")} ${c.number}: ${pick(c,"title")}`]);
- if(d.locked)return shell(title,`${cr}<h1 class="h1">${esc(title)}</h1><div class="lockbar"><span class="sico" style="--c:var(--warn)">${ic("lock")}</span><div class="grow"><b>${t("lockedCh")}</b><small>${t("upS")}</small></div><a class="btn" href="#/plans">${t("unlock")}</a></div>`,"subjects",playlist(s,si,c,id));
- const sc=(d.scenes.scenes||[]),vid=d.lessons.find(l=>l.lang===S.lang)||d.lessons[0];S.L={id,i:0,n:sc.length,play:false,tm:null,sc};
- const player=vid?`<div class="player"><video class="vid" id="v" controls playsinline preload="metadata" src="${esc(vid.video_url)}">${vid.subs_url?`<track kind="subtitles" src="${esc(vid.subs_url)}" srclang="${S.lang}" default>`:""}</video></div>`
-  :sc.length?`<div class="player"><div class="stage" id="stage"></div><div class="ctrl"><button class="play" id="pp" onclick="togglePlay()" aria-label="Play">${ic("play")}</button><div class="track"><i id="tr"></i></div><b id="ct"></b><div class="nav2"><button id="pv" onclick="goScene(-1)">← ${t("prev")}</button><button id="nx" onclick="goScene(1)">${t("next")} →</button></div></div></div>`
-  :unavail("soonV","noLesson");
- const idea=d.scenes["idea_"+S.lang]||d.scenes.idea_en,x=prog(id)||{},L=lvl(p);
- shell(title,`${cr}${player}<a class="btn sec upbig" href="${nx?"#/lesson/"+nx.id:"#/chapter/"+c.id}"><span>${nx?`${t("nextTopic")}: <b>${esc(pick(nx,"title"))}</b>`:t("endCh")}</span>${ic("arrow")}</a>
- <div class="lhead"><div><h1 class="h1" style="margin:0 0 6px">${esc(title)}</h1><span class="chip">${mi(L,"xs")}${LV()[L]}</span>${vid?.note_url?` <a class="chip b" style="text-decoration:none" href="${esc(vid.note_url)}" target="_blank" rel="noopener">${ic("note")} ${t("note")}</a>`:""}</div></div>
- ${idea||d.questions.length?`<div class="lgrid">${idea?`<div class="card"><h3>${ic("spark")} ${t("keyIdea")}</h3><p style="margin:0">${esc(idea)}</p></div>`:""}
-  ${d.questions.length?`<div class="card"><h3>${ic("pencil")} ${t("practiceH")}</h3><p>${tf("practiceS",{n:d.questions.length})}${x.s!=null?` ${t("lastScore")}: <b>${x.s}%</b>.`:""}</p><a class="btn" href="#/quiz/${id}">${t("startQuiz")}</a></div>`:""}</div>`:""}
- <div class="card tutor"><h3>${ic("spark")} ${t("ask")}</h3><div id="ans"></div><textarea id="qs" rows="2" placeholder="${t("askP")}" maxlength="500" style="margin-top:8px" aria-label="${t("ask")}"></textarea><button class="btn sm sec" style="margin-top:10px" onclick="ask(${id})">${t("askB")}</button></div>`,"subjects",playlist(s,si,c,id));
- const v=$("#v");if(v){v.onerror=vFail;let last=0;v.ontimeupdate=()=>{if(v.duration&&Date.now()-last>5000){last=Date.now();api("/progress",{method:"POST",body:{topic_id:id,watched:v.currentTime/v.duration}}).catch(()=>{})}};v.onended=()=>api("/progress",{method:"POST",body:{topic_id:id,watched:1}}).catch(()=>{})}else if(sc.length)paintScene()}
 function paintScene(){const L=S.L,s=L.sc[L.i];if(!s||!$("#stage"))return;
  $("#stage").innerHTML=`<span class="tag">${t("scene")} ${L.i+1} / ${L.n}</span><div class="tiles2">${s.chips.map(c=>`<div class="tile ${["→","+","÷","=","−","×"].includes(c)?"op":""}">${esc(c)}</div>`).join("")}</div><h3>${esc(s["title_"+S.lang]||s.title_en)}</h3><p>${esc(s["text_"+S.lang]||s.text_en)}</p>`;
  $("#tr").style.width=(L.i+1)/L.n*100+"%";$("#ct").textContent=`${L.i+1} / ${L.n}`;$("#pv").disabled=L.i===0;$("#nx").disabled=L.i===L.n-1;
- api("/progress",{method:"POST",body:{topic_id:L.id,watched:(L.i+1)/L.n}}).catch(()=>{})}
+ api("/progress",{method:"POST",body:{topic_id:L.id,watched:(L.i+1)/L.n,secs:spent(60)}}).catch(()=>{})}
 function goScene(d){const L=S.L;L.i=Math.max(0,Math.min(L.n-1,L.i+d));paintScene()}
 function togglePlay(){const L=S.L;if(L.play){clearInterval(L.tm);L.play=false;$("#pp").innerHTML=ic("play");return}
  if(L.i===L.n-1)L.i=0;paintScene();L.play=true;$("#pp").innerHTML=ic("pause");L.tm=setInterval(()=>{if(!$("#stage")){clearInterval(L.tm);return}if(L.i<L.n-1){L.i++;paintScene()}else{clearInterval(L.tm);L.play=false;$("#pp").innerHTML=ic("play")}},5000)}
 async function ask(id){const q=$("#qs").value.trim();if(!q)return;$("#ans").innerHTML=`<div class="fb">…</div>`;try{const r=await api("/tutor",{method:"POST",body:{topic_id:id,question:q}});$("#ans").innerHTML=`<div class="fb">${esc(r.answer||r.error)}</div>`}catch(e){$("#ans").innerHTML=`<div class="fb">${esc(e.message)}</div>`}}
 
 /* ---------- progress and revision ---------- */
-function progress(){const st=S.stats,m=mstats(S.tree.flatMap(sTopics));
- const rows=Object.entries(st.topics||{}).map(([id,x])=>({x,f:findTp(+id)})).filter(r=>r.f).sort((a,b)=>(b.x.u||0)-(a.x.u||0));
- shell(t("progress"),`<h1 class="h1">${t("progH")}</h1><p class="meta">${t("progS")}</p>
- <div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px"><b>${m.pc}% ${t("mastery")}</b><span class="note">${m.c[3]} ${t("mastered")} · ${m.c[2]} ${t("familiar")} · ${m.c[1]} ${t("started")} · ${st.streak} ${t("streak")}</span></div><div style="margin-bottom:14px">${mbar(m)}</div>${legend()}</div>
- <h2 class="sec-h">${t("bySub")}</h2><div class="card" style="padding:8px 20px">${S.tree.length?S.tree.map((s,i)=>{const sm=mstats(sTopics(s));return `<a href="#/subject/${s.id}" style="display:flex;gap:14px;align-items:center;padding:12px 0;text-decoration:none;${i?"border-top:1px solid var(--line)":""}"><span class="sico" style="--c:${col(i)}">${ic(sIcon(s))}</span><div class="grow"><span>${esc(pick(s,"name"))}</span><div style="margin-top:6px">${mbar(sm)}</div></div><b class="nw">${sm.pc}%</b></a>`}).join(""):`<p class="note">${t("noAct")}</p>`}</div>
- <h2 class="sec-h">${t("activity")}</h2><div class="card" style="padding:6px 8px">${rows.length?`<div class="tw"><table><thead><tr><th>${t("topic")}</th><th>${t("subject")}</th><th>${t("status")}</th><th>${t("score")}</th><th>${t("when")}</th></tr></thead><tbody>
- ${rows.map(({x,f})=>`<tr><td><a href="#/lesson/${f.p.id}">${esc(pick(f.p,"title"))}</a></td><td class="nw">${esc(pick(f.s,"name"))}</td><td class="nw"><span class="chip">${mi(lvl(f.p),"xs")}${LV()[lvl(f.p)]}</span></td><td>${x.s!=null?x.s+"%":"—"}</td><td class="nw">${day(x.u)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="note" style="margin:12px">${t("noAct")}</p>`}</div>`,"progress")}
 function revision(){const st=S.stats;shell(t("revision"),`<h1 class="h1">${t("revH")}</h1><p class="meta">${t("revS")}</p>
  ${st.revise.length?`<div class="card upn">${st.revise.map(d=>{const f=findTp(d.id);return `<div class="nx"><span class="sico" style="--c:${f?col(f.si):"var(--brand)"}">${ic("redo")}</span><div class="grow"><b>${esc(pick(d,"title"))}</b><small>${esc(pick(d,"subject"))} · ${t("lastScore")} ${d.score}%</small></div><a class="btn sm sec" href="#/lesson/${d.id}">${t("watch")}</a><a class="btn sm" href="#/quiz/${d.id}">${t("practice")}</a></div>`}).join("")}</div>`
  :`<div class="card empty">${mi(3,"big")}<p style="margin:12px 0 0">${t("revNone")}</p></div>`}`,"revision")}
@@ -651,10 +861,6 @@ async function savePw(e){e.preventDefault();const er=$("#pwer"),n=$("#pn1").valu
  $("#pwsave").disabled=true;try{const r=await api("/me/password",{method:"POST",body:{current:$("#pc").value,new:n}});S.tok=r.token;localStorage.tok=r.token;S.user=r.user;toast("✓ "+t("pwDone"));profile()}catch(x){er.textContent=x.message;$("#pwsave").disabled=false}return false}
 
 /* ---------- plans ---------- */
-async function plans(){S.plans=S.plans||await api("/plans");const P=S.plans.plans,u=S.user,li=k=>`<li>${ic("check")}${t(k)}</li>`;
- shell(t("plans"),`<h1 class="h1">${t("upT")}</h1><p class="meta">${t("upS")}</p>${S.plans.mode==="demo"?`<div class="hint" style="margin-bottom:18px">${t("demo")}</div>`:""}<div class="plans">
- <div class="card plan"><h3>${t("freePlan")}</h3><div class="price">₹0</div><ul>${li("f0a")}${li("f0b")}</ul><button class="btn sec" disabled>${u.premium?"—":t("current")}</button></div>
- ${Object.entries(P).map(([k,p])=>`<div class="card plan ${k==="yearly"?"best":""}">${k==="yearly"?`<span class="chip b" style="width:max-content">${t("best")}</span>`:""}<h3>${pick(p,"name")}</h3><div class="price">${fmt(p.price)}<small> / ${k==="yearly"?t("year"):t("month")}</small></div><ul>${li("f1")}${li("f2")}${li("f3")}</ul><button class="btn ${k==="yearly"?"":"sec"}" id="buy-${k}" onclick="buy('${k}')">${t("choose")}</button></div>`).join("")}</div>`,"plans")}
 async function buy(k){const b=$("#buy-"+k);b.disabled=true;try{const o=await api("/checkout",{method:"POST",body:{plan:k}});
  if(o.mode==="razorpay"){await new Promise((r,j)=>{if(window.Razorpay)return r();const s=document.createElement("script");s.src="https://checkout.razorpay.com/v1/checkout.js";s.onload=r;s.onerror=j;document.head.append(s)});
   new Razorpay({key:o.key,order_id:o.order_id,amount:o.amount,currency:"INR",name:BRAND,prefill:{email:S.user.email},handler:async r=>{try{await finishPay({order_id:r.razorpay_order_id,payment_id:r.razorpay_payment_id,signature:r.razorpay_signature})}catch(x){toast(x.message)}},modal:{ondismiss:()=>b.disabled=false}}).open()}
@@ -693,6 +899,7 @@ async function postDoubt(e){e.preventDefault();const b={title:$("#at").value.tri
  if(b.title.length<8){$("#aer").textContent=t("askShort");$("#at").focus();return false}
  $("#ago").disabled=true;try{const r=await api("/community",{method:"POST",body:b});toast("✓ "+t("posted"));location.hash="#/doubt/"+r.id}catch(x){$("#aer").textContent=x.message;$("#ago").disabled=false}return false}
 async function doubtPage(id){let d;try{d=await api("/community/"+id)}catch(e){toast(e.message);location.hash="#/community";return}
+ if(d.mine){const sa=JSON.parse(localStorage.seenAns||"{}");sa[d.id]=d.answer_list.length;localStorage.seenAns=JSON.stringify(sa)}
  const i=(S.CL?.subjects||S.tree).findIndex(s=>s.id===d.subject_id),n=d.answer_list.length,short=d.title.length>42?d.title.slice(0,42)+"…":d.title;
  shell(d.title,`${crumbs(["#/community",t("community")],[null,short])}
  <article class="card dfull"><div class="dtags">${subjPill(d,i)}${d.solved?`<span class="chip ok">${ic("check")} ${t("solved")}</span>`:""}<span class="chip">${t("std")} ${esc(d.grade)}</span></div>
@@ -710,29 +917,6 @@ async function delMyDoubt(id){if(!confirm(t("delQ")))return;try{await api("/comm
 async function delMyAnswer(aid,id){if(!confirm(t("delA")))return;try{await api("/community/answers/"+aid,{method:"DELETE"});const y=scrollY;await doubtPage(id);scrollTo(0,y)}catch(x){toast(x.message)}}
 
 
-/* ---------- home: one big Continue card, a score strip, short subject tiles ---------- */
-function ring(pc,c,r=22){const C=2*Math.PI*r,sz=2*r+8;return `<svg class="ring" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" class="rt"/>${pc?`<circle cx="${sz/2}" cy="${sz/2}" r="${r}" class="rf" style="stroke:${c};stroke-dasharray:${C*pc/100} ${C}"/>`:""}</svg>`}
-function contCard(x){const p=x.p,ch=x.c,cm=mstats(ch.topics),w=Math.round(((prog(p.id)||{}).w||0)*100),watch=x.k==="watch";
- return `<a class="card cont" href="${go(x)}"><div class="thumb" style="--c:${col(x.si)}"><span class="ticon">${ic(sIcon(x.s))}</span><span class="tplay">${ic(watch?"play":"pencil")}</span><span class="tkind">${watch?(p.langs?t("video"):t("visual")):t("practice")}</span></div>
- <div class="cbody"><span class="kind">${t("upNext")} · ${esc(pick(x.s,"name"))} · ${t("chapter")} ${ch.number}</span><h2>${esc(pick(p,"title"))}</h2>
- <div class="cprog"><div class="mbar"><i class="b3" style="width:${watch?w:cm.pc}%"></i></div><span>${watch?(w?tf("watchedPc",{n:w}):t("notStartedYet")):tf("chOf",{a:cm.c[3],b:cm.n})}</span></div>
- <span class="btn big">${ic(watch?"play":"pencil")} ${watch?(w?t("continue"):t("startLesson")):t("startQuiz")}</span></div></a>`}
-function subjTile(s,i){const m=mstats(sTopics(s));return `<a class="card stile" href="#/subject/${s.id}"><span class="rw">${ring(m.pc,col(i))}<span class="sico" style="--c:${col(i)}">${ic(sIcon(s))}</span></span>
- <div class="grow"><h3>${esc(pick(s,"name"))}</h3><span class="note">${pl(s.chapters.length,"chapters")} · ${pl(sTopics(s).length,"topics")}</span><div class="mrow" style="margin-top:6px">${sTopics(s).map(p=>mi(lvl(p),"xs")).join("")}</div></div><b class="pc">${m.pc}%</b></a>`}
-function home(){const st=S.stats,u=S.user,m=mstats(S.tree.flatMap(sTopics)),nx=upNext(4),c=nx[0];
- const hr=new Date().getHours(),greet=tf(hr<12?"gm":hr<17?"ga":"ge",{n:esc(u.name.split(" ")[0])});
- const nudge=!S.tree.length||st.today?"":`<div class="nudge" role="status"><span aria-hidden="true">${st.streak?"🔥":"✨"}</span>${st.streak?tf("keepStreak",{n:st.streak}):t("startStreak")}</div>`;
- shell(t("home"),`<section class="hero"><div><span class="hpill">${t("std")} ${esc(u.grade)} · ${esc(u.board)}</span><h1>${greet}</h1><p>${t("heroS")}</p></div>
- <a class="btn wht hask" href="#/ask">${ic("chat")} ${t("askDoubt")}</a></section>
- <div class="score" role="group" aria-label="${t("yourScore")}">
-  <div><span class="si" style="--k:#ffb020" aria-hidden="true">🏆</span><b>${m.c[3]}<small>/${m.n}</small></b><span>${t("topicsMastered")}</span></div>
-  <div><span class="si" style="--k:#ff6b3d" aria-hidden="true">🔥</span><b>${st.streak}</b><span>${t("streak")}</span></div>
-  <a href="#/revision"><span class="si" style="--k:#7a3ee6" aria-hidden="true">🔁</span><b>${st.revise.length}</b><span>${t("toRevise")}</span></a></div>
- ${nudge}
- ${!S.tree.length?`<div style="margin-top:20px">${soon()}</div>`:`${c?contCard(c):`<div class="card empty" style="margin-top:20px">${mi(3,"big")}<p>${t("allMastered")}</p></div>`}
- ${nx.length>1?`<h2 class="sec-h">${t("thenNext")}</h2><div class="card upn">${nx.slice(1).map(nextRow).join("")}</div>`:""}
- <div class="sec-row"><h2 class="sec-h">${t("yourSubj")}</h2><a href="#/subjects">${t("seeAll")} ${ic("arrow")}</a></div><div class="sgrid">${S.tree.map((s,i)=>subjTile(s,i)).join("")}</div>`}`,"home")}
-
 /* ---------- lesson helpers: a clear message instead of a black player ---------- */
 const unavail=(h,s,retry)=>`<div class="vun" role="status"><span class="vico">${ic("play")}</span><b>${t(h)}</b><p>${t(s)}</p>${retry?`<button class="btn sm wht" onclick="route()">${t("tryAgain")}</button>`:""}</div>`;
 function vFail(){const p=$(".player");if(p)p.outerHTML=unavail("vunH","vunS",true)}
@@ -742,33 +926,7 @@ const CHEER={en:{ok:["Correct!","Nice one!","Spot on!","You got it!","Great thin
  mr:{ok:["बरोबर!","छान!","अगदी बरोबर!","मस्त!","उत्तम विचार!"],no:["जवळपास.","थोडक्यात चुकले.","चांगला प्रयत्न."]}};
 const cheer=k=>{const a=(CHEER[S.lang]||CHEER.en)[k];return a[Math.floor(Math.random()*a.length)]};
 async function quiz(id){let d;try{d=await api("/topics/"+id)}catch(e){return toast(e.message)}if(d.locked||!d.questions.length){location.hash="#/lesson/"+id;return}S.Q={id,d,i:0,score:0,done:false,res:[]};quizQ()}
-function quizQ(){const Q=S.Q,q=Q.d.questions[Q.i],n=Q.d.questions.length,o=q.options[S.lang]||q.options.en,f=findTp(Q.id);Q.done=false;
- shell(t("practice"),`<div class="ex">${f?crumbs(["#/chapter/"+f.c.id,`${t("chapter")} ${f.c.number}`],["#/lesson/"+Q.id,pick(Q.d,"title")],[null,t("practice")]):""}
- <div class="qbar"><div class="qtop"><span>${esc(pick(Q.d,"title"))}</span><b>${tf("question",{a:Q.i+1,b:n})}</b></div>
- <div class="qprog" role="progressbar" aria-label="${tf("question",{a:Q.i+1,b:n})}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${Q.i}"><i style="width:${Q.i/n*100}%"></i></div></div>
- <div class="card exc"><div class="exb"><h2 class="qtext" id="qq">${esc(q.q[S.lang]||q.q.en)}</h2>
- <div role="radiogroup" aria-labelledby="qq">${o.map((x,k)=>`<button class="opt" role="radio" aria-checked="false" aria-label="${"ABCD"[k]}: ${esc(x)}" onclick="choose(${k})"><span class="ltr" aria-hidden="true">${"ABCD"[k]}</span><span class="grow">${esc(x)}</span><span class="mk" aria-hidden="true"></span></button>`).join("")}</div>
- <div id="fb" aria-live="polite"></div></div></div>
- <div class="exf"><button class="btn big" id="qb" disabled onclick="qNext()">${Q.i===n-1?t("see"):t("nextQ")} ${ic("arrow")}</button></div></div>`,"subjects");
- document.body.classList.add("focus")}
-function choose(k){const Q=S.Q;if(Q.done)return;const q=Q.d.questions[Q.i],ok=k===q.answer,b=[...document.querySelectorAll(".opt")],o=q.options[S.lang]||q.options.en;
- Q.done=true;Q.res[Q.i]=ok;if(ok)Q.score++;
- b.forEach((x,i)=>{x.disabled=true;x.setAttribute("aria-checked",i===k)});b[q.answer].classList.add("ok");
- if(ok)b[k].classList.add("pop");else{b[k].classList.add("bad","shake");navigator.vibrate?.(120)}
- const ex=(q.explanation&&(q.explanation[S.lang]||q.explanation.en))||"";
- $("#fb").innerHTML=`<div class="fb ${ok?"good":"oops"}"><b>${ok?cheer("ok"):cheer("no")}</b> ${ok?"":esc(tf("answerIs",{x:`${"ABCD"[q.answer]}. ${o[q.answer]}`}))} ${esc(ex)}</div>`;
- $(".qprog i").style.width=(Q.i+1)/Q.d.questions.length*100+"%";$("#qb").disabled=false;$("#qb").focus({preventScroll:true})}
 function qNext(){const Q=S.Q;if(!Q.done)return;if(Q.i===Q.d.questions.length-1)return quizEnd();Q.i++;quizQ()}
-async function quizEnd(){const Q=S.Q,n=Q.d.questions.length,pc=Math.round(Q.score/n*100);$("#qb").disabled=true;
- await api("/progress",{method:"POST",body:{topic_id:Q.id,score:pc}}).catch(()=>{});S.stats=await api("/stats");
- const f=findTp(Q.id),L=f?lvl(f.p):0,C=2*Math.PI*54,msg=t(pc>=90?"r90":pc>=70?"r70":pc>=50?"r50":"r0");
- const back=f?`<a class="btn ${pc>=90?"":"sec"}" href="#/chapter/${f.c.id}">${t("backCh")}</a>`:"",again=`<a class="btn ${pc>=90?"sec":""}" href="#/quiz/${Q.id}">${t("tryAgain")}</a>`;
- shell(t("practice"),`<div class="ex"><div class="card res"><div class="sring">${`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="rt"/><circle cx="60" cy="60" r="54" class="rf l${L}" style="stroke-dasharray:0 ${C}" data-to="${C*pc/100} ${C}"/></svg>`}
- <div>${L===3?`<span class="won" aria-hidden="true">✓</span>`:""}<b>${pc}%</b><span>${Q.score} / ${n}</span></div></div>
- <h1 class="h1">${msg}</h1><p class="meta" style="font-size:16px;margin-bottom:6px">${tf("resLvl",{l:`<b>${LV()[L]}</b>`})}</p>${L<3?`<p class="note" style="margin:0">${t("masterHint")}</p>`:""}
- <div class="rbtns">${pc>=90?back+again:again+`<a class="btn sec" href="#/lesson/${Q.id}">${t("watchAgain")}</a>`+back}</div></div></div>`,"subjects");
- requestAnimationFrame(()=>requestAnimationFrame(()=>{const r=$(".sring .rf");if(r)r.style.strokeDasharray=r.dataset.to}));
- if(pc>=90)confetti()}
 function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const box=document.createElement("div");box.className="confetti";box.setAttribute("aria-hidden","true");
  const cs=["#ff8e32","#fc5c7d","#7a3ee6","#1f9d72","#2f80ed","#ffd23f"];
  for(let i=0;i<90;i++){const e=document.createElement("i");e.style.cssText=`left:${Math.random()*100}%;background:${cs[i%6]};animation-delay:${Math.random()*.6}s;animation-duration:${2+Math.random()*1.5}s;--x:${Math.random()*200-100}px;--r:${Math.random()*720}deg`;box.append(e)}
@@ -793,6 +951,256 @@ const DEV="०१२३४५६७८९",SKIP="input,textarea,script,style,.ug
 const devText=n=>{if(/[0-9]/.test(n.data)&&!n.parentElement?.closest(SKIP))n.data=n.data.replace(/[0-9]/g,d=>DEV[d])};
 function devaNums(root){if(S.lang!=="mr")return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))devText(n)}
 new MutationObserver(ms=>{if(S.lang!=="mr")return;for(const m of ms)for(const n of m.addedNodes)n.nodeType===3?devText(n):n.nodeType===1&&devaNums(n)}).observe(document.body,{childList:true,subtree:true});
+
+/* ---------- illustrations: one soft-3D picture per chapter topic, picked from the chapter's title ---------- */
+const GR={P:["#c3a2ff","#6a35e0"],O:["#ffc98a","#ff7a2f"],B:["#9fd0ff","#2f74e0"],G:["#9df0c0","#1f9d62"],K:["#ffb0cc","#e8467f"],Y:["#ffe58a","#f5a300"],W:["#ffffff","#e6def8"],T:["#9ff3ea","#12a596"]};
+document.body.insertAdjacentHTML("afterbegin",`<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>${Object.entries(GR).map(([k,[a,b]])=>`<linearGradient id="g${k}" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join("")}
+<radialGradient id="gOwl" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#b993ff"/><stop offset=".6" stop-color="#7d44ec"/><stop offset="1" stop-color="#5526c4"/></radialGradient>
+<radialGradient id="gGl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs></svg>`);
+const SH=(y=148,rx=44)=>`<ellipse cx="80" cy="${y}" rx="${rx}" ry="6" fill="#2a1060" opacity=".12"/>`;
+const GL=(x,y,rx=10,ry=14)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#gGl)"/>`;
+const TX=(x,y,s,c="#fff",z=26)=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Poppins,'Noto Sans Devanagari',sans-serif" font-weight="700" font-size="${z}" fill="${c}">${s}</text>`;
+const ART={
+ planet:()=>`${SH()}<path d="M10 84A70 16 0 0 1 150 84" transform="rotate(-14 80 84)" fill="none" stroke="url(#gO)" stroke-width="7"/><circle cx="80" cy="80" r="44" fill="url(#gP)"/>
+  <path d="M50 70q30-12 60 0" stroke="#fff" stroke-opacity=".22" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="66" cy="98" r="7" fill="#4a1fb0" opacity=".35"/><circle cx="100" cy="64" r="5" fill="#4a1fb0" opacity=".3"/>
+  <path d="M10 84A70 16 0 0 0 150 84" transform="rotate(-14 80 84)" fill="none" stroke="url(#gO)" stroke-width="7" stroke-linecap="round"/>${GL(64,62,12,10)}
+  <circle cx="134" cy="32" r="10" fill="url(#gY)"/><circle cx="24" cy="32" r="3.5" fill="#ffd23f"/><circle cx="144" cy="124" r="3" fill="#ffd23f"/><circle cx="20" cy="120" r="2.5" fill="#c3a2ff"/>`,
+ flask:()=>`${SH()}<path d="M64 22h32v8h-4v30l30 52a14 14 0 0 1-12 21H50a14 14 0 0 1-12-21l30-52V30h-4z" fill="url(#gW)" stroke="#d9cff2" stroke-width="3"/>
+  <path d="M52 88H108L122 112A14 14 0 0 1 110 133H50A14 14 0 0 1 38 112Z" fill="url(#gG)"/><circle cx="68" cy="110" r="6" fill="#fff" opacity=".6"/><circle cx="90" cy="120" r="4" fill="#fff" opacity=".6"/><circle cx="84" cy="100" r="3" fill="#fff" opacity=".7"/>
+  <path d="M75 36v22" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="86" cy="12" r="5" fill="url(#gG)"/><circle cx="100" cy="4" r="3" fill="url(#gG)"/>`,
+ atom:()=>`${SH(150,36)}${[0,60,120].map(r=>`<ellipse cx="80" cy="80" rx="60" ry="21" fill="none" stroke="url(#gB)" stroke-width="6" transform="rotate(${r} 80 80)"/>`).join("")}
+  <circle cx="80" cy="80" r="16" fill="url(#gK)"/>${GL(75,74,6,5)}<circle cx="140" cy="80" r="7" fill="url(#gY)"/><circle cx="50" cy="28" r="7" fill="url(#gY)"/><circle cx="50" cy="132" r="7" fill="url(#gY)"/>`,
+ periodic:()=>`${SH(148,56)}${[["H","P"],["C","O"],["O","B"],["Na","G"],["Fe","K"],["Cl","Y"],["Mg","B"],["Au","Y"],["He","P"]].map(([s,g],i)=>{const x=24+(i%3)*38,y=24+Math.floor(i/3)*38;
+  return `<rect x="${x}" y="${y}" width="34" height="34" rx="9" fill="url(#g${g})"/>${TX(x+17,y+18,s,"#fff",s.length>1?13:16)}`}).join("")}`,
+ bulb:()=>`<circle cx="80" cy="66" r="54" fill="#ffd23f" opacity=".18"/><path d="M80 22a40 40 0 0 1 23 72c-4 3-6 7-6 12v6H63v-6c0-5-2-9-6-12A40 40 0 0 1 80 22z" fill="url(#gY)"/>
+  <path d="M68 80l6 10 6-10 6 10 6-10" stroke="#b36b00" stroke-width="3" fill="none" stroke-linejoin="round"/>${GL(66,48,8,13)}
+  <rect x="62" y="114" width="36" height="9" rx="4" fill="#8c86a8"/><rect x="64" y="125" width="32" height="9" rx="4" fill="#a7a1c2"/><rect x="71" y="136" width="18" height="7" rx="3.5" fill="#6f6990"/>
+  <path d="M134 24l-14 22h11l-9 20 22-28h-11l9-14z" fill="url(#gP)"/>`,
+ prism:()=>`${SH(146,50)}<path d="M4 98L62 82" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/>
+  ${["#ff5d5d","#ff9f2f","#ffd23f","#3ccf7a","#2f80ed","#8b5cf6"].map((c,i)=>`<path d="M100 82L156 ${52+i*14}" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`).join("")}
+  <path d="M80 28l44 80H36z" fill="url(#gB)" opacity=".92"/><path d="M80 44l-24 46" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>`,
+ thermo:()=>`${SH(150,30)}<circle cx="126" cy="34" r="16" fill="url(#gY)"/><rect x="66" y="18" width="28" height="98" rx="14" fill="url(#gW)" stroke="#d9cff2" stroke-width="3"/>
+  <rect x="73" y="48" width="14" height="76" rx="7" fill="url(#gO)"/><circle cx="80" cy="124" r="22" fill="url(#gO)"/>${GL(73,118,5,6)}
+  ${[34,50,66,82].map(y=>`<path d="M98 ${y}h10" stroke="#b9b3d0" stroke-width="3" stroke-linecap="round"/>`).join("")}`,
+ wave:()=>`${SH(146,40)}<path d="M26 62h20l28-24v84L46 98H26a6 6 0 0 1-6-6V68a6 6 0 0 1 6-6z" fill="url(#gP)"/>${GL(34,72,5,8)}
+  ${["M92 62a26 26 0 0 1 0 36","M106 48a46 46 0 0 1 0 64","M120 34a66 66 0 0 1 0 92"].map(d=>`<path d="${d}" fill="none" stroke="url(#gB)" stroke-width="7" stroke-linecap="round"/>`).join("")}`,
+ dna:()=>{let a="",b="",r="";for(let y=10;y<=150;y+=4){const s=Math.sin(y/22)*30;a+=`${y>10?"L":"M"}${80+s} ${y}`;b+=`${y>10?"L":"M"}${80-s} ${y}`}
+  for(let y=18;y<150;y+=12){const s=Math.sin(y/22)*30;if(Math.abs(s)>6)r+=`<path d="M${80-s+(s>0?4:-4)} ${y}H${80+s-(s>0?4:-4)}" stroke="${y%24<12?"#ffb0cc":"#c3a2ff"}" stroke-width="5" stroke-linecap="round"/>`}
+  return `${r}<path d="${a}" fill="none" stroke="url(#gP)" stroke-width="9" stroke-linecap="round"/><path d="${b}" fill="none" stroke="url(#gK)" stroke-width="9" stroke-linecap="round"/>`},
+ leaf:()=>`${SH(150,34)}<circle cx="130" cy="30" r="13" fill="url(#gY)"/><path d="M80 104V58" stroke="#1f9d62" stroke-width="6" stroke-linecap="round"/>
+  <path d="M80 80C54 82 36 64 36 42c24 0 44 14 44 38z" fill="url(#gG)"/><path d="M80 66c4-24 24-40 48-40 0 24-20 42-48 40z" fill="url(#gG)"/>
+  <path d="M46 50c10 6 20 14 30 26M118 34c-8 8-18 18-32 28" stroke="#fff" stroke-width="3" opacity=".55" fill="none" stroke-linecap="round"/>
+  <rect x="46" y="100" width="68" height="14" rx="6" fill="url(#gO)"/><path d="M52 112h56l-7 34H59z" fill="url(#gO)"/>${GL(60,124,4,10)}`,
+ heart:()=>`${SH(150,40)}<path d="M80 138C34 106 16 82 16 58a32 32 0 0 1 64-14 32 32 0 0 1 64 14c0 24-18 48-64 80z" fill="url(#gK)"/>${GL(46,52,12,10)}
+  <path d="M28 80h26l9-18 11 34 9-24 7 8h42" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+ rocket:()=>`<path d="M60 112c-10 12-12 26-8 38 10-4 20-12 24-24M100 112c10 12 12 26 8 38-10-4-20-12-24-24" fill="url(#gO)" opacity=".5"/>
+  <path d="M66 104h28c0 20-7 32-14 42-7-10-14-22-14-42z" fill="url(#gO)"/><path d="M80 12c24 18 32 48 28 86H52c-4-38 4-68 28-86z" fill="url(#gW)" stroke="#d9cff2" stroke-width="3"/>
+  <circle cx="80" cy="54" r="13" fill="url(#gB)" stroke="#fff" stroke-width="4"/><path d="M53 74l-21 26 24 4zM107 74l21 26-24 4z" fill="url(#gP)"/>
+  <path d="M136 40h16M128 58h20M18 52h16" stroke="#c3a2ff" stroke-width="5" stroke-linecap="round"/>`,
+ drop:()=>`${SH(150,38)}<path d="M80 16C104 52 122 74 122 100a42 42 0 0 1-84 0c0-26 18-48 42-84z" fill="url(#gB)"/>${GL(62,96,9,16)}
+  <path d="M130 28c6 10 10 15 10 20a10 10 0 0 1-20 0c0-5 4-10 10-20z" fill="url(#gT)"/><path d="M24 60c5 8 8 12 8 16a8 8 0 0 1-16 0c0-4 3-8 8-16z" fill="url(#gT)"/>`,
+ globe:()=>`<rect x="62" y="140" width="36" height="9" rx="4.5" fill="url(#gP)"/><path d="M80 132v8" stroke="#8c86a8" stroke-width="5"/><path d="M22 76a58 58 0 0 0 116 4" fill="none" stroke="#b9b3d0" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="80" cy="76" r="50" fill="url(#gB)"/><path d="M50 50c10-8 26-6 30 4s-6 14-2 22-8 16-18 12-8-14-14-18-4-16 4-20zM98 86c10-4 22 2 22 12s-10 18-18 16-10-8-8-14 0-12 4-14zM92 38c8-2 18 2 18 8s-8 6-12 4-10-10-6-12z" fill="url(#gG)"/>${GL(60,52,12,9)}`,
+ castle:()=>`${SH(150,62)}<path d="M26 58L80 26l54 32z" fill="url(#gO)"/><rect x="30" y="58" width="100" height="11" rx="3" fill="url(#gY)"/>
+  ${[38,62,86,110].map(x=>`<rect x="${x}" y="72" width="13" height="50" rx="3" fill="url(#gW)" stroke="#d9cff2" stroke-width="2"/>`).join("")}
+  <rect x="24" y="122" width="112" height="10" rx="3" fill="url(#gP)"/><rect x="16" y="132" width="128" height="11" rx="3" fill="url(#gP)" opacity=".75"/>`,
+ scales:()=>`<path d="M52 146h56l-8-16H60z" fill="url(#gP)"/><rect x="76" y="30" width="8" height="102" rx="4" fill="url(#gP)"/><rect x="28" y="34" width="104" height="7" rx="3.5" fill="url(#gY)"/><circle cx="80" cy="30" r="9" fill="url(#gY)"/>
+  <path d="M36 41L20 86M36 41l16 45M124 41l-16 45M124 41l16 45" stroke="#b9b3d0" stroke-width="2.5"/><path d="M14 86h44a22 12 0 0 1-44 0zM102 86h44a22 12 0 0 1-44 0z" fill="url(#gO)"/>`,
+ coins:()=>`${SH(150,52)}${[0,1,2,3].map(i=>{const y=128-i*13;return `<rect x="26" y="${y}" width="62" height="13" fill="#e59400"/><ellipse cx="57" cy="${y+13}" rx="31" ry="9" fill="#e59400"/><ellipse cx="57" cy="${y}" rx="31" ry="9" fill="url(#gY)"/>`}).join("")}
+  <circle cx="114" cy="66" r="32" fill="url(#gY)" stroke="#e59400" stroke-width="5"/>${TX(114,68,"₹","#b36b00",32)}<path d="M118 20l10-10 10 10M128 10v26" stroke="url(#gG)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+ geo:()=>`${SH(148,62)}<path d="M22 132V36l96 96zM38 116V76l40 40z" fill="url(#gB)" fill-rule="evenodd" opacity=".95"/>
+  <path d="M66 132a46 46 0 0 1 92 0zM94 132a18 18 0 0 1 36 0z" fill="url(#gO)" fill-rule="evenodd" opacity=".95"/>${[0,30,60,90,120,150,180].map(a=>{const r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return `<path d="M${112+c*38} ${132-s*38}L${112+c*44} ${132-s*44}" stroke="#fff" stroke-width="2.5"/>`}).join("")}
+  <path d="M100 18l16 40" stroke="url(#gP)" stroke-width="6" stroke-linecap="round"/><path d="M100 18l-12 40" stroke="url(#gP)" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="16" r="6" fill="url(#gY)"/>`,
+ algebra:()=>`${SH(150,56)}<rect x="18" y="24" width="58" height="58" rx="16" fill="url(#gP)" transform="rotate(-8 47 53)"/>${TX(47,53,"x²","#fff",28)}
+  <rect x="88" y="40" width="54" height="54" rx="16" fill="url(#gO)" transform="rotate(7 115 67)"/>${TX(115,67,"π","#fff",30)}
+  <rect x="48" y="92" width="54" height="54" rx="16" fill="url(#gG)" transform="rotate(-4 75 119)"/>${TX(75,119,"√","#fff",30)}`,
+ bars:()=>`${SH(148,60)}${[[26,40,"B"],[54,72,"P"],[82,56,"O"],[110,98,"G"]].map(([x,h,g])=>`<rect x="${x}" y="${136-h}" width="22" height="${h}" rx="6" fill="url(#g${g})"/>`).join("")}
+  <path d="M22 84l30-26 28 14 44-46" fill="none" stroke="#e8467f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>${[[22,84],[52,58],[80,72],[124,26]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#e8467f" stroke-width="4"/>`).join("")}`,
+ book:()=>`${SH(150,64)}<path d="M14 50v86c24-5 48-2 66 8 18-10 42-13 66-8V50" fill="url(#gP)"/>
+  <path d="M80 52C64 42 42 38 22 42v86c20-4 42-1 58 9z" fill="url(#gW)" stroke="#d9cff2" stroke-width="2"/><path d="M80 52c16-10 38-14 58-10v86c-20-4-42-1-58 9z" fill="url(#gW)" stroke="#d9cff2" stroke-width="2"/>
+  ${[64,78,92,106].map(y=>`<path d="M32 ${y}q20-3 38 3M90 ${y+3}q18-6 38-3" stroke="#d6ccf0" stroke-width="3" fill="none" stroke-linecap="round"/>`).join("")}
+  <circle cx="38" cy="22" r="15" fill="url(#gO)"/>${TX(38,23,"अ","#fff",16)}<circle cx="122" cy="22" r="15" fill="url(#gB)"/>${TX(122,23,"A","#fff",16)}`,
+ laptop:()=>`${SH(150,66)}<rect x="28" y="30" width="104" height="72" rx="10" fill="url(#gP)"/><rect x="36" y="38" width="88" height="56" rx="5" fill="#2a1060"/>
+  ${TX(80,66,"&lt;/&gt;","#9ff3ea",22)}<path d="M14 108h132l-10 22H24z" fill="url(#gW)" stroke="#d9cff2" stroke-width="2"/><rect x="66" y="112" width="28" height="5" rx="2.5" fill="#c9bfe6"/>`,
+};
+// keyword → picture (checked against the English title, first match wins)
+const ART_RULES=[[/periodic|element|classification of elem/,"periodic"],[/gravit|space|solar|planet|astronom|satellite|orbit|universe|star/,"planet"],[/atom|nucle|electron|molecul/,"atom"],
+ [/electric|current|circuit|magnet|battery/,"bulb"],[/light|lens|refract|reflect|optic|mirror|eye|colou?r/,"prism"],[/heat|thermal|temperature/,"thermo"],[/sound|wave|vibrat/,"wave"],
+ [/heredit|evolution|gene|dna|cell|tissue|life process|organism|micro|bio/,"dna"],[/plant|photosynth|leaf|environment|ecosystem|forest|agricult|food chain/,"leaf"],
+ [/human|digest|heart|body|health|disease|organ|blood|nutrition|reproduct/,"heart"],[/motion|force|newton|work|energy|speed|velocity|momentum|machine|space mission/,"rocket"],
+ [/water|rain|ocean|river|liquid/,"drop"],[/chem|reaction|acid|base|salt|metal|carbon|compound|mixture|equation.*chem/,"flask"],
+ [/histor|war|empire|freedom|revolution|ancient|medieval|movement|colonial|king/,"castle"],[/civic|politic|democra|constitution|government|right|election|party|court|law/,"scales"],
+ [/econ|money|bank|trade|market|budget|consumer|finance|tax/,"coins"],[/geog|earth|map|climate|landform|soil|disaster|region|population|globe|field visit/,"globe"],
+ [/geometr|triangle|circle|angle|construct|mensuration|area|volume|polygon|quadrilat|trigonom|similar|pythag|coordinate/,"geo"],
+ [/statist|probab|data|graph|chart|average|mean/,"bars"],[/algebra|equation|polynom|linear|quadratic|number|arithmetic|progression|ratio|real|set|integer|fraction|math/,"algebra"],
+ [/computer|ict|code|program|digital|internet|technology/,"laptop"],[/english|marathi|hindi|sanskrit|language|poem|grammar|literature|story|prose|poetry|reader/,"book"],
+ [/social|geo/,"globe"],[/sci/,"flask"]];
+const artKey=(...names)=>{for(const n of names){const s=(n||"").toLowerCase();for(const [re,k] of ART_RULES)if(re.test(s))return k}return "book"};
+const art=(k,cls="")=>`<svg class="art ${cls}" viewBox="0 0 160 160" aria-hidden="true" focusable="false">${(ART[k]||ART.book)()}</svg>`;
+const chArt=(c,s,cls)=>art(artKey(c.title_en,s&&s.name_en),cls), sArt=(s,cls)=>art(artKey(s.name_en),cls);
+
+/* ---------- mascot: Ullu the owl, same character, different actions ---------- */
+function mascot(pose="wave",cls=""){
+ const happy=["cheer","trophy","wave"].includes(pose),look=pose==="think"?[-4,-6]:[0,0];
+ const eyes=happy?`<path d="M64 98q12-13 24 0M112 98q12-13 24 0" stroke="#2a1060" stroke-width="5.5" fill="none" stroke-linecap="round"/>`
+  :`${[76,124].map(x=>`<circle cx="${x+look[0]}" cy="${96+look[1]}" r="11" fill="#2a1060"/><circle cx="${x+look[0]-4}" cy="${92+look[1]}" r="4" fill="#fff"/>`).join("")}`;
+ const brows=pose==="oops"?`<path d="M62 74l22-7M138 74l-22-7" stroke="#3d1a8f" stroke-width="5" stroke-linecap="round"/>`:"";
+ const W={rest:["M44 110c-18 8-22 36-6 50 8-14 12-30 6-50z","M156 110c18 8 22 36 6 50-8-14-12-30-6-50z"],
+  cheer:["M46 106C24 88 16 62 24 42c16 10 28 36 26 62z","M154 106c22-18 30-44 22-64-16 10-28 36-26 62z"],
+  think:["M44 110c-18 8-22 36-6 50 8-14 12-30 6-50z","M156 122c-12 6-34 8-46 2 6 12 32 16 46 4z"],
+  trophy:["M44 112c-8 14 4 28 38 30-6-12-20-24-38-30z","M156 112c8 14-4 28-38 30 6-12 20-24 38-30z"],
+  wave:["M44 110c-18 8-22 36-6 50 8-14 12-30 6-50z","M154 104c20-12 28-34 22-54-16 8-26 30-22 54z"],
+  oops:["M44 110c-18 8-22 36-6 50 8-14 12-30 6-50z","M156 110c18 8 22 36 6 50-8-14-12-30-6-50z"]}[pose]||[];
+ const extra={think:`<circle cx="172" cy="38" r="17" fill="#fff" stroke="#e3d8fb" stroke-width="3"/>${TX(172,39,"?","#7a3ee6",22)}<circle cx="156" cy="62" r="5" fill="#fff" stroke="#e3d8fb" stroke-width="2"/>`,
+  trophy:`<path d="M76 124h48v10a24 24 0 0 1-48 0z" fill="url(#gY)"/><path d="M76 128h-8a10 10 0 0 0 10 14M124 128h8a10 10 0 0 1-10 14" fill="none" stroke="#f5a300" stroke-width="4"/><rect x="94" y="154" width="12" height="10" fill="#f5a300"/><rect x="84" y="162" width="32" height="8" rx="3" fill="url(#gY)"/>${GL(88,132,4,6)}`,
+  cheer:`<path d="M30 30l4 8 8 1-6 5 2 8-8-4-7 4 1-8-6-5 8-1z" fill="#ffd23f"/><circle cx="172" cy="50" r="5" fill="#ff8ab0"/><rect x="160" y="20" width="10" height="5" rx="2" fill="#7a3ee6" transform="rotate(30 165 22)"/>`,
+  oops:`<path d="M168 60c6 10 9 15 9 19a9 9 0 0 1-18 0c0-4 3-9 9-19z" fill="#9fd0ff"/>`}[pose]||"";
+ const mouth=pose==="cheer"?`<path d="M90 118q10 14 20 0z" fill="#ff7a2f"/>`:pose==="oops"?`<path d="M92 124q8-6 16 0" stroke="#ff7a2f" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M93 112l7 9 7-9z" fill="url(#gO)"/>`:`<path d="M91 112l9 13 9-13z" fill="url(#gO)"/>`;
+ return `<svg class="owl ${cls} p-${pose}" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><ellipse cx="100" cy="190" rx="50" ry="7" fill="#2a1060" opacity=".14"/>
+ <ellipse cx="84" cy="184" rx="10" ry="6" fill="#ff9a3c"/><ellipse cx="116" cy="184" rx="10" ry="6" fill="#ff9a3c"/>
+ <path d="M54 70L46 30l34 24zM146 70l8-40-34 24z" fill="#6f3be2"/><ellipse cx="100" cy="118" rx="60" ry="66" fill="url(#gOwl)"/>
+ <ellipse cx="100" cy="142" rx="38" ry="40" fill="#f2eaff"/>${[[86,132],[100,146],[114,132],[93,160],[107,160]].map(([x,y])=>`<path d="M${x-5} ${y}q5 6 10 0" stroke="#d8c8fb" stroke-width="3" fill="none" stroke-linecap="round"/>`).join("")}
+ ${GL(74,70,16,10)}<circle cx="76" cy="96" r="24" fill="#fff"/><circle cx="124" cy="96" r="24" fill="#fff"/>${eyes}${brows}
+ <ellipse cx="60" cy="122" rx="9" ry="5" fill="#ff8ab0" opacity=".55"/><ellipse cx="140" cy="122" rx="9" ry="5" fill="#ff8ab0" opacity=".55"/>${mouth}
+ ${W.map(d=>`<path d="${d}" fill="#5a28c9"/>`).join("")}
+ <path d="M100 28l48 16-48 16-48-16z" fill="#2a1060"/><path d="M74 48v10c14 8 38 8 52 0V48l-26 9z" fill="#3a2080"/><path d="M146 45v22" stroke="#ffd23f" stroke-width="3"/><circle cx="146" cy="69" r="5" fill="#ffd23f"/>
+ ${extra}</svg>`}
+
+
+/* ---------- v4 screens: pastel cards with a picture for every chapter, Ullu the owl on quiz, results and plans ---------- */
+const TONE=["#7a3ee6","#ff7a2f","#2f80ed","#1f9d62","#e8467f"],tone=i=>TONE[((i%5)+5)%5];
+const back=(h,lab)=>`<a class="cbtn" href="${h}" aria-label="${esc(lab||t("back"))}">${ic("back")}</a>`;
+function ring(pc,c,r=22){const C=2*Math.PI*r,sz=2*r+8;return `<svg class="ring" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" class="rt"/>${pc?`<circle cx="${sz/2}" cy="${sz/2}" r="${r}" class="rf" style="stroke:${c};stroke-dasharray:${C*pc/100} ${C}"/>`:""}</svg>`}
+// study time: seconds since the last progress report, capped (sent with each report)
+let tick=Date.now();const spent=cap=>{const n=Date.now(),s=Math.round((n-tick)/1000);tick=n;return Math.min(s,cap)};
+// saved lessons (kept on this device)
+const BM=()=>{try{return JSON.parse(localStorage.bm||"[]")}catch{return []}};
+function toggleBm(id,b){let a=BM();a=a.includes(id)?a.filter(x=>x!==id):[id,...a].slice(0,30);localStorage.bm=JSON.stringify(a);const on=a.includes(id);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);toast(on?"✓ "+t("bmDone"):t("bmOff"))}
+
+/* home */
+function contChapters(){const seen=new Set(),out=[];for(const x of upNext(999)){if(seen.has(x.c))continue;seen.add(x.c);out.push(x);if(out.length>=3)break}return out}
+function chCard(x,i){const {s,c}=x,cm=mstats(c.topics),left=cm.n-cm.c[3],started=c.topics.some(p=>lvl(p)>0),free=!S.user.premium&&isFree(s,c);
+ return `<a class="ccard" style="--c:${tone(i)}" href="${started?go(x):"#/chapter/"+c.id}"><div class="cc-t"><h3>${esc(pick(c,"title"))}</h3><small>${esc(pick(s,"name"))} · ${t("chapter")} ${c.number}</small>
+ <span class="cc-m">${ic("book")} ${started?`${pl(cm.n,"topics")} · ${tf("nLeft",{n:left})}`:`${free?t("freeCh")+" · ":""}${t("newCh")}`}</span><b class="cc-b">${started?t("backTo"):t("startCh")}</b></div>
+ <span class="cc-go" aria-hidden="true">${ic("arrow")}</span><div class="cc-art">${chArt(c,s)}</div><div class="cc-bar"><i style="width:${Math.max(cm.pc,started?6:3)}%"></i></div></a>`}
+function home(){const st=S.stats,u=S.user,cs=contChapters(),bm=BM().map(id=>findTp(id)).filter(Boolean).slice(0,4);
+ const dt=new Date().toLocaleDateString(S.lang==="mr"?"mr-IN":"en-IN",{weekday:"short",day:"numeric",month:"short"});
+ const nudge=!S.tree.length||st.today?"":`<div class="nudge" role="status"><span aria-hidden="true">${st.streak?"🔥":"✨"}</span>${st.streak?tf("keepStreak",{n:st.streak}):t("startStreak")}</div>`;
+ shell(t("home"),`<div class="hh"><a class="hav" href="#/profile" aria-label="${t("profile")}">${initial(u)}${st.streak?`<span class="hst" title="${st.streak} ${t("streak")}">🔥${st.streak}</span>`:""}</a>
+ <div class="grow hht"><h1>${tf("hiThere",{n:esc(u.name.split(" ")[0])})}</h1><span>${dt} · ${t("std")} ${esc(u.grade)}</span></div>${langSw()}
+ <a class="cbtn bell" href="#/community" onclick="S.cf={...S.cf,filter:'mine',page:1}" aria-label="${t("notif")}">${ic("bell")}<i class="dot" hidden></i></a></div>
+ ${nudge}
+ ${!S.tree.length?soon():`<div class="sech"><h2>${t("contL")}</h2><a href="#/subjects">${t("seeAll")}</a></div>
+ ${cs.length?`<div class="clist">${cs.map(chCard).join("")}</div>`:`<div class="card empty">${mascot("trophy","om")}<p>${t("allMastered")}</p></div>`}`}
+ ${bm.length?`<div class="sech"><h2>${t("savedL")}</h2></div><div class="bml">${bm.map(f=>`<a href="#/lesson/${f.p.id}" style="--c:${tone(f.si)}">${chArt(f.c,f.s)}<span><b>${esc(pick(f.p,"title"))}</b><small>${esc(pick(f.c,"title"))}</small></span></a>`).join("")}</div>`:""}
+ <div class="sech"><h2>${t("dCorner")}</h2><a href="#/community">${t("checkAll")}</a></div>
+ <div class="dcor"><a class="dc1" href="#/ask"><span class="pill">${t("askNow")}</span><b>${t("stuck")}</b>${mascot("think","dcm")}</a><a class="dc2" href="#/community" id="dc2"><span class="avs" aria-hidden="true"><i></i><i></i><i></i></span><b id="dc2t">${t("seeAsk")}</b></a></div>
+ ${S.tree.length?`<div class="sech"><h2>${t("yourSubj")}</h2><a href="#/subjects">${t("seeAll")}</a></div><div class="stl">${S.tree.map((s,i)=>{const m=mstats(sTopics(s));return `<a class="stile2" href="#/subject/${s.id}" style="--c:${tone(i)}">${sArt(s)}<b>${esc(pick(s,"name"))}</b><span class="mini"><i style="width:${m.pc}%"></i></span><small>${m.pc}% ${t("mastery")}</small></a>`}).join("")}</div>`:""}`,"home",null,true);
+ loadNews()}
+// the bell: new answers on the student's own doubts since they last opened them
+async function loadNews(){try{const L=await api("/community?filter=mine"),sa=JSON.parse(localStorage.seenAns||"{}"),n=L.rows.reduce((a,d)=>a+Math.max(0,d.answers-(sa[d.id]||0)),0);
+ const dot=$(".bell .dot");if(dot)dot.hidden=!n;const e=$("#dc2t");if(e&&n){e.textContent=n===1?t("newAns1"):tf("newAns",{n});$("#dc2").onclick=()=>{S.cf={...S.cf,filter:"mine",page:1}}}}catch{}}
+
+/* subject */
+function subject(id){const si=S.tree.findIndex(x=>x.id==id),s=S.tree[si];if(!s){location.hash="#/subjects";return}
+ const m=mstats(sTopics(s)),tp=sTopics(s),qz=tp.filter(p=>p.questions).length,started=s.chapters.filter(c=>c.topics.some(p=>lvl(p)>0)).length;
+ shell(pick(s,"name"),`<section class="shero" style="--c:${tone(si)}"><div class="tbar">${back("#/subjects",t("subjects"))}</div>
+ <div class="sh-in"><div class="sh-t"><h1>${esc(pick(s,"name"))}</h1><span class="sh-l">${ic("crown")} ${t("subjMastery")}</span><b>${tf("pcM",{n:m.pc})}</b><div class="hbar"><i style="width:${m.pc}%"></i></div></div>${sArt(s,"sh-art")}</div></section>
+ <div class="st3"><div style="--c:#2f80ed">${ic("book")}<b>${s.chapters.length}</b><span>${t("stCh")}</span></div><div style="--c:#7a3ee6">${ic("pencil")}<b>${qz}</b><span>${t("stQz")}</span></div><div style="--c:#ff7a2f">${ic("play")}<b>${tp.length}</b><span>${t("stTp")}</span></div></div>
+ <p class="sdesc">${t("sDesc")}</p>
+ <div class="sech"><h2>${t("stCh")}</h2><span class="note">${tf("nStarted",{a:started,b:s.chapters.length})}</span></div>
+ ${s.chapters.length?`<div class="chl2">${s.chapters.map((c,i)=>{const cm=mstats(c.topics),lk=topicLocked(s,c),q=c.topics.filter(p=>p.questions).length,st=c.topics.some(p=>lvl(p)>0),done=cm.n&&cm.c[3]===cm.n;
+  const sub=!c.topics.length?t("comingSoon"):[pl(c.topics.length,"topics"),q?tf(q===1?"quiz1":"quizN2",{n:q}):"",lk?t("members"):!S.user.premium&&isFree(s,c)?t("free"):""].filter(Boolean).join(" · ");
+  const mark=lk?`<span class="stt lk" title="${t("lockedSr")}">${ic("lock")}<span class="sr">${t("lockedSr")}</span></span>`:done?`<span class="stt dn" title="${t("mastered")}">${ic("check")}</span>`:st?`<span class="stt pc" title="${cm.pc}%">${ring(cm.pc,"var(--brand)",12)}</span>`:`<span class="stt" aria-hidden="true">${ic("check")}</span>`;
+  return `<a class="chrow ${c.topics.length?"":"off"}" href="#/chapter/${c.id}"><span class="cha" style="--c:${tone(i)}">${chArt(c,s)}</span><div class="grow"><b>${c.number}. ${esc(pick(c,"title"))}</b><small>${sub}</small>${c.topics.length?`<span class="mrow">${c.topics.map(p=>mi(lvl(p),"xs")).join("")}</span>`:""}</div>${mark}</a>`}).join("")}</div>`
+ :`<div class="card empty">${t("noCh")}</div>`}`,"subjects",courseSide(s,si,null),true)}
+
+/* lesson */
+S.vl={};
+async function lesson(id){let d;try{d=await api("/topics/"+id)}catch(e){return toast(e.message)}
+ const f=findTp(id);if(!f){location.hash="#/subjects";return}const {s,c,si,i,p}=f,title=pick(d,"title"),nx=c.topics[i+1],on=BM().includes(+id);tick=Date.now();
+ const top=`<div class="ltop">${back("#/chapter/"+c.id,`${t("chapter")} ${c.number}`)}<div class="ttl"><b>${esc(title)}</b><small>${tf("topicOf",{a:i+1,b:c.topics.length})}</small></div><button class="cbtn bmk ${on?"on":""}" aria-pressed="${on}" aria-label="${t("bmAdd")}" onclick="toggleBm(${+id},this)">${ic("bm")}</button></div>`;
+ if(d.locked)return shell(title,`${top}<div class="lockbar"><span class="sico" style="--c:var(--warn)">${ic("lock")}</span><div class="grow"><b>${t("lockedCh")}</b><small>${t("upS")}</small></div><a class="btn" href="#/plans">${t("unlock")}</a></div>`,"subjects",playlist(s,si,c,id),true);
+ const sc=d.scenes.scenes||[],langs=[...new Set(d.lessons.map(l=>l.lang))],want=S.vl[id]||S.lang,vid=d.lessons.find(l=>l.lang===want)||d.lessons[0];S.L={id,i:0,n:sc.length,play:false,tm:null,sc};
+ const player=vid?`<div class="player"><video class="vid" id="v" controls playsinline preload="metadata" src="${esc(vid.video_url)}">${vid.subs_url?`<track kind="subtitles" src="${esc(vid.subs_url)}" srclang="${vid.lang}" default>`:""}</video></div>`
+  :sc.length?`<div class="player"><div class="stage" id="stage"></div><div class="ctrl"><button class="play" id="pp" onclick="togglePlay()" aria-label="Play">${ic("play")}</button><div class="track"><i id="tr"></i></div><b id="ct"></b><div class="nav2"><button id="pv" onclick="goScene(-1)">← ${t("prev")}</button><button id="nx" onclick="goScene(1)">${t("next")} →</button></div></div></div>`
+  :unavail("soonV","noLesson");
+ const ctl=vid?`<div class="lctl"><div class="vlang" role="group" aria-label="${t("lang")}">${["en","mr"].filter(l=>langs.includes(l)).map(l=>`<button class="${vid.lang===l?"on":""}" aria-pressed="${vid.lang===l}" ${langs.length<2?"disabled":""} onclick="S.vl[${+id}]='${l}';lesson(${+id})">${l==="en"?"English":"मराठी"}</button>`).join("")}</div><span class="grow"></span>
+  <button class="pill2" id="spd" onclick="vSpeed()" aria-label="${t("speed")}">1×</button>${vid.subs_url?`<button class="pill2 on" id="ccb" aria-pressed="true" onclick="vCC()" aria-label="${t("subsL")}">CC</button>`:""}</div>`:"";
+ const idea=d.scenes["idea_"+S.lang]||d.scenes.idea_en,kp=sc.map(x=>x["title_"+S.lang]||x.title_en).filter(Boolean).slice(0,5),pts=kp.length?kp:idea?[idea]:[],x=prog(id)||{};
+ shell(title,`${top}${player}${ctl}
+ ${pts.length?`<h2 class="lh2">${t("keyPts")}</h2><ol class="kp">${pts.map((k,j)=>`<li style="--c:${tone(j)}"><span aria-hidden="true">${j+1}</span>${esc(k)}</li>`).join("")}</ol>${kp.length&&idea?`<p class="kpi">${esc(idea)}</p>`:""}`:""}
+ <div class="lcards">${vid?.note_url?`<a class="lc" style="--c:#ff7a2f" href="${esc(vid.note_url)}" target="_blank" rel="noopener">${ic("note")}<span><b>${t("vNote")}</b><small>PDF</small></span></a>`
+  :`<a class="lc" style="--c:#ff7a2f" href="#/ask">${ic("chat")}<span><b>${t("askCom")}</b><small>${t("comSub")}</small></span></a>`}
+  <button class="lc" style="--c:#7a3ee6" id="tbtn" aria-expanded="false" aria-controls="tutor" onclick="openTutor()">${ic("spark")}<span><b>${t("aiT")}</b><small>${t("anyDoubt")}</small></span></button></div>
+ <div class="card tutor" id="tutor" hidden><h3>${ic("spark")} ${t("ask")}</h3><div id="ans"></div><textarea id="qs" rows="2" placeholder="${t("askP")}" maxlength="500" style="margin-top:8px" aria-label="${t("ask")}"></textarea><button class="btn sm sec" style="margin-top:10px" onclick="ask(${id})">${t("askB")}</button></div>
+ <a class="btn sec upbig" href="${nx?"#/lesson/"+nx.id:"#/chapter/"+c.id}"><span>${nx?`${t("nextTopic")}: <b>${esc(pick(nx,"title"))}</b>`:t("endCh")}</span>${ic("arrow")}</a>
+ ${d.questions.length?`<div class="lcta"><a class="btn big" href="#/quiz/${id}">${x.s!=null?`${t("tryAgain")} · ${t("lastScore")} ${x.s}%`:t("startPQ")} ${ic("arrow")}</a></div>`:""}`,"subjects",playlist(s,si,c,id),true);
+ const v=$("#v");if(v){v.onerror=vFail;let last=0;v.ontimeupdate=()=>{if(v.duration&&Date.now()-last>5000){last=Date.now();api("/progress",{method:"POST",body:{topic_id:id,watched:v.currentTime/v.duration,secs:spent(12)}}).catch(()=>{})}};
+  v.onplay=()=>{tick=Date.now()};v.onended=()=>api("/progress",{method:"POST",body:{topic_id:id,watched:1,secs:spent(12)}}).catch(()=>{})}else if(sc.length)paintScene()}
+function openTutor(){const e=$("#tutor"),o=e.hidden;e.hidden=!o;$("#tbtn").setAttribute("aria-expanded",o);if(o){e.scrollIntoView({behavior:"smooth",block:"center"});$("#qs").focus({preventScroll:true})}}
+const SPD=[1,1.25,1.5,2,.75];
+function vSpeed(){const v=$("#v");if(!v)return;const k=(SPD.indexOf(v.playbackRate)+1)%SPD.length;v.playbackRate=SPD[k];$("#spd").textContent=SPD[k]+"×"}
+function vCC(){const tr=$("#v")?.textTracks[0];if(!tr)return;const on=tr.mode!=="showing";tr.mode=on?"showing":"hidden";$("#ccb").classList.toggle("on",on);$("#ccb").setAttribute("aria-pressed",on)}
+
+/* quiz: Ullu thinks along, then cheers or winces */
+function quizQ(){const Q=S.Q,q=Q.d.questions[Q.i],n=Q.d.questions.length,o=q.options[S.lang]||q.options.en;Q.done=false;if(!Q.i)tick=Date.now();
+ shell(t("practice"),`<div class="ex"><div class="qtop2"><a class="cbtn" href="#/lesson/${Q.id}" aria-label="${t("close")}">${ic("x")}</a><div class="grow"><div class="qlab"><span>${tf("question",{a:Q.i+1,b:n})}</span><span>${esc(pick(Q.d,"title"))}</span></div>
+ <div class="qprog" role="progressbar" aria-label="${tf("question",{a:Q.i+1,b:n})}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${Q.i}"><i style="width:${Q.i/n*100}%"></i></div></div></div>
+ <div class="qcard"><div><span class="qpill">${t("mcq")}</span><h2 class="qtext" id="qq">${esc(q.q[S.lang]||q.q.en)}</h2></div><div class="qm" id="qm">${mascot("think")}</div></div>
+ <div role="radiogroup" aria-labelledby="qq" class="opts">${o.map((x,k)=>`<button class="opt" role="radio" aria-checked="false" aria-label="${"ABCD"[k]}: ${esc(x)}" onclick="choose(${k})"><span class="ltr" aria-hidden="true">${"ABCD"[k]}</span><span class="grow">${esc(x)}</span><span class="mk" aria-hidden="true"></span></button>`).join("")}</div>
+ <div id="fb" class="qsheet" aria-live="polite"></div></div>`,"subjects",null,true);
+ document.body.classList.add("focus")}
+function choose(k){const Q=S.Q;if(Q.done)return;const q=Q.d.questions[Q.i],ok=k===q.answer,b=[...document.querySelectorAll(".opt")],o=q.options[S.lang]||q.options.en,last=Q.i===Q.d.questions.length-1;
+ Q.done=true;Q.res[Q.i]=ok;if(ok)Q.score++;
+ b.forEach((x,i)=>{x.disabled=true;x.setAttribute("aria-checked",i===k)});b[q.answer].classList.add("ok");
+ if(ok)b[k].classList.add("pop");else{b[k].classList.add("bad","shake");navigator.vibrate?.(120)}
+ $("#qm").innerHTML=mascot(ok?"cheer":"oops");
+ const ex=(q.explanation&&(q.explanation[S.lang]||q.explanation.en))||"",fb=$("#fb");
+ fb.className="qsheet show "+(ok?"good":"oops");
+ fb.innerHTML=`<div class="qs-h"><span class="qs-i">${ic(ok?"check":"x")}</span><div><b>${ok?t("okH"):t("noH")}</b><p>${ok?"":esc(tf("answerIs",{x:`${"ABCD"[q.answer]}. ${o[q.answer]}`}))+" "}${esc(ex)}</p></div></div><button class="btn big" id="qb" onclick="qNext()">${last?t("see"):t("nextQ")} ${ic("arrow")}</button>`;
+ $(".qprog i").style.width=(Q.i+1)/Q.d.questions.length*100+"%";$("#qb").focus({preventScroll:true})}
+
+/* results */
+async function quizEnd(){const Q=S.Q,n=Q.d.questions.length,pc=Math.round(Q.score/n*100),qb=$("#qb");if(qb)qb.disabled=true;
+ await api("/progress",{method:"POST",body:{topic_id:Q.id,score:pc,secs:spent(600)}}).catch(()=>{});S.stats=await api("/stats");
+ const f=findTp(Q.id),L=f?lvl(f.p):0,C=2*Math.PI*58,msg=t(pc>=90?"r90":pc>=70?"r70":pc>=50?"r50":"r0"),tt=esc(pick(Q.d,"title"));
+ const sub=L===3?tf("turnedGreen",{t:tt}):L===2?tf("nowFam",{t:tt}):t("tryMore"),cm=f?mstats(f.c.topics):null,nx=f?f.c.topics[f.i+1]:null,st=S.stats.streak;
+ const ch=f?"#/chapter/"+f.c.id:"#/home";
+ const prim=pc>=90?(nx?`<a class="btn big" href="#/lesson/${nx.id}">${t("nextTopic")}: ${esc(pick(nx,"title"))}</a>`:`<a class="btn big" href="${ch}">${t("backCh")}</a>`):`<a class="btn big" href="#/quiz/${Q.id}">${t("tryAgain")}</a>`;
+ const sec=pc>=90?(nx?`<a class="btn sec big" href="${ch}">${t("backCh")}</a>`:`<a class="btn sec big" href="#/quiz/${Q.id}">${t("tryAgain")}</a>`):`<a class="btn sec big" href="#/lesson/${Q.id}">${t("watchAgain")}</a>`;
+ shell(t("practice"),`<div class="ex res2"><div class="rtop"><a class="cbtn rx" href="${ch}" aria-label="${t("close")}">${ic("x")}</a>${mascot(pc>=70?"cheer":"wave","rm")}<h1>${msg}</h1><p>${sub}</p></div>
+ <div class="sring big2"><svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="58" class="rt"/><circle cx="66" cy="66" r="58" class="rf l${L}" style="stroke-dasharray:0 ${C}" data-to="${C*pc/100} ${C}"/></svg><div><b>${pc}%</b><span>${tf("nRight",{a:Q.score,b:n})}</span></div></div>
+ <div class="rst"><div style="--c:#ff7a2f"><b>+${Q.score*10}</b><span>${t("xp")}</span></div><div style="--c:#2f80ed"><b>${st===1?t("day1"):tf("daysN",{n:st})}</b><span>${t("streakW")}</span></div>${cm?`<div style="--c:#1f9d62"><b>${cm.c[3]}/${cm.n}</b><span>${t("chDone")}</span></div>`:""}</div>
+ <div class="rbtns2">${prim}${sec}</div></div>`,"subjects",null,true);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const r=$(".sring .rf");if(r)r.style.strokeDasharray=r.dataset.to}));
+ if(pc>=90)confetti()}
+
+/* progress */
+function progress(){const st=S.stats,m=mstats(S.tree.flatMap(sTopics)),wk=st.week||[0,0,0,0,0,0,0],tot=wk.reduce((a,b)=>a+b,0),mx=Math.max(...wk,1800),today=(new Date().getDay()+6)%7,C=2*Math.PI*40;
+ const hm=s=>{const mn=Math.round(s/60),h=Math.floor(mn/60);return h?tf("hm",{h,m:mn%60}):tf("mOnly",{m:mn})};
+ const hero=S.tree.some(s=>s.chapters.some(c=>c.topics.length&&c.topics.every(p=>lvl(p)===3)));
+ const B=[["🏅","b1",m.c[3]>0,"#f5a300"],["🔥","b2",Math.max(st.best_streak||0,st.streak)>=5,"#ff6b3d"],["🦸","b3",hero,"#7a3ee6"],["💯","b4",!!st.perfect,"#1f9d62"]];
+ const rows=Object.entries(st.topics||{}).map(([id,x])=>({x,f:findTp(+id)})).filter(r=>r.f).sort((a,b)=>(b.x.u||0)-(a.x.u||0)).slice(0,8);
+ shell(t("progress"),`<div class="ptop"><h1 class="h1">${t("myProg")}</h1><span class="wkc">${t("thisWk")}</span></div>
+ <div class="pov"><div class="pring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="rt"/>${m.pc?`<circle cx="50" cy="50" r="40" class="rf" style="stroke-dasharray:${C*m.pc/100} ${C}"/>`:""}</svg><b>${m.pc}%</b></div><div><h2>${t("overall")}</h2><p>${tf("ovS",{a:m.c[3],b:m.n})}</p></div></div>
+ <div class="card stime"><div class="sth"><b>${t("stTime")}</b><span>${hm(tot)}</span></div><div class="wbars" role="img" aria-label="${t("stTime")}: ${hm(tot)}">${wk.map((s,i)=>`<div class="${i===today?"td":""}" title="${hm(s)}"><span class="bw"><i style="height:${s?Math.max(10,s/mx*100):4}%"></i></span><span>${t("wd").split(",")[i]}</span></div>`).join("")}</div></div>
+ <h2 class="sec-h">${t("bySub")}</h2><div class="bys">${S.tree.map((s,i)=>{const sm=mstats(sTopics(s));return `<a href="#/subject/${s.id}" style="--c:${tone(i)}"><span class="bya">${sArt(s)}</span><div class="grow"><div class="byt"><span>${esc(pick(s,"name"))}</span><b>${sm.pc}%</b></div><span class="mini"><i style="width:${sm.pc}%"></i></span></div></a>`}).join("")||`<p class="note">${t("noAct")}</p>`}</div>
+ ${st.revise.length?`<a class="revc" href="#/revision">${ic("redo")}<b class="grow">${st.revise.length===1?t("revDue1"):tf("revDue",{n:st.revise.length})}</b>${ic("arrow")}</a>`:""}
+ <h2 class="sec-h">${t("badges")}</h2><div class="bdg">${B.map(([e,k,on,c])=>`<div class="${on?"on":""}" style="--c:${c}"><span aria-hidden="true">${on?e:"🔒"}</span><b>${t(k)}</b><span class="sr">${on?t("earned"):t("notYet")}</span></div>`).join("")}</div>
+ ${rows.length?`<h2 class="sec-h">${t("activity")}</h2><div class="card" style="padding:6px 8px"><div class="tw"><table><thead><tr><th>${t("topic")}</th><th>${t("status")}</th><th>${t("score")}</th><th>${t("when")}</th></tr></thead><tbody>
+ ${rows.map(({x,f})=>`<tr><td><a href="#/lesson/${f.p.id}">${esc(pick(f.p,"title"))}</a></td><td class="nw"><span class="chip">${mi(lvl(f.p),"xs")}${LV()[lvl(f.p)]}</span></td><td>${x.s!=null?x.s+"%":"—"}</td><td class="nw">${day(x.u)}</td></tr>`).join("")}</tbody></table></div></div>`:""}`,"progress",null,true)}
+
+/* plans: Ullu holds the trophy */
+async function plans(){S.plans=S.plans||await api("/plans");const P=S.plans.plans,u=S.user;if(!P[S.psel])S.psel=P.yearly?"yearly":Object.keys(P)[0];
+ const mo=P.monthly,yr=P.yearly,save=mo&&yr?Math.round((1-yr.price/(mo.price*12))*100):0;
+ const opt=k=>{const p=P[k],y=k==="yearly";return `<label class="pch ${S.psel===k?"on":""}"><input type="radio" name="pl" value="${k}" ${S.psel===k?"checked":""} onchange="pSel('${k}')"><span class="rd" aria-hidden="true"></span><span class="grow"><b>${pick(p,"name")}</b><small>${y?tf("billY",{p:fmt(Math.round(p.price/1200)*100)}):t("billM")}</small></span><b class="pr">${fmt(p.price)}<small>${y?t("perY"):t("perM")}</small></b>${y&&save>0?`<span class="sv">${tf("saveP",{n:save})}</span>`:""}</label>`};
+ shell(t("plans"),`<section class="plh"><div class="tbar">${back("#/profile",t("profile"))}</div><div class="plh-in"><div><h1>${t("plH")}</h1><p>${t("plS")}</p></div>${mascot("trophy","plm")}</div></section>
+ <ul class="plist">${["pl1","pl2","pl3"].map(k=>`<li>${ic("check")}<span>${t(k)}</span></li>`).join("")}</ul>
+ ${u.premium?`<div class="card pmem">${ic("crown")}<div><b>${t("memberOn")}</b><small>${t("activeTill")} ${day(u.valid_until)}</small></div></div>`
+ :`${S.plans.mode==="demo"?`<div class="hint" style="margin-bottom:14px">${t("demo")}</div>`:""}<div class="pchs" role="radiogroup" aria-label="${t("plans")}">${Object.keys(P).map(opt).join("")}</div>
+ <button class="btn big wide pbuy" id="buy-${S.psel}" onclick="buy(S.psel)">${tf("contW",{p:pick(P[S.psel],"name")})}</button><p class="paysafe">${ic("lock")} ${t("paySafe")}</p>`}`,"plans",null,true)}
+function pSel(k){S.psel=k;document.querySelectorAll(".pch").forEach(l=>l.classList.toggle("on",l.querySelector("input").value===k));const b=$(".pbuy");b.id="buy-"+k;b.textContent=tf("contW",{p:pick(S.plans.plans[k],"name")})}
 
 /* ---------- router ---------- */
 // Gate: nothing but the welcome screen until the student has an account (sign-up collects the full profile).

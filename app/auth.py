@@ -221,7 +221,7 @@ def topic(tid: int, s=Depends(student_req)):
     with db() as c: return load_topic(c, tid, s)
 
 class ProgIn(BaseModel):
-    topic_id: int; watched: float | None = None; score: int | None = None
+    topic_id: int; watched: float | None = None; score: int | None = None; secs: float | None = None
 
 @router.post("/progress")
 def save_progress(b: ProgIn, s=Depends(student_req)):
@@ -237,7 +237,9 @@ def save_progress(b: ProgIn, s=Depends(student_req)):
                   (max(old["watched"] or 0, watched), old["score"] if score is None else score, now(), s["id"], b.topic_id))
         else:
             c.run("insert into progress(student_id,topic_id,watched,score,updated) values(?,?,?,?,?)", (s["id"], b.topic_id, watched, score, now()))
-        c.run("insert into activity(student_id,day) values(?,?) on conflict do nothing", (s["id"], date.today().isoformat()))
+        secs = int(min(max(b.secs or 0, 0), 600))   # time since the last report, capped so an idle tab adds little
+        c.run("insert into activity(student_id,day,secs) values(?,?,?) on conflict(student_id,day) do update set secs=activity.secs+excluded.secs",
+              (s["id"], date.today().isoformat(), secs))
     return {"ok": True}
 
 def student_stats(c, sid: int, grade: str) -> dict:
@@ -252,14 +254,20 @@ def student_stats(c, sid: int, grade: str) -> dict:
         item = {"id": r["tid"], "title_en": r["title_en"], "title_mr": r["title_mr"], "subject_en": r["sn"], "subject_mr": r["sm"], "score": p.get("score")}
         if d: x["done"] += 1; done.append(item)
         if p.get("score") is not None and p["score"] < 70: revise.append(item)
-    days = {r["day"] for r in c.all("select day from activity where student_id=?", (sid,))}
+    act = {r["day"]: r["secs"] or 0 for r in c.all("select day, secs from activity where student_id=?", (sid,))}; days = set(act)
+    monday = date.today() - timedelta(days=date.today().weekday())
+    week = [act.get((monday + timedelta(days=i)).isoformat(), 0) for i in range(7)]   # seconds studied, Monday to Sunday
+    best, run, prev = 0, 0, None
+    for d in sorted(days):
+        cur = date.fromisoformat(d); run = run + 1 if prev and cur - prev == timedelta(days=1) else 1; best = max(best, run); prev = cur
     d0 = date.today() if date.today().isoformat() in days else date.today() - timedelta(days=1); streak = 0
     while d0.isoformat() in days: streak += 1; d0 -= timedelta(days=1)
     ids = {r["tid"] for r in rows}   # per-topic progress (watched share, last quiz score) for mastery boxes
     topics = {str(k): {"w": v.get("watched") or 0, "s": v.get("score"), "u": v.get("updated")} for k, v in pr.items() if k in ids}
     return {"completed": len(done), "total": len(rows), "streak": streak, "revise": revise, "done": done,
             "subjects": list(subj.values()), "topics": topics,
-            "today": date.today().isoformat() in days}   # studied today? (for the gentle streak reminder)
+            "today": date.today().isoformat() in days, "week": week, "best_streak": best,
+            "perfect": any(v.get("score") == 100 for v in pr.values())}   # studied today? (for the gentle streak reminder)
 
 @router.get("/stats")
 def stats(s=Depends(student_req)):

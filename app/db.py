@@ -39,7 +39,7 @@ TABLES = [
                   "topic_id integer references topics(id) on delete cascade", "watched {FLOAT} default 0",
                   "score integer", "updated {FLOAT}", "primary key(student_id, topic_id)"]),
     ("activity", ["student_id integer references students(id) on delete cascade", "day text",
-                  "primary key(student_id, day)"]),
+                  "secs integer default 0", "primary key(student_id, day)"]),
     # Community: doubts are per class; answers come from students of that class or verified teachers
     ("doubts", ["id {PK}", "student_id integer references students(id) on delete cascade", "grade text not null",
                 "subject_id integer references subjects(id) on delete set null", "title text not null", "body text",
@@ -141,6 +141,8 @@ def init():
             c.run(f"create table if not exists {name} ({body})")
         if not has_column(c, "students", "role"):   # 'student' or 'teacher' (verified by the admin)
             c.run("alter table students add column role text default 'student'")
+        if not has_column(c, "activity", "secs"):   # approximate study time per day
+            c.run("alter table activity add column secs integer default 0")
         c.run("create unique index if not exists subjects_grade_name on subjects(grade, name_en)")
         c.run("create index if not exists doubts_grade on doubts(grade, created)")
         c.run("create index if not exists answers_doubt on answers(doubt_id)")

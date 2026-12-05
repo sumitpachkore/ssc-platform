@@ -126,8 +126,10 @@ assert [s["id"] for s in tree9] == [sub9] and tree9[0]["chapters"][0]["topics"][
 tp = c.get(f"/api/topics/{t9}", headers=H9).json()
 assert tp["title_en"] == "Union and intersection" and len(tp["questions"]) == 1 and c.get(tp["lessons"][0]["video_url"]).status_code == 200, tp
 assert c.get(f"/api/topics/{std10_topic}", headers=H9).status_code == 403
-assert c.post("/api/progress", json={"topic_id": t9, "watched": 1}, headers=H9).status_code == 200
+assert c.post("/api/progress", json={"topic_id": t9, "watched": 1, "secs": 90}, headers=H9).status_code == 200
+assert c.post("/api/progress", json={"topic_id": t9, "score": 100, "secs": 5000}, headers=H9).status_code == 200   # capped at 600 s
 st9 = c.get("/api/stats", headers=H9).json(); assert st9["completed"] == 1 and st9["today"] is True and st9["streak"] == 1, st9
+assert sum(st9["week"]) == 690 and len(st9["week"]) == 7 and st9["best_streak"] == 1 and st9["perfect"] is True, st9
 # deleting a subject removes its chapters, topics, videos (files too) and progress
 assert c.delete(f"/api/admin/subjects/{sub9}", headers=A).status_code == 200
 assert c.get("/api/tree", headers=H9).json() == [] and c.get("/api/stats", headers=H9).json()["total"] == 0
