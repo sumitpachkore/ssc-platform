@@ -258,7 +258,8 @@ def student_stats(c, sid: int, grade: str) -> dict:
     ids = {r["tid"] for r in rows}   # per-topic progress (watched share, last quiz score) for mastery boxes
     topics = {str(k): {"w": v.get("watched") or 0, "s": v.get("score"), "u": v.get("updated")} for k, v in pr.items() if k in ids}
     return {"completed": len(done), "total": len(rows), "streak": streak, "revise": revise, "done": done,
-            "subjects": list(subj.values()), "topics": topics}
+            "subjects": list(subj.values()), "topics": topics,
+            "today": date.today().isoformat() in days}   # studied today? (for the gentle streak reminder)
 
 @router.get("/stats")
 def stats(s=Depends(student_req)):
