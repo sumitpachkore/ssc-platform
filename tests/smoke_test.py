@@ -150,6 +150,7 @@ assert c.get("/api/community?filter=unanswered", headers=H).json()["total"] >= 1
 assert all(d["id"] != did for d in c.get("/api/community", headers=H9).json()["rows"])
 assert c.get(f"/api/community/{did}", headers=H9).status_code == 403
 assert c.post(f"/api/community/{did}/answers", json={"body": "Hi"}, headers=H9).status_code == 403
+assert c.post(f"/api/community/{did}/answers", json={"body": "Answering myself"}, headers=H).status_code == 403, "the asker cannot answer"
 # another Std 10 student answers; the asker marks it best; only the author can delete it
 r10 = c.post("/api/auth/register", json={**base, "email": f"neha.{uuid.uuid4().hex[:8]}@example.com", "name": "Neha Kulkarni"}).json()
 HN = {"Authorization": f"Bearer {r10['token']}"}

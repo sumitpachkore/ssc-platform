@@ -117,7 +117,9 @@ class AnswerIn(BaseModel): body: str
 def answer(did: int, b: AnswerIn, s=Depends(student_req)):
     body = _clean(b.body, 2, 3000, "Your answer")
     with db() as c:
-        _doubt(c, did, s); _limit(c, "answers", s["id"])
+        d = _doubt(c, did, s)
+        if d["student_id"] == s["id"]: raise HTTPException(403, "You can't answer your own doubt")
+        _limit(c, "answers", s["id"])
         aid = c.val("insert into answers(doubt_id, student_id, body, created) values(?,?,?,?) returning id", (did, s["id"], body, now()))
     return {"id": aid}
 
