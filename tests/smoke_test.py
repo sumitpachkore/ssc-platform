@@ -199,6 +199,21 @@ assert c.get("/api/admin/community").status_code == 401
 d2 = c.post("/api/community", json={"title": "What is a balanced equation?"}, headers=H).json()["id"]
 assert c.delete(f"/api/community/{d2}", headers=HN).status_code == 403 and c.delete(f"/api/community/{d2}", headers=H).status_code == 200
 
+# --- admin reorders chapters (they are renumbered) and topics by dragging ---
+so = c.post("/api/admin/subjects", json={"grade": "8", "name_en": "Order test"}, headers=A).json()["id"]
+ch = [c.post(f"/api/admin/subjects/{so}/chapters", json={"number": n, "title_en": f"Ch {n}"}, headers=A).json()["id"] for n in (1, 2, 5)]
+tp = [c.post(f"/api/admin/chapters/{ch[0]}/topics", json={"title_en": f"T{i}"}, headers=A).json()["id"] for i in range(3)]
+assert c.put(f"/api/admin/subjects/{so}/chapter-order", json={"ids": ch[:2]}, headers=A).status_code == 400, "every chapter must be sent"
+assert c.put(f"/api/admin/subjects/{so}/chapter-order", json={"ids": [ch[2], ch[0], ch[0]]}, headers=A).status_code == 400
+assert c.put(f"/api/admin/subjects/{so}/chapter-order", json={"ids": [ch[2], ch[0], ch[1]]}, headers=A).status_code == 200
+assert c.put(f"/api/admin/chapters/{ch[0]}/topic-order", json={"ids": [tp[2], tp[0], tp[1]]}, headers=A).status_code == 200
+assert c.put(f"/api/admin/chapters/{ch[0]}/topic-order", json={"ids": [tp[2], 999999, tp[1]]}, headers=A).status_code == 400
+assert c.put(f"/api/admin/chapters/{ch[0]}/topic-order", json={"ids": tp}).status_code == 401
+s8 = [s for s in c.get("/api/admin/content?grade=8", headers=A).json()["subjects"] if s["id"] == so][0]
+assert [(x["id"], x["number"]) for x in s8["chapters"]] == [(ch[2], 1), (ch[0], 2), (ch[1], 5)], s8["chapters"]
+assert [t["id"] for t in s8["chapters"][1]["topics"]] == [tp[2], tp[0], tp[1]]
+assert c.delete(f"/api/admin/subjects/{so}", headers=A).status_code == 200
+
 # --- pages and installable-app files ---
 assert c.get("/").status_code == 200 and c.get("/admin.html").status_code == 200
 for f in ("/manifest.json", "/sw.js", "/offline.html", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/icons/apple-touch-icon.png"):

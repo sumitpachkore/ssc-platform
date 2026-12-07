@@ -191,6 +191,31 @@ def delete_chapter(cid: int):
         if not c.run("delete from chapters where id=?", (cid,)).rowcount: raise HTTPException(404, "Chapter not found")
     _remove_files(files); return {"ok": True}
 
+class OrderIn(BaseModel): ids: list[int]
+
+def _same_set(ids: list, rows: list, what: str):
+    if len(ids) != len(set(ids)) or set(ids) != {r["id"] for r in rows}:
+        raise HTTPException(400, f"The list of {what} changed. Reload the page and try again")
+
+@app.put("/api/admin/subjects/{sid}/chapter-order", dependencies=[Depends(admin)])
+def order_chapters(sid: int, b: OrderIn):
+    """Dragging chapters renumbers them: the subject keeps its chapter numbers, handed out in the new order."""
+    with db() as c:
+        if not c.one("select 1 x from subjects where id=?", (sid,)): raise HTTPException(404, "Subject not found")
+        rows = c.all("select id, number from chapters where subject_id=? order by number", (sid,))
+        _same_set(b.ids, rows, "chapters")
+        for i, cid in enumerate(b.ids): c.run("update chapters set number=? where id=?", (-1 - i, cid))  # dodge unique(subject, number)
+        for cid, r in zip(b.ids, rows): c.run("update chapters set number=? where id=?", (r["number"], cid))
+    return {"ok": True}
+
+@app.put("/api/admin/chapters/{cid}/topic-order", dependencies=[Depends(admin)])
+def order_topics(cid: int, b: OrderIn):
+    with db() as c:
+        if not c.one("select 1 x from chapters where id=?", (cid,)): raise HTTPException(404, "Chapter not found")
+        _same_set(b.ids, c.all("select id from topics where chapter_id=?", (cid,)), "topics")
+        for i, tid in enumerate(b.ids, 1): c.run("update topics set ord=? where id=?", (i, tid))
+    return {"ok": True}
+
 @app.post("/api/admin/chapters/{cid}/topics", dependencies=[Depends(admin)])
 def add_topic(cid: int, b: TopicIn):
     en = _text(b.title_en, "topic name", 160); mr = " ".join(b.title_mr.split()) or en
