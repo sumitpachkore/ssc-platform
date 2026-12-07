@@ -21,6 +21,7 @@ if not TOKEN:  # never fall back to a guessable default: make a one-off password
 MAX_MB = int(os.getenv("MAX_UPLOAD_MB", "500"))
 FILE_NAME = re.compile(r"^[0-9a-f]{32}\.[a-z0-9]{2,5}$")   # names the server gave uploaded files
 VIDEO, SUBS, NOTE = {".mp4", ".webm"}, {".vtt"}, {".pdf", ".png", ".jpg", ".jpeg", ".webp"}
+AUDIO = {".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav"}
 
 init()
 app = FastAPI(title="ConceptLab API")
@@ -46,13 +47,14 @@ def content_tree(c, grade: str, admin_view=False):
     chapters = c.all("select ch.* from chapters ch join subjects s on s.id=ch.subject_id where s.grade=? order by ch.subject_id, ch.number", (grade,))
     topics = c.all("select t.id, t.chapter_id, t.ord, t.title_en, t.title_mr, t.questions, t.scenes from topics t join chapters ch on ch.id=t.chapter_id "
                    "join subjects s on s.id=ch.subject_id where s.grade=? order by t.chapter_id, t.ord, t.id", (grade,))
-    lessons = c.all("select l.id, l.topic_id, l.lang, l.video, l.subs, l.note, l.created from lessons l join topics t on t.id=l.topic_id "
+    lessons = c.all("select l.id, l.topic_id, l.lang, l.video, l.audio, l.subs, l.note, l.created from lessons l join topics t on t.id=l.topic_id "
                     "join chapters ch on ch.id=t.chapter_id join subjects s on s.id=ch.subject_id where s.grade=? order by l.id", (grade,))
     by_topic = {}
     for l in lessons: by_topic.setdefault(l["topic_id"], []).append(l)
     for t in topics:
         ls = by_topic.get(t["id"], [])
-        t["langs"] = ",".join(sorted({l["lang"] for l in ls})) or None
+        # a topic is playable once it has a video: its own language video, or the shared one (lang "all") with voices
+        t["langs"] = (",".join(sorted({l["lang"] for l in ls if l["video"] or l["audio"]})) or None) if any(l["video"] for l in ls) else None
         qs = json.loads(t["questions"] or "[]")
         t["questions"] = qs if admin_view else len(qs)
         t["visual"] = bool(json.loads(t.pop("scenes") or "{}").get("scenes"))   # has an animated visual lesson
@@ -121,10 +123,10 @@ def _text(v: str, what: str, n=120) -> str:
 
 def _remove_files(rows):
     for r in rows:
-        for k in ("video", "subs", "note"):
+        for k in ("video", "audio", "subs", "note"):
             if r.get(k) and FILE_NAME.match(r[k]): (MEDIA / r[k]).unlink(missing_ok=True)
 
-LESSON_FILES = ("select l.video, l.subs, l.note from lessons l join topics t on t.id=l.topic_id join chapters ch on ch.id=t.chapter_id "
+LESSON_FILES = ("select l.video, l.audio, l.subs, l.note from lessons l join topics t on t.id=l.topic_id join chapters ch on ch.id=t.chapter_id "
                 "join subjects s on s.id=ch.subject_id where ")
 
 class SubjectIn(BaseModel): grade: str = "10"; name_en: str; name_mr: str = ""
@@ -256,24 +258,36 @@ def save(f: UploadFile | None, allowed: set) -> str | None:
     return name
 
 @app.post("/api/topics/{tid}/lessons", dependencies=[Depends(admin)])
-def upload_lesson(tid: int, lang: str = Form(...), video: UploadFile = File(...),
+def upload_lesson(tid: int, lang: str = Form(...), video: UploadFile | None = File(None), audio: UploadFile | None = File(None),
                   subs: UploadFile | None = File(None), note: UploadFile | None = File(None)):
-    if lang not in ("en", "mr"): raise HTTPException(400, "lang must be en or mr")
+    """lang "all": the one video both languages share. lang "en"/"mr": that language's voice recording (played over the
+    shared video), subtitles and note, or a separate full video in that language. Files not sent are kept."""
+    has = lambda f: bool(f and f.filename)
+    if lang not in ("en", "mr", "all"): raise HTTPException(400, "lang must be en, mr or all")
+    if lang == "all" and (not has(video) or has(audio) or has(subs) or has(note)):
+        raise HTTPException(400, "Choose the video. Voices, subtitles and notes are uploaded per language")
+    if not any(map(has, (video, audio, subs, note))): raise HTTPException(400, "Choose a file to upload")
     with db() as c:
         g = topic_grade(c, tid)
         if g is None: raise HTTPException(404, "Topic not found")
-    v, s, n = save(video, VIDEO), save(subs, SUBS), save(note, NOTE)
+    new = {"video": save(video, VIDEO), "audio": save(audio, AUDIO), "subs": save(subs, SUBS), "note": save(note, NOTE)}
     with db() as c:
-        old = c.all("select video, subs, note from lessons where topic_id=? and lang=?", (tid, lang))
-        c.run("delete from lessons where topic_id=? and lang=?", (tid, lang))  # one lesson per language; re-upload replaces
-        c.run("insert into lessons(topic_id,lang,video,subs,note,created) values(?,?,?,?,?,?)", (tid, lang, v, s, n, now()))
-    _remove_files(old)
-    return {"ok": True, "grade": g, "video_url": media_url(v)}
+        old = c.all("select video, audio, subs, note from lessons where topic_id=? and lang=?", (tid, lang))
+        o = old[0] if old else {}
+        row = {k: new[k] or o.get(k) for k in new}
+        if new["video"] and not new["audio"]: row["audio"] = None   # a full video in this language replaces the voice
+        if new["audio"] and not new["video"]: row["video"] = None   # a voice plays over the shared video
+        c.run("delete from lessons where topic_id=? and lang=?", (tid, lang))  # one row per language; re-upload replaces
+        c.run("insert into lessons(topic_id,lang,video,audio,subs,note,created) values(?,?,?,?,?,?,?)",
+              (tid, lang, row["video"], row["audio"], row["subs"], row["note"], now()))
+    kept = set(row.values())
+    _remove_files([{k: v for k, v in r.items() if v not in kept} for r in old])
+    return {"ok": True, "grade": g, "video_url": media_url(row["video"]), "audio_url": media_url(row["audio"])}
 
 @app.delete("/api/lessons/{lid}", dependencies=[Depends(admin)])
 def delete_lesson(lid: int):
     with db() as c:
-        files = c.all("select video, subs, note from lessons where id=?", (lid,))
+        files = c.all("select video, audio, subs, note from lessons where id=?", (lid,))
         c.run("delete from lessons where id=?", (lid,))
     _remove_files(files); return {"ok": True}
 

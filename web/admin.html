@@ -95,9 +95,10 @@ td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}tbody 
  .hide-m{display:none}.only-m{display:block!important}.opt{grid-template-columns:auto 1fr}.opt input[data-k^=omr]{grid-column:2}.tab{padding:10px 12px}.tab small{font-size:12px}.tools select{flex:1}
 }
 @media(max-width:520px){.stats{grid-template-columns:1fr}}
+.uset{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px;display:grid;gap:10px}.uset legend{font-weight:700;padding:0 6px}.uset details summary{cursor:pointer;color:var(--brand);font-size:14px}.uset details label{margin-top:10px}
 </style></head><body><div id="root"></div>
 <script>
-const P={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",users:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 0 1 0 7.5M22 21c0-3-2-5-5-5.6",book:"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7",upload:"M12 16V4M7 9l5-5 5 5M4 20h16",spark:"M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",search:"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5",x:"M6 6l12 12M18 6L6 18",download:"M12 4v12M7 11l5 5 5-5M4 20h16",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",new:"M12 5v14M5 12h14",fire:"M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z",crown:"M3 8l4 4 5-7 5 7 4-4-2 11H5z",out:"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11",key:"M15 7a4 4 0 1 1-3.5 6L5 19.5V22H2v-3l6.5-6.5A4 4 0 0 1 15 7z",play:"M8 5l11 7-11 7z",chat:"M4 5h16v11H9l-5 4zM8 9h8M8 12h5",trash:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5",db:"M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"};
+const P={mic:"M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3",home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",users:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 0 1 0 7.5M22 21c0-3-2-5-5-5.6",book:"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7",upload:"M12 16V4M7 9l5-5 5 5M4 20h16",spark:"M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",search:"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5",x:"M6 6l12 12M18 6L6 18",download:"M12 4v12M7 11l5 5 5-5M4 20h16",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",new:"M12 5v14M5 12h14",fire:"M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z",crown:"M3 8l4 4 5-7 5 7 4-4-2 11H5z",out:"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11",key:"M15 7a4 4 0 1 1-3.5 6L5 19.5V22H2v-3l6.5-6.5A4 4 0 0 1 15 7z",play:"M8 5l11 7-11 7z",chat:"M4 5h16v11H9l-5 4zM8 9h8M8 12h5",trash:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5",db:"M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const A={tok:sessionStorage.adminTok||"",ov:null,list:null,f:{q:"",grade:"",school:"",page:1},content:null,detail:null,cf:{q:"",grade:"",page:1}};
@@ -210,11 +211,15 @@ function subjectCard(s){return `<details class="card subj" ${A.open.has(s.id)||!
  <button class="btn ghost sm" style="margin-top:14px" onclick="chapterForm(${s.id})">${ic("new")} Add chapter</button></details>`}
 function chapterBlock(s,c){return `<div class="chap"><div class="chap-h"><b>Chapter ${c.number} · ${esc(c.title_en)}</b><span class="acts"><button class="lnk" onclick="topicForm(${c.id})">+ Add topic</button><button class="lnk" onclick="chapterForm(${s.id},${c.id})">Edit</button><button class="lnk bad" onclick="delChapter(${c.id})">Delete</button></span></div>
  ${c.topics.map(topicRow).join("")||`<div class="trow"><small>No topics yet. <button class="lnk" onclick="topicForm(${c.id})">Add a topic</button></small></div>`}</div>`}
-function topicRow(t){const has=l=>t.lessons.some(x=>x.lang===l);
+const LN={en:"English",mr:"Marathi"};
+function lessonParts(t){const row=l=>t.lessons.find(x=>x.lang===l),sh=row("all");
+ // a language is ready when it has its own full video, or a voice and the shared video
+ return {sh,row,ok:l=>{const r=row(l);return !!(r&&(r.video||(r.audio&&sh)))}}}
+function topicRow(t){const {ok}=lessonParts(t),has=ok;
  return `<div class="trow"><div class="grow"><b>${esc(t.title_en)}</b><br><small>${t.title_mr&&t.title_mr!==t.title_en?esc(t.title_mr)+" · ":""}${plural(t.questions.length,"quiz question")}</small>
- ${t.lessons.map(l=>`<div class="lesson-l">${ic("play")} ${l.lang==="mr"?"Marathi":"English"} video · <a href="${esc(l.video_url)}" target="_blank" rel="noopener" style="color:var(--brand)">open</a>${l.subs?" · subtitles":""}${l.note?" · note":""} · <button class="del" onclick="delLesson(${l.id})">Remove</button></div>`).join("")}</div>
- <span class="chip ${has("en")?"ok":"mute"}" title="English video ${has("en")?"uploaded":"missing"}">EN</span><span class="chip ${has("mr")?"ok":"mute"}" title="Marathi video ${has("mr")?"uploaded":"missing"}">MR</span>
- <button class="btn sm" onclick="uploadForm(${t.id})">${ic("upload")} Video</button><button class="btn ghost sm" onclick="quizForm(${t.id})">Quiz</button><button class="btn ghost sm" onclick="topicForm(null,${t.id})">Edit</button><button class="btn danger sm" onclick="delTopic(${t.id})">Delete</button></div>`}
+ ${t.lessons.map(l=>{const u=l.video_url||l.audio_url||l.subs_url||l.note_url,what=l.lang==="all"?"Video for both languages":`${LN[l.lang]} ${l.video?"video":l.audio?"voice":"files"}`;return `<div class="lesson-l">${ic(l.audio&&!l.video?"mic":"play")} ${what}${u?` · <a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--brand)">open</a>`:""}${l.subs?" · subtitles":""}${l.note?" · note":""} · <button class="del" onclick="delLesson(${l.id})">Remove</button></div>`}).join("")}</div>
+ <span class="chip ${has("en")?"ok":"mute"}" title="English ${has("en")?"ready":"missing"}">EN</span><span class="chip ${has("mr")?"ok":"mute"}" title="Marathi ${has("mr")?"ready":"missing"}">MR</span>
+ <button class="btn sm" onclick="uploadForm(${t.id})">${ic("upload")} Upload</button><button class="btn ghost sm" onclick="quizForm(${t.id})">Quiz</button><button class="btn ghost sm" onclick="topicForm(null,${t.id})">Edit</button><button class="btn danger sm" onclick="delTopic(${t.id})">Delete</button></div>`}
 
 function drawer(label,html){closeDrawer();const bg=document.createElement("div");bg.className="drawer-bg";bg.id="dr";bg.onclick=e=>{if(e.target===bg)closeDrawer()};
  bg.innerHTML=`<div class="drawer" role="dialog" aria-modal="true" aria-label="${esc(label)}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><span class="eyebrow">${esc(label)}</span><button class="x" onclick="closeDrawer()" aria-label="Close">${ic("x")}</button></div>${html}</div>`;
@@ -247,18 +252,27 @@ const gone="\n\nStudents' progress on these topics is deleted too. This can't be
 function delSubject(id){const {s}=findCtx("s",id);del("/admin/subjects/"+id,"Subject deleted",`Delete the subject "${s.name_en}" from Std ${CG()}?\n\nThis also deletes its ${plural(s.chapters.length,"chapter")}, ${plural(nTopics(s),"topic")}, ${plural(nVideos(s),"video")} and quizzes.`+gone)}
 function delChapter(id){const {s,c}=findCtx("c",id),v=c.topics.reduce((n,t)=>n+t.lessons.length,0);del("/admin/chapters/"+id,"Chapter deleted",`Delete Chapter ${c.number} "${c.title_en}" from ${s.name_en} (Std ${CG()})?\n\nThis also deletes its ${plural(c.topics.length,"topic")}, ${plural(v,"video")} and quizzes.`+gone)}
 function delTopic(id){const {t}=findCtx("t",id);del("/admin/topics/"+id,"Topic deleted",`Delete the topic "${t.title_en}" (Std ${CG()})?\n\nThis also deletes its ${plural(t.lessons.length,"video")} and ${plural(t.questions.length,"quiz question")}.`+gone)}
-function delLesson(id){del("/lessons/"+id,"Video removed","Remove this video from the topic? The file is deleted from the server.")}
+function delLesson(id){del("/lessons/"+id,"Removed","Remove this from the topic? Its files are deleted from the server.")}
 
-function uploadForm(tid){const {s,c,t}=findCtx("t",tid),g=CG();
- drawer("Upload video",`<h2 class="hd" style="margin:0 0 8px;font-size:24px">${esc(t.title_en)}</h2>${crumb(s.name_en,`Chapter ${c.number} · ${c.title_en}`,t.title_en)}
- <div class="scope" style="margin:14px 0">${ic("users")}<div>This video will be shown <b>only to Std ${g} students</b>. For another class, close this and choose that class at the top of the Content page.</div></div>
- <form class="card form" onsubmit="return doUpload(event,${tid})"><label>Language of the video<select id="ul"><option value="en">English</option><option value="mr">Marathi</option></select></label>
- <label>Video (.mp4 or .webm)<input id="uv" type="file" accept=".mp4,.webm" required></label><label>Subtitles (.vtt, optional)<input id="us" type="file" accept=".vtt"></label><label>Visual note (.pdf or image, optional)<input id="un" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
- <p class="note">Uploading again in the same language replaces the old video.</p><div class="err" id="uer"></div><button class="btn" id="ugo">${ic("upload")} Upload to Std ${g}</button></form>`)}
-async function doUpload(e,tid){e.preventDefault();const v=$("#uv").files[0];if(!v){$("#uer").textContent="Choose a video file";return false}
- const f=new FormData();f.append("lang",$("#ul").value);f.append("video",v);if($("#us").files[0])f.append("subs",$("#us").files[0]);if($("#un").files[0])f.append("note",$("#un").files[0]);
- const b=$("#ugo"),label=b.innerHTML;b.disabled=true;b.textContent="Uploading…";
- try{const r=await api(`/topics/${tid}/lessons`,{method:"POST",body:f});closeDrawer();toast(`✓ Video uploaded for Std ${r.grade} students`);await content(A.cg)}catch(x){$("#uer").textContent=x.message;b.disabled=false;b.innerHTML=label}return false}
+function uploadForm(tid){const {s,c,t}=findCtx("t",tid),g=CG(),{sh,row}=lessonParts(t);
+ const st=(l,f)=>{const r=row(l);return r&&r[f]?`<span class="chip ok" style="margin-left:6px">uploaded</span>`:`<span class="chip mute" style="margin-left:6px">missing</span>`};
+ const lang=l=>`<fieldset class="uset"><legend>${LN[l]} ${l==="mr"?"(मराठी)":""}</legend>
+  <label>${LN[l]} voice recording ${st(l,"audio")}<input id="ua_${l}" type="file" accept=".mp3,.m4a,.aac,.ogg,.opus,.wav"></label>
+  <details><summary>Subtitles and visual note (optional)</summary><label>Subtitles in ${LN[l]} (.vtt)<input id="us_${l}" type="file" accept=".vtt"></label><label>Visual note (.pdf or image)<input id="un_${l}" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label></details></fieldset>`;
+ drawer("Upload lesson",`<h2 class="hd" style="margin:0 0 8px;font-size:24px">${esc(t.title_en)}</h2>${crumb(s.name_en,`Chapter ${c.number} · ${c.title_en}`,t.title_en)}
+ <div class="scope" style="margin:14px 0">${ic("users")}<div>This lesson will be shown <b>only to Std ${g} students</b>. Students hear the voice of the language they chose in the app.</div></div>
+ <form class="card form" onsubmit="return doUpload(event,${tid})">
+ <fieldset class="uset"><legend>Video, for both languages</legend><label>Video without a voice (.mp4 or .webm) <span class="chip ${sh?"ok":"mute"}" style="margin-left:6px">${sh?"uploaded":"missing"}</span><input id="uv" type="file" accept=".mp4,.webm"></label>
+ <p class="note" style="margin:0">Export the video with no voice (music is fine, kept quiet). The voice recordings below play over it, so record each one to the same length.</p></fieldset>
+ ${lang("en")}${lang("mr")}
+ <p class="note">Only choose the files you want to add or replace. Everything else is kept.</p><div class="err" id="uer"></div><button class="btn" id="ugo">${ic("upload")} Upload to Std ${g}</button></form>`)}
+async function doUpload(e,tid){e.preventDefault();const F=id=>$(id).files[0],jobs=[];
+ if(F("#uv"))jobs.push(["all","the video",{video:F("#uv")}]);
+ for(const l of ["en","mr"]){const o={audio:F("#ua_"+l),subs:F("#us_"+l),note:F("#un_"+l)};if(o.audio||o.subs||o.note)jobs.push([l,LN[l]+(o.audio?" voice":" files"),o])}
+ if(!jobs.length){$("#uer").textContent="Choose a video or a voice recording";return false}
+ const b=$("#ugo"),label=b.innerHTML;b.disabled=true;let r;
+ try{for(const [l,what,o] of jobs){b.textContent=`Uploading ${what}…`;const f=new FormData();f.append("lang",l);for(const k in o)if(o[k])f.append(k,o[k]);r=await api(`/topics/${tid}/lessons`,{method:"POST",body:f})}
+  closeDrawer();toast(`✓ Uploaded for Std ${r.grade} students`);await content(A.cg)}catch(x){$("#uer").textContent=x.message;b.disabled=false;b.innerHTML=label;await content(A.cg)}return false}
 
 /* quiz editor */
 function quizForm(tid){const {s,c,t}=findCtx("t",tid);A.quiz=JSON.parse(JSON.stringify(t.questions));

@@ -48,7 +48,7 @@ def media_ok(name: str, e: int, sig: str) -> bool:
     return e >= time.time() and hmac.compare_digest(sig, _sig(f"media:{name}:{e}")[:32])
 
 def signed_lessons(rows: list) -> list:
-    return [{**r, "video_url": media_url(r.get("video")), "subs_url": media_url(r.get("subs")), "note_url": media_url(r.get("note"))} for r in rows]
+    return [{**r, "video_url": media_url(r.get("video")), "subs_url": media_url(r.get("subs")), "note_url": media_url(r.get("note")), "audio_url": media_url(r.get("audio"))} for r in rows]
 
 def student_opt(authorization: str = Header("")):
     try:
@@ -212,8 +212,8 @@ def load_topic(c, tid: int, s) -> dict:
     out = {"id": t["id"], "title_en": t["title_en"], "title_mr": t["title_mr"], "locked": locked}
     if not locked:
         out.update(questions=json.loads(t["questions"] or "[]"), scenes=json.loads(t["scenes"] or "{}"),
-                   lessons=[{k: l[k] for k in ("id", "lang", "video_url", "subs_url", "note_url")}
-                            for l in signed_lessons(c.all("select id,lang,video,subs,note from lessons where topic_id=? order by id", (tid,)))])
+                   lessons=[{k: l[k] for k in ("id", "lang", "video_url", "audio_url", "subs_url", "note_url")}
+                            for l in signed_lessons(c.all("select id,lang,video,audio,subs,note from lessons where topic_id=? order by id", (tid,)))])
     return out
 
 @router.get("/topics/{tid}")

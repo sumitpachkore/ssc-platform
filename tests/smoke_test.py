@@ -126,6 +126,23 @@ assert [s["id"] for s in tree9] == [sub9] and tree9[0]["chapters"][0]["topics"][
 tp = c.get(f"/api/topics/{t9}", headers=H9).json()
 assert tp["title_en"] == "Union and intersection" and len(tp["questions"]) == 1 and c.get(tp["lessons"][0]["video_url"]).status_code == 200, tp
 assert c.get(f"/api/topics/{std10_topic}", headers=H9).status_code == 403
+# one shared video with an English and a Marathi voice
+mp3 = lambda n: {"audio": (n, b"1" * 1024, "audio/mpeg")}
+assert c.post(f"/api/topics/{t9}/lessons", data={"lang": "all"}, files=mp3("v.mp3"), headers=A).status_code == 400, "shared row needs a video"
+assert c.post(f"/api/topics/{t9}/lessons", data={"lang": "en"}, headers=A).status_code == 400, "nothing to upload"
+assert c.post(f"/api/topics/{t9}/lessons", data={"lang": "en"}, files={"audio": ("v.exe", b"1", "x")}, headers=A).status_code == 400
+assert c.post(f"/api/topics/{t9}/lessons", data={"lang": "all"}, files={"video": ("silent.mp4", b"0" * 2048, "video/mp4")}, headers=A).status_code == 200
+assert c.post(f"/api/topics/{t9}/lessons", data={"lang": "en"}, files={**mp3("en.mp3"), "subs": ("en.vtt", b"WEBVTT\n", "text/vtt")}, headers=A).status_code == 200
+assert c.post(f"/api/topics/{t9}/lessons", data={"lang": "mr"}, files=mp3("mr.m4a"), headers=A).status_code == 200
+ls = {l["lang"]: l for l in c.get(f"/api/topics/{t9}", headers=H9).json()["lessons"]}
+assert ls["all"]["video_url"] and not ls["en"]["video_url"] and ls["en"]["audio_url"] and ls["en"]["subs_url"] and ls["mr"]["audio_url"], ls
+assert c.get(ls["mr"]["audio_url"]).status_code == 200 and c.get(ls["all"]["video_url"]).status_code == 200
+assert c.get("/api/tree", headers=H9).json()[0]["chapters"][0]["topics"][0]["langs"] == "all,en,mr"
+# a new English voice replaces the old one (file deleted) and keeps the subtitles
+assert c.post(f"/api/topics/{t9}/lessons", data={"lang": "en"}, files=mp3("en2.mp3"), headers=A).status_code == 200
+en2 = [l for l in c.get(f"/api/topics/{t9}", headers=H9).json()["lessons"] if l["lang"] == "en"][0]
+assert en2["subs_url"] and en2["audio_url"] != ls["en"]["audio_url"] and c.get(ls["en"]["audio_url"]).status_code == 404
+assert c.get(en2["audio_url"]).status_code == 200
 assert c.post("/api/progress", json={"topic_id": t9, "watched": 1, "secs": 90}, headers=H9).status_code == 200
 assert c.post("/api/progress", json={"topic_id": t9, "score": 100, "secs": 5000}, headers=H9).status_code == 200   # capped at 600 s
 st9 = c.get("/api/stats", headers=H9).json(); assert st9["completed"] == 1 and st9["today"] is True and st9["streak"] == 1, st9

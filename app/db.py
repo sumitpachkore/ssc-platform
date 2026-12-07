@@ -26,7 +26,7 @@ TABLES = [
                 "title_en text", "title_mr text", "questions text default '[]'", "scenes text default '{}'",
                 "unique(chapter_id, title_en)"]),
     ("lessons", ["id {PK}", "topic_id integer references topics(id) on delete cascade", "lang text",
-                 "video text", "subs text", "note text", "created {FLOAT}"]),
+                 "video text", "subs text", "note text", "audio text", "created {FLOAT}"]),
     ("students", ["id {PK}", "email text unique not null", "pw_hash text not null", "name text not null",
                   "school text not null", "grade text not null", "board text default 'Maharashtra SSC'",
                   "lang text default 'en'", "created {FLOAT}", "last_login {FLOAT}",
@@ -141,6 +141,8 @@ def init():
             c.run(f"create table if not exists {name} ({body})")
         if not has_column(c, "students", "role"):   # 'student' or 'teacher' (verified by the admin)
             c.run("alter table students add column role text default 'student'")
+        if not has_column(c, "lessons", "audio"):   # a voice recording laid over the shared video
+            c.run("alter table lessons add column audio text")
         if not has_column(c, "activity", "secs"):   # approximate study time per day
             c.run("alter table activity add column secs integer default 0")
         c.run("create unique index if not exists subjects_grade_name on subjects(grade, name_en)")
