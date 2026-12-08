@@ -88,7 +88,8 @@ a.mb:hover{transform:scale(1.15)}.mb.lk{background:var(--card2);border-style:das
 .nx{display:flex;gap:14px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}.nx:first-child{border-top:0}
 .kind{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.nx b{display:block;font-weight:600;line-height:1.35}.nx small{color:var(--muted);font-size:13px}
 .courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:16px}.courses>*,.split>*,.lgrid>*,.pgrid>*,.two>*,.cgrid>*{min-width:0}
-.course{display:flex;flex-direction:column;gap:12px}.course .t{display:flex;gap:12px;align-items:center;text-decoration:none}.course h3{font-size:18px}
+.course{display:flex;flex-direction:column;gap:12px}.course .t{display:flex;gap:12px;align-items:center;text-decoration:none}.course h3{font-size:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(min-width:521px){.course .t{min-height:72px}}
 .chl{display:flex;gap:10px;align-items:center;font-size:14px;padding:8px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink2)}.chl:hover .ct{color:var(--brand2);text-decoration:underline}.chl .ct{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .course .f{display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:10px}.course .f a.note{color:var(--brand2);text-decoration:none;font-weight:500}
 
@@ -444,7 +445,8 @@ html[lang=mr] :is(h1,h2,h3,.logo,.hpill,.score b,.sring b,.stile .pc,.vun b,.bub
 .stl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 .stile2{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:22px;background:color-mix(in srgb,var(--c) 13%,var(--card));text-decoration:none;color:var(--ink);min-width:0}
 .stile2 .art{width:74px;height:74px}
-.stile2 b{font-size:15px;line-height:1.25}
+.stile2 b{font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.stile2 .mini{margin-top:auto}
 .stile2 small{font-size:12px;color:var(--muted)}
 .mini{display:block;height:6px;border-radius:99px;background:var(--track);overflow:hidden}.mini i{display:block;height:100%;border-radius:inherit;background:var(--c,var(--brand))}
 /* subject hero */
@@ -1156,28 +1158,51 @@ const ART={
   <rect x="48" y="92" width="54" height="54" rx="16" fill="url(#gG)" transform="rotate(-4 75 119)"/>${TX(75,119,"√","#fff",30)}`,
  bars:()=>`${SH(148,60)}${[[26,40,"B"],[54,72,"P"],[82,56,"O"],[110,98,"G"]].map(([x,h,g])=>`<rect x="${x}" y="${136-h}" width="22" height="${h}" rx="6" fill="url(#g${g})"/>`).join("")}
   <path d="M22 84l30-26 28 14 44-46" fill="none" stroke="#e8467f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>${[[22,84],[52,58],[80,72],[124,26]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#e8467f" stroke-width="4"/>`).join("")}`,
- book:()=>`${SH(150,64)}<path d="M14 50v86c24-5 48-2 66 8 18-10 42-13 66-8V50" fill="url(#gP)"/>
+ book:(a="अ",b="A")=>`${SH(150,64)}<path d="M14 50v86c24-5 48-2 66 8 18-10 42-13 66-8V50" fill="url(#gP)"/>
   <path d="M80 52C64 42 42 38 22 42v86c20-4 42-1 58 9z" fill="url(#gW)" stroke="#d9cff2" stroke-width="2"/><path d="M80 52c16-10 38-14 58-10v86c-20-4-42-1-58 9z" fill="url(#gW)" stroke="#d9cff2" stroke-width="2"/>
   ${[64,78,92,106].map(y=>`<path d="M32 ${y}q20-3 38 3M90 ${y+3}q18-6 38-3" stroke="#d6ccf0" stroke-width="3" fill="none" stroke-linecap="round"/>`).join("")}
-  <circle cx="38" cy="22" r="15" fill="url(#gO)"/>${TX(38,23,"अ","#fff",16)}<circle cx="122" cy="22" r="15" fill="url(#gB)"/>${TX(122,23,"A","#fff",16)}`,
+  <circle cx="38" cy="22" r="15" fill="url(#gO)"/>${TX(38,23,a,"#fff",16)}<circle cx="122" cy="22" r="15" fill="url(#gB)"/>${TX(122,23,b,"#fff",16)}`,
  laptop:()=>`${SH(150,66)}<rect x="28" y="30" width="104" height="72" rx="10" fill="url(#gP)"/><rect x="36" y="38" width="88" height="56" rx="5" fill="#2a1060"/>
   ${TX(80,66,"&lt;/&gt;","#9ff3ea",22)}<path d="M14 108h132l-10 22H24z" fill="url(#gW)" stroke="#d9cff2" stroke-width="2"/><rect x="66" y="112" width="28" height="5" rx="2.5" fill="#c9bfe6"/>`,
+ // one book per language, marked with that language's own letters
+ bookmr:()=>ART.book("म","अ"),booken:()=>ART.book("A","b"),bookhi:()=>ART.book("हि","क"),booksa:()=>ART.book("सं","ॐ"),
 };
-// keyword → picture (checked against the English title, first match wins)
-const ART_RULES=[[/periodic|element|classification of elem/,"periodic"],[/gravit|space|solar|planet|astronom|satellite|orbit|universe|star/,"planet"],[/atom|nucle|electron|molecul/,"atom"],
- [/electric|current|circuit|magnet|battery/,"bulb"],[/light|lens|refract|reflect|optic|mirror|eye|colou?r/,"prism"],[/heat|thermal|temperature/,"thermo"],[/sound|wave|vibrat/,"wave"],
- [/heredit|evolution|gene|dna|cell|tissue|life process|organism|micro|bio/,"dna"],[/plant|photosynth|leaf|environment|ecosystem|forest|agricult|food chain/,"leaf"],
- [/human|digest|heart|body|health|disease|organ|blood|nutrition|reproduct/,"heart"],[/motion|force|newton|work|energy|speed|velocity|momentum|machine|space mission/,"rocket"],
- [/water|rain|ocean|river|liquid/,"drop"],[/chem|reaction|acid|base|salt|metal|carbon|compound|mixture|equation.*chem/,"flask"],
- [/histor|war|empire|freedom|revolution|ancient|medieval|movement|colonial|king/,"castle"],[/civic|politic|democra|constitution|government|right|election|party|court|law/,"scales"],
- [/econ|money|bank|trade|market|budget|consumer|finance|tax/,"coins"],[/geog|earth|map|climate|landform|soil|disaster|region|population|globe|field visit/,"globe"],
- [/geometr|triangle|circle|angle|construct|mensuration|area|volume|polygon|quadrilat|trigonom|similar|pythag|coordinate/,"geo"],
+// keyword → picture. The subject decides which pictures fit (a History chapter never gets a rocket),
+// then the chapter title picks among them; no match falls back to the subject's own picture.
+const ART_RULES=[[/periodic|element/,"periodic"],[/space mission|rocket|launch|satellite/,"rocket"],[/gravit|space|solar|planet|astronom|orbit|universe|star/,"planet"],
+ [/atom|nucle|electron|molecul/,"atom"],[/electric|current|circuit|magnet|battery/,"bulb"],[/light|lens|refract|reflect|optic|mirror|eye|colou?r/,"prism"],
+ [/heat|thermal|temperature/,"thermo"],[/sound|wave|vibrat/,"wave"],
+ [/heredit|evolution|gene|dna|cell|tissue|life process|organism|micro|bio|animal|classif/,"dna"],
+ [/plant|photosynth|leaf|environment|ecosystem|forest|agricult|food chain|green|vegetation|wildlife|renewable/,"leaf"],
+ [/human|digest|heart|body|health|disease|organ|blood|nutrition|reproduct/,"heart"],[/motion|force|newton|work|energy|speed|velocity|momentum|machine/,"rocket"],
+ [/water|rain|ocean|river|liquid|drainage/,"drop"],[/chem|reaction|acid|base|salt|metal|carbon|compound|mixture/,"flask"],
+ [/civic|politic|democra|constitution|government|right|elector|election|party|parties|court|law/,"scales"],
+ [/histor|war|empire|freedom|revolution|ancient|medieval|movement|colonial|king|herit|arts|sport|touris|media|entertain/,"castle"],
+ [/econ|money|bank|trade|market|budget|consumer|financ|tax|occupation/,"coins"],[/geog|earth|map|climate|landform|soil|disaster|region|population|globe|field visit/,"globe"],
+ [/geometr|triangle|circle|angle|construct|mensuration|area|volume|polygon|quadrilat|trigonom|similar|pythag|co-?ordinate/,"geo"],
  [/statist|probab|data|graph|chart|average|mean/,"bars"],[/algebra|equation|polynom|linear|quadratic|number|arithmetic|progression|ratio|real|set|integer|fraction|math/,"algebra"],
- [/computer|ict|code|program|digital|internet|technology/,"laptop"],[/english|marathi|hindi|sanskrit|language|poem|grammar|literature|story|prose|poetry|reader/,"book"],
- [/social|geo/,"globe"],[/sci/,"flask"]];
-const artKey=(...names)=>{for(const n of names){const s=(n||"").toLowerCase();for(const [re,k] of ART_RULES)if(re.test(s))return k}return "book"};
+ [/computer|ict|code|program|digital|internet/,"laptop"],[/english|marathi|hindi|sanskrit|urdu|language|poem|grammar|literature|story|prose|poetry|reader/,"book"]];
+// subject → [its own picture, pictures its chapters may use]
+// checked in order: "History and Political Science" must meet the history rule before the science one
+const SUBJ_ART=[[/histor|politic|civic/,"castle",["castle","scales"]],
+ [/geog/,"globe",["globe","leaf","drop","coins"]],
+ [/social/,"globe",["globe","castle","scales","coins","leaf","drop"]],
+ [/marathi/,"bookmr",["bookmr"]],[/english/,"booken",["booken"]],[/hindi/,"bookhi",["bookhi"]],[/sanskrit/,"booksa",["booksa"]],
+ [/urdu|language/,"book",["book"]],
+ [/econ/,"coins",["coins","bars"]],
+ [/science.*(part|bhag)\s*(2|ii|२)(?![0-9a-z])/,"dna",["dna","leaf","heart","drop","globe","flask","bulb"]],
+ [/science.*(part|bhag)\s*(1|i|१)(?![0-9a-z])/,"atom",["periodic","rocket","planet","atom","bulb","prism","thermo","wave","flask","drop"]],
+ [/scien/,"flask",["periodic","rocket","planet","atom","bulb","prism","thermo","wave","dna","leaf","heart","drop","flask"]],
+ [/math.*(part|bhag)\s*(2|ii|२)(?![0-9a-z])|geometr/,"geo",["geo"]],
+ [/math.*(part|bhag)\s*(1|i|१)(?![0-9a-z])|algebra/,"algebra",["algebra","coins","bars"]],
+ [/math/,"algebra",["algebra","geo","bars","coins"]],
+ [/computer|ict|technology/,"laptop",["laptop"]]];
+const subjArt=n=>{const s=(n||"").toLowerCase();for(const [re,k,ok] of SUBJ_ART)if(re.test(s))return {k,ok};return null};
+const artKey=(title,subject)=>{const sa=subjArt(subject),t=(title||"").toLowerCase();
+ for(const [re,k] of ART_RULES)if(re.test(t)&&(!sa||sa.ok.includes(k)))return k;
+ return sa?sa.k:"book"};
 const art=(k,cls="")=>`<svg class="art ${cls}" viewBox="0 0 160 160" aria-hidden="true" focusable="false">${(ART[k]||ART.book)()}</svg>`;
-const chArt=(c,s,cls)=>art(artKey(c.title_en,s&&s.name_en),cls), sArt=(s,cls)=>art(artKey(s.name_en),cls);
+const chArt=(c,s,cls)=>art(artKey(c.title_en,s&&s.name_en),cls), sArt=(s,cls)=>art(subjArt(s.name_en)?.k||artKey(s.name_en),cls);
 
 /* ---------- mascot: Ullu the owl, same character, different actions ---------- */
 function mascot(pose="wave",cls=""){
