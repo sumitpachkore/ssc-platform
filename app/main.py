@@ -21,7 +21,8 @@ if not TOKEN:  # never fall back to a guessable default: make a one-off password
 MAX_MB = int(os.getenv("MAX_UPLOAD_MB", "500"))
 FILE_NAME = re.compile(r"^[0-9a-f]{32}\.[a-z0-9]{2,5}$")   # names the server gave uploaded files
 VIDEO, SUBS, NOTE = {".mp4", ".webm"}, {".vtt"}, {".pdf", ".png", ".jpg", ".jpeg", ".webp"}
-AUDIO = {".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav"}
+AUDIO = {".mp3", ".mpeg", ".mpga", ".m4a", ".aac", ".ogg", ".opus", ".wav"}
+SAME_AS = {".mpeg": ".mp3", ".mpga": ".mp3"}   # MPEG audio: kept as .mp3 so it is served as audio/mpeg
 
 init()
 app = FastAPI(title="ConceptLab API")
@@ -276,6 +277,7 @@ def save(f: UploadFile | None, allowed: set) -> str | None:
     if not f or not f.filename: return None
     ext = Path(f.filename).suffix.lower()
     if ext not in allowed: raise HTTPException(400, f"{f.filename}: allowed types {sorted(allowed)}")
+    if allowed is AUDIO: ext = SAME_AS.get(ext, ext)
     name = f"{uuid.uuid4().hex}{ext}"
     with open(MEDIA / name, "wb") as out: shutil.copyfileobj(f.file, out)
     if (MEDIA / name).stat().st_size > MAX_MB * 1024 * 1024:

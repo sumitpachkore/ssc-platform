@@ -139,6 +139,8 @@ assert ls["all"]["video_url"] and not ls["en"]["video_url"] and ls["en"]["audio_
 assert c.get(ls["mr"]["audio_url"]).status_code == 200 and c.get(ls["all"]["video_url"]).status_code == 200
 assert c.get("/api/tree", headers=H9).json()[0]["chapters"][0]["topics"][0]["langs"] == "all,en,mr"
 # a new English voice replaces the old one (file deleted) and keeps the subtitles
+r = c.post(f"/api/topics/{t9}/lessons", data={"lang": "en"}, files=mp3("en.mpeg"), headers=A)
+assert r.status_code == 200 and r.json()["audio_url"].split("?")[0].endswith(".mp3"), "MPEG audio is accepted and stored as .mp3"
 assert c.post(f"/api/topics/{t9}/lessons", data={"lang": "en"}, files=mp3("en2.mp3"), headers=A).status_code == 200
 en2 = [l for l in c.get(f"/api/topics/{t9}", headers=H9).json()["lessons"] if l["lang"] == "en"][0]
 assert en2["subs_url"] and en2["audio_url"] != ls["en"]["audio_url"] and c.get(ls["en"]["audio_url"]).status_code == 404

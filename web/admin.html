@@ -291,7 +291,7 @@ function delLesson(id){del("/lessons/"+id,"Removed","Remove this from the topic?
 function uploadForm(tid){const {s,c,t}=findCtx("t",tid),g=CG(),{sh,row}=lessonParts(t);
  const st=(l,f)=>{const r=row(l);return r&&r[f]?`<span class="chip ok" style="margin-left:6px">uploaded</span>`:`<span class="chip mute" style="margin-left:6px">missing</span>`};
  const lang=l=>`<fieldset class="uset"><legend>${LN[l]} ${l==="mr"?"(मराठी)":""}</legend>
-  <label>${LN[l]} voice recording ${st(l,"audio")}<input id="ua_${l}" type="file" accept=".mp3,.m4a,.aac,.ogg,.opus,.wav"></label>
+  <label>${LN[l]} voice recording ${st(l,"audio")}<input id="ua_${l}" type="file" accept=".mp3,.mpeg,.mpga,.m4a,.aac,.ogg,.opus,.wav,audio/mpeg"></label>
   <details><summary>Subtitles and visual note (optional)</summary><label>Subtitles in ${LN[l]} (.vtt)<input id="us_${l}" type="file" accept=".vtt"></label><label>Visual note (.pdf or image)<input id="un_${l}" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label></details></fieldset>`;
  drawer("Upload lesson",`<h2 class="hd" style="margin:0 0 8px;font-size:24px">${esc(t.title_en)}</h2>${crumb(s.name_en,`Chapter ${c.number} · ${c.title_en}`,t.title_en)}
  <div class="scope" style="margin:14px 0">${ic("users")}<div>This lesson will be shown <b>only to Std ${g} students</b>. Students hear the voice of the language they chose in the app.</div></div>
