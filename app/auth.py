@@ -282,13 +282,19 @@ def stats(s=Depends(student_req)):
 # ---------- AI tutor ----------
 class TutorIn(BaseModel): topic_id: int; question: str
 _calls: dict = {}
+AI_DAILY = 30   # AI tutor questions and step-by-step doubt solutions together, per student per day
+
+def ai_quota(sid: int):
+    k = (sid, date.today())
+    for old in [x for x in _calls if x[1] != k[1]]: _calls.pop(old, None)
+    _calls[k] = _calls.get(k, 0) + 1
+    if _calls[k] > AI_DAILY: raise HTTPException(429, "Daily question limit reached. Try again tomorrow.")
 
 @router.post("/tutor")
 def tutor(b: TutorIn, s=Depends(student_req)):
     key = os.getenv("ANTHROPIC_API_KEY")
     if not key: return {"answer": None, "error": "The AI tutor isn't switched on yet."}
-    k = (s["id"], date.today()); _calls[k] = _calls.get(k, 0) + 1
-    if _calls[k] > 30: raise HTTPException(429, "Daily question limit reached. Try again tomorrow.")
+    ai_quota(s["id"])
     with db() as c: t = load_topic(c, b.topic_id, s)
     if t["locked"]: raise HTTPException(403, "Upgrade to unlock this topic")
     ctx = "\n".join(f"- {x.get('title_en','')}: {x.get('text_en','')}" for x in t["scenes"].get("scenes", []))

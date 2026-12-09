@@ -46,6 +46,9 @@ TABLES = [
                 "best_answer integer", "created {FLOAT}"]),
     ("answers", ["id {PK}", "doubt_id integer references doubts(id) on delete cascade",
                  "student_id integer references students(id) on delete cascade", "body text not null", "created {FLOAT}"]),
+    # Photos students attach to doubts and answers (re-encoded on upload, so no location or camera data is kept).
+    # No foreign keys: a photo no doubt or answer uses any more is removed by sweep_photos in community.py.
+    ("photos", ["name text primary key", "student_id integer", "created {FLOAT}"]),
     ("settings", ["k text primary key", "v text"]),   # small app-wide values: exam dates, push keys
     # Board-pattern tests: a chapter test (chapter_id set) or a full mock paper for a subject
     ("tests", ["id {PK}", "grade text not null", "subject_id integer references subjects(id) on delete cascade",
@@ -165,6 +168,9 @@ def init():
         for col, kind in (("ref_code", "text"), ("referred_by", "integer"), ("ref_paid", "integer default 0"),
                           ("remind", "integer default 1"), ("remind_hour", "integer default 19"), ("reminded", "text")):
             if not has_column(c, "students", col): c.run(f"alter table students add column {col} {kind}")
+        for table, col, kind in (("doubts", "photo", "text"), ("answers", "photo", "text"),
+                                 ("doubts", "ai_answer", "text"), ("doubts", "ai_at", fl)):   # AI step-by-step solution
+            if not has_column(c, table, col): c.run(f"alter table {table} add column {col} {kind}")
         if not has_column(c, "activity", "secs"):   # approximate study time per day
             c.run("alter table activity add column secs integer default 0")
         c.run("create unique index if not exists subjects_grade_name on subjects(grade, name_en)")

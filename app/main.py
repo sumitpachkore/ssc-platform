@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from .db import db, init, now, DATA, ROOT, PG
 from .auth import (router as student_router, student_req, student_stats, hash_password, clean_profile, media_url, media_ok,
                    signed_lessons, topic_grade, GRADES)
-from .community import router as community_router
+from .community import router as community_router, doubt_photos, drop_photos
 from .adminauth import admin
 from . import study
 
@@ -434,24 +434,36 @@ def admin_doubt(did: int):
         d = c.one("select d.*, st.name author, st.email, st.role, su.name_en subject from doubts d join students st on st.id=d.student_id "
                   "left join subjects su on su.id=d.subject_id where d.id=?", (did,))
         if not d: raise HTTPException(404, "Doubt not found")
-        d["answer_list"] = c.all("select a.id, a.body, a.created, st.id author_id, st.name author, st.email, st.role from answers a "
+        d["answer_list"] = c.all("select a.id, a.body, a.photo, a.created, st.id author_id, st.name author, st.email, st.role from answers a "
                                  "join students st on st.id=a.student_id where a.doubt_id=? order by a.created", (did,))
+    d["photo_url"] = media_url(d["photo"])
+    for a in d["answer_list"]: a["photo_url"] = media_url(a["photo"])
     return d
+
+@app.delete("/api/admin/community/{did}/ai", dependencies=[Depends(admin)])
+def admin_delete_ai(did: int):
+    """Remove a wrong AI solution; students can ask for a new one."""
+    with db() as c:
+        if not c.run("update doubts set ai_answer=null, ai_at=null where id=?", (did,)).rowcount: raise HTTPException(404, "Doubt not found")
+    return {"ok": True}
 
 @app.delete("/api/admin/community/{did}", dependencies=[Depends(admin)])
 def admin_delete_doubt(did: int):
     with db() as c:
         if not c.one("select 1 x from doubts where id=?", (did,)): raise HTTPException(404, "Doubt not found")
+        names = doubt_photos(c, did)
         c.run("delete from doubts where id=?", (did,))   # its answers go with it
+        drop_photos(c, names)
     return {"ok": True}
 
 @app.delete("/api/admin/community/answers/{aid}", dependencies=[Depends(admin)])
 def admin_delete_answer(aid: int):
     with db() as c:
-        a = c.one("select doubt_id from answers where id=?", (aid,))
+        a = c.one("select doubt_id, photo from answers where id=?", (aid,))
         if not a: raise HTTPException(404, "Answer not found")
         c.run("update doubts set best_answer=null where id=? and best_answer=?", (a["doubt_id"], aid))
         c.run("delete from answers where id=?", (aid,))
+        drop_photos(c, [a["photo"]])
     return {"ok": True}
 
 # ---------- student API, demo content, static files ----------

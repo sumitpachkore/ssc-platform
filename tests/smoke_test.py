@@ -197,6 +197,70 @@ D = c.get(f"/api/community/{did}", headers=H).json(); assert not D["solved"] and
 assert c.delete(f"/api/admin/community/{did}", headers=A).status_code == 200
 assert c.get(f"/api/community/{did}", headers=H).status_code == 404 and c.get("/api/admin/community", headers=A).status_code == 200
 assert c.get("/api/admin/community").status_code == 401
+# --- photo doubts: upload is re-encoded (no EXIF/GPS), owned, attached once, removed with its doubt ---
+import io, json as _json
+from PIL import Image
+from app import community as cm
+def _photo(fmt="JPEG"):
+    im = Image.new("RGB", (3000, 1500), "white"); b = io.BytesIO(); ex = Image.Exif(); ex[0x010F] = "SecretCam"; ex[0x8825] = {1: "N", 2: (18.0, 31.0, 0.0)}
+    im.save(b, fmt, exif=ex) if fmt == "JPEG" else im.save(b, fmt); return b.getvalue()
+assert b"SecretCam" in _photo()
+assert c.post("/api/community/photo", files={"photo": ("x.jpg", _photo(), "image/jpeg")}).status_code == 401
+assert c.post("/api/community/photo", files={"photo": ("x.jpg", b"not an image", "image/jpeg")}, headers=H).status_code == 400
+r = c.post("/api/community/photo", files={"photo": ("q.jpg", _photo(), "image/jpeg")}, headers=H); assert r.status_code == 200, r.text
+ph = r.json(); assert cm.PHOTO_NAME.match(ph["name"])
+img = c.get(ph["url"]); assert img.status_code == 200 and b"SecretCam" not in img.content
+got = Image.open(io.BytesIO(img.content)); assert got.format == "JPEG" and max(got.size) == 2000 and not got.getexif(), (got.size, dict(got.getexif()))
+assert c.get("/media/" + ph["name"]).status_code == 403, "photos need a signed link"
+png = c.post("/api/community/photo", files={"photo": ("w.png", _photo("PNG"), "image/png")}, headers=HN).json()
+assert c.post("/api/community", json={"title": "Solve question 4 from the photo", "photo": png["name"]}, headers=H).status_code == 400, "someone else's photo"
+r = c.post("/api/community", json={"title": "Solve question 4 from the photo", "photo": ph["name"], "subject_id": sci10}, headers=H)
+assert r.status_code == 200, r.text; pdid = r.json()["id"]
+assert c.post("/api/community", json={"title": "Same photo posted twice", "photo": ph["name"]}, headers=H).status_code == 400, "a photo is attached once"
+P = c.get(f"/api/community/{pdid}", headers=H).json()
+assert P["photo"] and P["ai"] is None and not P["has_ai"] and P["ai_on"] is False, P
+assert next(d for d in c.get("/api/community", headers=H).json()["rows"] if d["id"] == pdid)["photo"]
+# an answer can be just a photo of worked steps
+assert c.post(f"/api/community/{pdid}/answers", json={"body": ""}, headers=HN).status_code == 400
+r = c.post(f"/api/community/{pdid}/answers", json={"body": "", "photo": png["name"]}, headers=HN); assert r.status_code == 200, r.text
+pa = r.json()["id"]
+P = c.get(f"/api/community/{pdid}", headers=H).json(); assert P["answer_list"][0]["photo"], P
+assert c.get(f"/api/admin/community/{pdid}", headers=A).json()["answer_list"][0]["photo_url"]
+# AI solution: off without a key; with one, it sends the photo, is stored once and shared with the class
+assert c.post(f"/api/community/{pdid}/solve", headers=H).status_code == 503
+sent = []
+class _Resp(io.BytesIO): pass
+def _fake(req, timeout=0):
+    sent.append(_json.loads(req.data)); return _Resp(_json.dumps({"stop_reason": "end_turn", "content": [
+        {"type": "thinking", "thinking": ""}, {"type": "text", "text": "Find x.\n1. **Step** one\n\nAnswer: x = 4"}]}).encode())
+os.environ["ANTHROPIC_API_KEY"] = "test-key"; real = cm.urllib.request.urlopen; cm.urllib.request.urlopen = _fake
+try:
+    assert c.post(f"/api/community/{pdid}/solve", headers=H9).status_code == 403, "other classes can't"
+    r = c.post(f"/api/community/{pdid}/solve", headers=HN); assert r.status_code == 200, r.text
+    assert r.json()["ai"] == "Find x.\n1. Step one\n\nAnswer: x = 4", r.json()
+    body = sent[0]; blocks = body["messages"][0]["content"]
+    assert blocks[0]["type"] == "image" and blocks[0]["source"]["media_type"] == "image/jpeg" and body["fallbacks"] == "default", body.keys()
+    assert "<doubt>" in blocks[1]["text"] and "English" in body["system"]
+    assert c.post(f"/api/community/{pdid}/solve", headers=H).json()["ai"].endswith("x = 4") and len(sent) == 1, "written once"
+    assert c.get(f"/api/community/{pdid}", headers=H).json()["ai"]
+    # a Marathi doubt gets a Marathi solution; a refusal leaves nothing stored
+    mdid = c.post("/api/community", json={"title": "गंज का लागतो? कृपया समजावून सांगा"}, headers=H).json()["id"]
+    cm.urllib.request.urlopen = lambda req, timeout=0: (sent.append(_json.loads(req.data)), _Resp(b'{"stop_reason":"refusal","content":[]}'))[1]
+    assert c.post(f"/api/community/{mdid}/solve", headers=H).status_code == 422 and "Marathi" in sent[-1]["system"]
+    M2 = c.get(f"/api/community/{mdid}", headers=H).json(); assert M2["ai"] is None and not M2["ai_busy"], M2
+    assert c.delete(f"/api/admin/community/{pdid}/ai", headers=A).status_code == 200
+    assert c.get(f"/api/community/{pdid}", headers=H).json()["ai"] is None
+finally:
+    cm.urllib.request.urlopen = real; os.environ.pop("ANTHROPIC_API_KEY", None)
+c.delete(f"/api/community/{mdid}", headers=H)
+# deleting the doubt deletes both photo files; an unused upload is swept after a day
+assert (cm.MEDIA / ph["name"]).exists() and (cm.MEDIA / png["name"]).exists()
+assert c.delete(f"/api/community/{pdid}", headers=H).status_code == 200
+assert not (cm.MEDIA / ph["name"]).exists() and not (cm.MEDIA / png["name"]).exists()
+left = c.post("/api/community/photo", files={"photo": ("q.jpg", _photo(), "image/jpeg")}, headers=H).json()["name"]
+from app.db import db as _db
+with _db() as cc: cc.run("update photos set created=? where name=?", (time.time() - 90000, left)); cm.sweep_photos(cc)
+assert not (cm.MEDIA / left).exists()
 # students can delete their own doubt
 d2 = c.post("/api/community", json={"title": "What is a balanced equation?"}, headers=H).json()["id"]
 assert c.delete(f"/api/community/{d2}", headers=HN).status_code == 403 and c.delete(f"/api/community/{d2}", headers=H).status_code == 200
