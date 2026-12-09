@@ -734,6 +734,15 @@ video::-webkit-media-controls-enclosure{overflow:hidden}
 .skf.on{animation:skf .8s ease-out}
 @keyframes skf{0%{opacity:0;transform:translate(-50%,-50%) scale(.9)}20%{opacity:1;transform:translate(-50%,-50%) scale(1)}70%{opacity:1}100%{opacity:0}}
 .pill2.fs{display:grid;place-items:center}.pill2.fs svg{width:18px;height:18px}
+.vaud{position:absolute;top:10px;right:10px;z-index:4;display:flex;align-items:center;gap:2px;padding:3px;border-radius:99px;background:rgba(14,10,36,.72);color:#fff;backdrop-filter:blur(6px);transition:opacity .3s}
+.vaud>svg{width:16px;height:16px;margin:0 4px 0 6px;flex:none}
+.vaud button{min-height:34px;padding:0 12px;border:0;border-radius:99px;background:transparent;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.vaud button.on{background:#fff;color:#14102e}
+.vaud button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.player.idle .vaud{opacity:0;pointer-events:none}
+.player:fullscreen,.player:-webkit-full-screen{border-radius:0;display:grid;place-items:center;background:#000}
+.player:fullscreen .vid,.player:-webkit-full-screen .vid{width:100%;height:100%;aspect-ratio:auto;object-fit:contain}
+@media(max-width:520px){.vaud{top:6px;right:6px}.vaud button{min-height:30px;padding:0 10px;font-size:12px}}
 .tcl{display:grid;gap:10px;margin-top:16px}
 .tc2{border-radius:20px;padding:12px 14px;background:var(--card);border:1px solid var(--line)}
 .tc2.up{border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 6px 18px color-mix(in srgb,var(--c) 14%,transparent)}
@@ -924,7 +933,7 @@ function shell(title,body,nav,side,bare){const u=S.user,st=S.stats;document.titl
 function toggleMenu(e){e.stopPropagation();const m=$("#smenu"),o=!m.classList.contains("open");m.classList.toggle("open",o);$("#sbtn").setAttribute("aria-expanded",o)}
 addEventListener("click",()=>{$("#smenu")?.classList.remove("open");$("#sbtn")?.setAttribute("aria-expanded","false")});
 addEventListener("keydown",e=>{if(e.key==="Escape")$("#smenu")?.classList.remove("open")});
-async function setLang(l){S.lang=l;localStorage.lang=l;document.documentElement.lang=l;if(S.user){api("/me/lang",{method:"PUT",body:{lang:l}}).then(u=>S.user=u).catch(()=>{});route()}else{keepDraft();authView()}}
+async function setLang(l){const v=$("#v");if(v&&S.L)S.vt={id:+S.L.id,t:v.currentTime,play:!v.paused};S.lang=l;S.voice=null;localStorage.lang=l;document.documentElement.lang=l;if(S.user){api("/me/lang",{method:"PUT",body:{lang:l}}).then(u=>S.user=u).catch(()=>{});route()}else{keepDraft();authView()}}
 const crumbs=(...p)=>`<nav class="crumbs" aria-label="Breadcrumb">${p.map(([h,l],i)=>(i?ic("chev"):"")+(h?`<a href="${h}">${esc(l)}</a>`:`<span>${esc(l)}</span>`)).join("")}</nav>`;
 function soon(){const g=esc(S.user.grade);return `<div class="card empty"><span class="sico lg2" style="--c:var(--brand);margin:0 auto 14px">${ic("book")}</span><h2 style="font-size:20px;margin-bottom:6px">${tf("soonH",{g})}</h2><p style="margin:0">${t("soonS")}</p></div>`}
 
@@ -1304,16 +1313,27 @@ function vVoice(v,a){if(!a)return;
  v.addEventListener("volumechange",()=>{a.volume=v.volume;a.muted=v.muted});
  a.addEventListener("waiting",()=>{if(!v.paused){v.pause();a.addEventListener("canplay",()=>v.play().catch(()=>{}),{once:true})}});
  clearInterval(S.vsT);S.vsT=setInterval(()=>{if(!document.contains(a)){a.pause();clearInterval(S.vsT);return}if(!v.paused)sync()},1000)}
-function vLang(l){const v=$("#v");if(v&&S.L)S.vt={id:+S.L.id,t:v.currentTime,play:!v.paused};setLang(l)}
+function vAudBtn(cur){return `<div class="vaud" role="group" aria-label="${t("voiceIn")}">${ic("mic")}${["en","mr"].map(l=>`<button class="${cur===l?"on":""}" aria-pressed="${cur===l}" onclick="vAudio('${l}')">${LNAME[l]}</button>`).join("")}</div>`}
+/* switch only the voice; the video keeps playing from the same place */
+function vAudio(l){const v=$("#v"),L=S.L;if(!v||!L||L.vl===l)return;const nv=pickLesson(L.ls,l);if(!nv||nv.lang!==l)return;
+ S.voice=l;const tm=v.currentTime,play=!v.paused,a=$("#va");
+ if(nv.video_url===L.vurl&&a&&nv.audio_url){v.pause();a.src=nv.audio_url;a.addEventListener("loadedmetadata",()=>{a.currentTime=v.currentTime;a.playbackRate=v.playbackRate;if(play)v.play().catch(()=>{})},{once:true});a.load();
+  L.vl=l;document.querySelectorAll(".vaud button").forEach(b=>{const on=b.textContent===LNAME[l];b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});$(".vnote")?.remove();return}
+ S.vt={id:+L.id,t:tm,play};lesson(L.id)}
+/* hide the voice switch while the video plays and the pointer is still */
+function vIdle(v){const p=v.closest(".player");if(!p||!p.querySelector(".vaud"))return;let tm;
+ const wake=()=>{p.classList.remove("idle");clearTimeout(tm);if(!v.paused)tm=setTimeout(()=>p.classList.add("idle"),2500)};
+ ["mousemove","touchstart","focusin"].forEach(k=>p.addEventListener(k,wake,{passive:true}));v.addEventListener("play",wake);v.addEventListener("pause",wake)}
 async function lesson(id){let d;try{d=await api("/topics/"+id)}catch(e){return toast(e.message)}
  const f=findTp(id);if(!f){location.hash="#/subjects";return}const {s,c,si,i,p}=f,title=pick(d,"title"),nx=c.topics[i+1],on=BM().includes(+id);tick=Date.now();
  const top=`<div class="ltop">${back("#/chapter/"+c.id,`${t("chapter")} ${c.number}`)}<div class="ttl"><b>${esc(title)}</b><small>${tf("topicOf",{a:i+1,b:c.topics.length})}</small></div><button class="cbtn bmk ${on?"on":""}" aria-pressed="${on}" aria-label="${t("bmAdd")}" onclick="toggleBm(${+id},this)">${ic("bm")}</button></div>`;
  if(d.locked)return shell(title,`${top}<div class="lockbar"><span class="sico" style="--c:var(--warn)">${ic("lock")}</span><div class="grow"><b>${t("lockedCh")}</b><small>${t("upS")}</small></div><a class="btn" href="#/plans">${t("unlock")}</a></div>`,"subjects",playlist(s,si,c,id),true);
- const sc=d.scenes.scenes||[],vid=pickLesson(d.lessons,S.lang);S.L={id,i:0,n:sc.length,play:false,tm:null,sc};
- const player=vid?`<div class="player"><video class="vid" id="v" controls playsinline preload="metadata" controlslist="nodownload noremoteplayback noplaybackrate" disablepictureinpicture disableremoteplayback oncontextmenu="return false" src="${esc(vid.video_url)}">${vid.subs_url?`<track kind="subtitles" src="${esc(vid.subs_url)}" srclang="${vid.slang||vid.lang}" default>`:""}</video>${vid.audio_url?`<audio id="va" preload="auto" src="${esc(vid.audio_url)}"></audio>`:""}<div class="skf" id="skf" aria-hidden="true"></div></div>${vid.lang!==S.lang?`<p class="vnote">${ic("mic")} ${tf("noVoice",{a:LNAME[S.lang],b:LNAME[vid.lang]})}</p>`:""}`
+ const sc=d.scenes.scenes||[],want=S.voice||S.lang,vid=pickLesson(d.lessons,want);S.L={id,i:0,n:sc.length,play:false,tm:null,sc,ls:d.lessons,vl:vid?.lang,vurl:vid?.video_url};
+ const vo=vid&&["en","mr"].filter(l=>l===vid.lang||pickLesson(d.lessons,l)?.lang===l);
+ const player=vid?`<div class="player"><video class="vid" id="v" controls playsinline preload="metadata" controlslist="nodownload noremoteplayback noplaybackrate nofullscreen" disablepictureinpicture disableremoteplayback oncontextmenu="return false" src="${esc(vid.video_url)}">${vid.subs_url?`<track kind="subtitles" src="${esc(vid.subs_url)}" srclang="${vid.slang||vid.lang}" default>`:""}</video>${vid.audio_url?`<audio id="va" preload="auto" src="${esc(vid.audio_url)}"></audio>`:""}<div class="skf" id="skf" aria-hidden="true"></div>${vo.length>1?vAudBtn(vid.lang):""}</div>${vid.lang!==want?`<p class="vnote">${ic("mic")} ${tf("noVoice",{a:LNAME[want],b:LNAME[vid.lang]})}</p>`:""}`
   :sc.length?`<div class="player"><div class="stage" id="stage"></div><div class="ctrl"><button class="play" id="pp" onclick="togglePlay()" aria-label="Play">${ic("play")}</button><div class="track"><i id="tr"></i></div><b id="ct"></b><div class="nav2"><button id="pv" onclick="goScene(-1)">← ${t("prev")}</button><button id="nx" onclick="goScene(1)">${t("next")} →</button></div></div></div>`
   :unavail("soonV","noLesson");
- const ctl=vid?`<div class="lctl"><div class="vlang" role="group" aria-label="${t("lang")}">${["en","mr"].map(l=>`<button class="${S.lang===l?"on":""}" aria-pressed="${S.lang===l}" onclick="vLang('${l}')">${LNAME[l]}</button>`).join("")}</div><span class="grow"></span>
+ const ctl=vid?`<div class="lctl"><span class="grow"></span>
   <button class="pill2" id="spd" onclick="vSpeed()" aria-label="${t("speed")}">1×</button><button class="pill2 fs" onclick="vFull()" aria-label="${t("fullS")}" title="${t("fullS")}">${ic("full")}</button>${vid.subs_url?`<button class="pill2 on" id="ccb" aria-pressed="true" onclick="vCC()" aria-label="${t("subsL")}">CC</button>`:""}</div>`:"";
  const idea=d.scenes["idea_"+S.lang]||d.scenes.idea_en,kp=sc.map(x=>x["title_"+S.lang]||x.title_en).filter(Boolean).slice(0,5),pts=kp.length?kp:idea?[idea]:[],x=prog(id)||{};
  shell(title,`${top}${player}${ctl}
@@ -1324,7 +1344,7 @@ async function lesson(id){let d;try{d=await api("/topics/"+id)}catch(e){return t
  <div class="card tutor" id="tutor" hidden><h3>${ic("spark")} ${t("ask")}</h3><div id="ans"></div><textarea id="qs" rows="2" placeholder="${t("askP")}" maxlength="500" style="margin-top:8px" aria-label="${t("ask")}"></textarea><button class="btn sm sec" style="margin-top:10px" onclick="ask(${id})">${t("askB")}</button></div>
  <a class="btn sec upbig" href="${nx?"#/lesson/"+nx.id:"#/chapter/"+c.id}"><span>${nx?`${t("nextTopic")}: <b>${esc(pick(nx,"title"))}</b>`:t("endCh")}</span>${ic("arrow")}</a>
  ${d.questions.length?`<div class="lcta"><a class="btn big" href="#/quiz/${id}">${x.s!=null?`${t("tryAgain")} · ${t("lastScore")} ${x.s}%`:t("startPQ")} ${ic("arrow")}</a></div>`:""}`,"subjects",playlist(s,si,c,id),true);
- const v=$("#v");if(v){v.onerror=vFail;vVoice(v,$("#va"));const vt=S.vt;S.vt=null;if(vt&&vt.id===+id)v.addEventListener("loadedmetadata",()=>{v.currentTime=Math.min(vt.t,v.duration||vt.t);if(vt.play)v.play().catch(()=>{})},{once:true});let last=0;v.ontimeupdate=()=>{if(v.duration&&Date.now()-last>5000){last=Date.now();api("/progress",{method:"POST",body:{topic_id:id,watched:v.currentTime/v.duration,secs:spent(12)}}).catch(()=>{})}};
+ const v=$("#v");if(v){v.onerror=vFail;vVoice(v,$("#va"));vIdle(v);const vt=S.vt;S.vt=null;if(vt&&vt.id===+id)v.addEventListener("loadedmetadata",()=>{v.currentTime=Math.min(vt.t,v.duration||vt.t);if(vt.play)v.play().catch(()=>{})},{once:true});let last=0;v.ontimeupdate=()=>{if(v.duration&&Date.now()-last>5000){last=Date.now();api("/progress",{method:"POST",body:{topic_id:id,watched:v.currentTime/v.duration,secs:spent(12)}}).catch(()=>{})}};
   v.onplay=()=>{tick=Date.now()};v.onended=()=>api("/progress",{method:"POST",body:{topic_id:id,watched:1,secs:spent(12)}}).catch(()=>{})}else if(sc.length)paintScene()}
 function openTutor(){const e=$("#tutor"),o=e.hidden;e.hidden=!o;$("#tbtn").setAttribute("aria-expanded",o);if(o){e.scrollIntoView({behavior:"smooth",block:"center"});$("#qs").focus({preventScroll:true})}}
 const SPD=[1,1.25,1.5,2,.75];
@@ -1397,7 +1417,7 @@ function pSel(k){S.psel=k;document.querySelectorAll(".pch").forEach(l=>l.classLi
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 // the student's name moves around the player, so a recording always shows whose account it came from
 function vFull(){const v=$("#v");if(!v)return;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
- const go=v.requestFullscreen||v.webkitRequestFullscreen;if(go)Promise.resolve(go.call(v)).catch(()=>v.webkitEnterFullscreen?.());else v.webkitEnterFullscreen?.()}
+ const p=v.closest(".player")||v,go=p.requestFullscreen||p.webkitRequestFullscreen;if(go)Promise.resolve(go.call(p)).catch(()=>v.webkitEnterFullscreen?.());else v.webkitEnterFullscreen?.()}
 // arrow keys: 10 seconds back / forward (not while typing)
 function vSkip(d){const v=$("#v");if(!v||!isFinite(v.duration||NaN))return false;const base=v.seeking&&v._to!=null?v._to:v.currentTime;v._to=Math.max(0,Math.min(v.duration,base+d));v.currentTime=v._to;
  const f=$("#skf");if(f){f.textContent=(d>0?"+":"−")+Math.abs(d)+" s";f.classList.remove("on");void f.offsetWidth;f.classList.add("on")}return true}
