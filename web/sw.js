@@ -1,7 +1,7 @@
 // ConceptLab service worker: makes the app installable, loads the shell fast and shows
 // an offline page when there is no connection. API calls and lesson media always go to
 // the network (they need sign-in and are too large to cache).
-const VERSION = "cl-v18";
+const VERSION = "cl-v19";
 const SHELL = ["/offline.html", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/favicon-32.png"];
 
 self.addEventListener("install", e => {
