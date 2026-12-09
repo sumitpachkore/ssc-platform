@@ -380,6 +380,71 @@ CK = c.post("/api/offline/check", json={"ids": [tc, t2c]}, headers={"Authorizati
 assert c.delete(f"/api/admin/tests/{t1}", headers=A).status_code == 200
 assert c.delete(f"/api/admin/subjects/{sub}", headers=A).status_code == 200
 
+# --- notifications: inbox, doubt replies, announcements, scheduled reminders ---
+from app import notify as nt
+from datetime import datetime as _dt
+pushed = []
+nt.send_push = lambda sid, title, body, url, tag, count=None: pushed.append((sid, title["en"], url, tag, count)) or 1
+def _wait_push(n=1):
+    for _ in range(40):
+        if len(pushed) >= n: return
+        time.sleep(0.05)
+def reg8(name):
+    r = c.post("/api/auth/register", json={**base, "email": f"{name.split()[0].lower()}.{uuid.uuid4().hex[:6]}@example.com", "name": name, "grade": "8"}).json()
+    return r["user"]["id"], {"Authorization": f"Bearer {r['token']}"}
+s1, X1 = reg8("Kiran Jadhav"); s2, X2 = reg8("Mira Shah")
+assert c.get("/api/notes", headers=X1).json()["rows"] == [] and c.get("/api/notes/count").status_code == 401
+q = c.post("/api/community", json={"title": "What is a prime number exactly?"}, headers=X1).json()["id"]
+a = c.post(f"/api/community/{q}/answers", json={"body": "A number with exactly two factors."}, headers=X2).json()["id"]
+assert c.get("/api/notes/count", headers=X1).json()["unread"] == 1
+assert c.post(f"/api/community/{q}/best", json={"answer_id": a}, headers=X1).status_code == 200
+N2 = c.get("/api/notes", headers=X2).json()["rows"]; assert N2[0]["title"].startswith("⭐") and N2[0]["url"] == f"#/doubt/{q}", N2
+N = c.get("/api/notes", headers=X1).json(); assert N["rows"][0]["title"] == "Mira S. answered your doubt" and not N["rows"][0]["read"], N
+assert c.get("/api/notes/count", headers=X1).json()["unread"] == 0, "opening the inbox clears the count"
+assert c.post("/api/notes/read", json={"ids": [N["rows"][0]["id"]]}, headers=X1).status_code == 200
+assert c.get("/api/notes", headers=X1).json()["rows"][0]["read"]
+c.post("/api/notes/read", json={"ids": [N2[0]["id"]]}, headers=X1)
+assert not c.get("/api/notes", headers=X2).json()["rows"][0]["read"], "can't mark someone else's"
+c.put("/api/me/lang", json={"lang": "mr"}, headers=X2)
+assert "सर्वोत्तम" in c.get("/api/notes", headers=X2).json()["rows"][0]["title"]
+# announcements from the admin
+assert c.post("/api/admin/announce", json={"title": "Hi", "url": "#/home"}, headers=A).status_code == 400
+assert c.post("/api/admin/announce", json={"title": "Holiday on Monday", "url": "https://example.com"}, headers=A).status_code == 400
+assert c.post("/api/admin/announce", json={"title": "Holiday on Monday"}).status_code == 401
+info = c.get("/api/admin/announce?grade=8", headers=A).json(); assert info["count"] >= 2
+r = c.post("/api/admin/announce", json={"title": "New mock papers are up", "body": "Try them this week.", "grade": "8", "url": "#/tests"}, headers=A).json()
+assert r["sent"] == info["count"], r
+assert c.get("/api/notes", headers=X1).json()["rows"][0]["title"] == "New mock papers are up"
+assert all(n["title"] != "New mock papers are up" for n in c.get("/api/notes", headers=H).json()["rows"]), "other classes don't get it"
+assert c.get("/api/admin/announce", headers=A).json()["history"][0]["sent"] == r["sent"]
+# scheduled: Kiran has push on (a test subscription), reminders at 7 pm, a 3-day streak up to yesterday
+c.post("/api/push/subscribe", json={"endpoint": "https://push.invalid/k1", "keys": {"p256dh": "x", "auth": "y"}}, headers=X1)
+c.put("/api/me/reminders", json={"remind": True, "hour": 19}, headers=X1)
+from app.db import db as _db
+with _db() as cc:
+    for k in (1, 2, 3): cc.run("insert into activity(student_id, day, secs) values(?,?,?)", (s1, (_d.today() - _td(days=k)).isoformat(), 600))
+at = _dt.now(nt.IST).replace(hour=19, minute=5)
+pushed.clear(); assert nt.daily_reminders(at) == 1; _wait_push()
+assert pushed[0][0] == s1 and ("3" in pushed[0][1] or "day 4" in pushed[0][1]) and pushed[0][2].startswith("/?n=") and pushed[0][2].endswith("#/home") and pushed[0][3] == "study", pushed
+assert nt.daily_reminders(at) == 0, "once a day"
+pushed.clear(); assert nt.streak_alerts(at.replace(hour=21)) == 1; _wait_push()
+assert "ends at midnight" in pushed[0][1] and nt.streak_alerts(at.replace(hour=21)) == 0, pushed
+pushed.clear(); nt.notify([s1], "news", {"en": "Late news"}, {"en": ""}, "#/home", at=at.replace(hour=23)); time.sleep(0.3)
+assert not pushed and c.get("/api/notes/count", headers=X1).json()["unread"] >= 1, "quiet hours: inbox only"
+sun = (at - _td(days=(at.weekday() - 6) % 7)).replace(hour=18)
+assert nt.weekly_summary(sun) >= 1 and nt.weekly_summary(sun) == 0
+W = next(n for n in c.get("/api/notes", headers=X1).json()["rows"] if n["url"] == "#/progress"); assert W["body"].startswith("3 days studied · 30 min"), W
+assert c.put("/api/admin/exam", json={"grade": "8", "date": (_dt.now(nt.IST).date() + _td(days=7)).isoformat()}, headers=A).status_code == 200
+assert nt.exam_alerts(at.replace(hour=9)) >= 2 and nt.exam_alerts(at.replace(hour=9)) == 0
+assert any(n["title"] == "7 days to the board exam" for n in c.get("/api/notes", headers=X1).json()["rows"])
+nt.content_digest(at.replace(hour=10))   # first run only records what already exists
+with _db() as cc: cc.run("insert into tests(grade, title_en, title_mr, published, created) values('8','Algebra quiz','बीजगणित चाचणी',1,?)", (time.time(),))
+_dg = nt.content_digest(at.replace(hour=17)); assert _dg >= 2 and nt.content_digest(at.replace(hour=17)) == 0
+D = c.get("/api/notes", headers=X1).json()["rows"][0]; assert (D["title"], D["body"], D["url"]) == ("New in your class ✨", "New test: Algebra quiz.", "#/tests"), D
+assert c.get("/api/notes", headers=X2).json()["rows"][0]["body"] == "नवीन चाचणी: बीजगणित चाचणी."
+c.put("/api/admin/exam", json={"grade": "8", "date": ""}, headers=A)
+c.post("/api/push/unsubscribe", json={"endpoint": "https://push.invalid/k1"}, headers=X1)
+
 # --- pages and installable-app files ---
 assert c.get("/").status_code == 200 and c.get("/admin.html").status_code == 200
 for f in ("/manifest.json", "/sw.js", "/offline.html", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/icons/apple-touch-icon.png"):

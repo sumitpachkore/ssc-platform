@@ -49,6 +49,11 @@ TABLES = [
     # Photos students attach to doubts and answers (re-encoded on upload, so no location or camera data is kept).
     # No foreign keys: a photo no doubt or answer uses any more is removed by sweep_photos in community.py.
     ("photos", ["name text primary key", "student_id integer", "created {FLOAT}"]),
+    # Notifications: the in-app inbox (see notify.py); note_once makes each scheduled notification go out only once
+    ("notes", ["id {PK}", "student_id integer references students(id) on delete cascade", "kind text", "title text",
+               "body text", "url text", "read integer default 0", "created {FLOAT}"]),
+    ("note_once", ["student_id integer", "k text", "created {FLOAT}", "primary key(student_id, k)"]),
+    ("announcements", ["id {PK}", "grade text", "title text", "body text", "url text", "sent integer", "created {FLOAT}"]),
     ("settings", ["k text primary key", "v text"]),   # small app-wide values: exam dates, push keys
     # Board-pattern tests: a chapter test (chapter_id set) or a full mock paper for a subject
     ("tests", ["id {PK}", "grade text not null", "subject_id integer references subjects(id) on delete cascade",
@@ -169,12 +174,13 @@ def init():
                           ("remind", "integer default 1"), ("remind_hour", "integer default 19"), ("reminded", "text")):
             if not has_column(c, "students", col): c.run(f"alter table students add column {col} {kind}")
         for table, col, kind in (("doubts", "photo", "text"), ("answers", "photo", "text"),
-                                 ("doubts", "ai_answer", "text"), ("doubts", "ai_at", fl)):   # AI step-by-step solution
+                                 ("doubts", "ai_answer", "text"), ("doubts", "ai_at", fl), ("students", "notes_seen", fl)):   # AI step-by-step solution
             if not has_column(c, table, col): c.run(f"alter table {table} add column {col} {kind}")
         if not has_column(c, "activity", "secs"):   # approximate study time per day
             c.run("alter table activity add column secs integer default 0")
         c.run("create unique index if not exists subjects_grade_name on subjects(grade, name_en)")
         c.run("create index if not exists doubts_grade on doubts(grade, created)")
+        c.run("create index if not exists notes_student on notes(student_id, created)")
         c.run("create index if not exists answers_doubt on answers(doubt_id)")
         c.run("create index if not exists students_grade on students(grade)")
         c.run("create index if not exists students_school on students(lower(school))")

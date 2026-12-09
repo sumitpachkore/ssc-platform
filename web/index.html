@@ -284,6 +284,15 @@ a.card:hover{border-color:#d6c4fb;box-shadow:0 10px 30px rgba(91,46,180,.14)}
 .aisol{margin-top:16px;border:2px solid var(--brand);background:linear-gradient(180deg,var(--tint),var(--card) 120px)}.aitop{display:flex;gap:12px;align-items:flex-start}.aitop h2{font-size:18px;margin:0 0 4px}.aitop p{margin:0;color:var(--ink2);font-size:14px}
 .aitext{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:14px 0 8px;color:var(--ink);font-size:15.5px}.aisol .note{margin:0}
 .aisol.ask{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}.aisol.ask .btn{flex:none}.aisol #aigo:disabled{opacity:1;cursor:progress}
+.hbell{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--ink2)}.hbell:hover{background:var(--bg);color:var(--ink)}.hbell svg{width:22px;height:22px}
+.nb{position:absolute;top:2px;right:0;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#ff3b30;color:#fff;font-size:11px;font-weight:800;line-height:19px;text-align:center;border:2px solid var(--card);box-sizing:content-box}
+.bell .nb{top:4px;right:4px;border-color:#7a3ee6}
+.nthead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.nthead .h1{margin:0}
+.ntlist{display:grid;gap:8px}.ntrow{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;position:relative}
+.ntrow:hover{border-color:var(--c)}.ntrow .sico{flex:none;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.ntrow b{display:block;font-size:15px;line-height:1.35;font-weight:600}.ntrow small{display:block;color:var(--ink2);font-size:14px;margin-top:2px;overflow-wrap:anywhere}.ntrow time{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+.ntrow.new{background:color-mix(in srgb,var(--brand) 6%,var(--card));border-color:color-mix(in srgb,var(--brand) 30%,var(--line))}.ntrow.new b{font-weight:800}
+.ntdot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--brand);margin-top:6px}
 .dots{display:inline-flex;gap:3px}.dots i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:bob 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @media (prefers-reduced-motion:reduce){.dots i{animation:none}}
 .guide{display:flex;gap:12px;background:var(--tint);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--ink2)}.guide b{display:block;color:var(--brand2);font-size:14px}.guide svg{color:var(--brand2);margin-top:2px}
@@ -970,7 +979,7 @@ function courseSide(s,si,cid){const m=mstats(sTopics(s));return `<a class="chead
 function shell(title,body,nav,side,bare){const u=S.user,st=S.stats;document.title=title+" · "+BRAND;clearTimeout(skT);document.body.classList.remove("focus");document.body.classList.toggle("bare",!!bare);
  $("#root").innerHTML=`<header class="hdr"><div class="l" style="position:relative"><button class="hbtn" id="sbtn" onclick="toggleMenu(event)" aria-expanded="false" aria-haspopup="true">${t("subjects")} ${ic("down")}</button>
  <div class="menu" id="smenu"><div class="mh">${tf("subjS",{g:esc(u.grade)})}</div>${S.tree.map((s,i)=>`<a href="#/subject/${s.id}"><span class="sico" style="--c:${col(i)}">${ic(sIcon(s))}</span><div><b>${esc(pick(s,"name"))}</b><small>${mstats(sTopics(s)).pc}% ${t("mastery")}</small></div></a>`).join("")||`<p class="note" style="padding:8px 10px;margin:0">${tf("soonH",{g:esc(u.grade)})}</p>`}</div></div>
- <a class="logo" href="#/home">${LOGO}</a><div class="r">${langSw()}${themeBtn()}${st?`<span class="streak" title="${st.streak} ${t("streak")}">${ic("fire")}<b>${st.streak}</b></span>`:""}<a class="av" href="#/profile" aria-label="${t("profile")}">${initial(u)}</a></div></header>
+ <a class="logo" href="#/home">${LOGO}</a><div class="r">${langSw()}${themeBtn()}${st?`<span class="streak" title="${st.streak} ${t("streak")}">${ic("fire")}<b>${st.streak}</b></span>`:""}<a class="hbell" href="#/notes" aria-label="${t("notif")}">${ic("bell")}<b class="nb" hidden></b></a><a class="av" href="#/profile" aria-label="${t("profile")}">${initial(u)}</a></div></header>
  <div class="wrap"><aside class="side">${side||learnerSide(nav)}</aside><main id="main">${body}</main></div>
  <nav class="tabs">${NAV.filter(([k])=>TABS.includes(k)).map(([k,i])=>`<a href="#/${k}" class="${nav===k?"on":""}">${ic(i)}<span>${t(k)}</span></a>`).join("")}</nav>`;scrollTo(0,0)}
 function toggleMenu(e){e.stopPropagation();const m=$("#smenu"),o=!m.classList.contains("open");m.classList.toggle("open",o);$("#sbtn").setAttribute("aria-expanded",o)}
@@ -1342,7 +1351,7 @@ function home(){const st=S.stats,u=S.user,m=mstats(S.tree.flatMap(sTopics)),cs=c
  const nudge=!S.tree.length||st.today?"":`<div class="nudge" role="status"><span aria-hidden="true">${st.streak?"🔥":"✨"}</span>${st.streak?tf("keepStreak",{n:st.streak}):t("startStreak")}</div>`;
  shell(t("home"),`<section class="hh" aria-label="${t("home")}"><div class="hhr"><a class="hav" href="#/profile" aria-label="${t("profile")}">${initial(u)}${st.streak?`<span class="hst" title="${st.streak} ${t("streak")}">🔥${st.streak}</span>`:""}</a>
  <div class="grow hht"><h1>${tf("hiThere",{n:esc(u.name.split(" ")[0])})}</h1><span>${dt} · ${t("std")} ${esc(u.grade)}</span></div>
- <a class="cbtn bell" href="#/community" onclick="S.cf={...S.cf,filter:'mine',page:1}" aria-label="${t("notif")}">${ic("bell")}<i class="dot" hidden></i></a></div>
+ <a class="cbtn bell" href="#/notes" aria-label="${t("notif")}">${ic("bell")}<b class="nb" hidden></b></a></div>
  <div class="hhm"><p class="hhq">${t("hhSub")}</p>${langSw()}</div><div class="hhs"><span><b><span aria-hidden="true">🔥</span> ${st.streak}</b><small>${t("streak")}</small></span><span><b><span aria-hidden="true">🏆</span> ${m.c[3]}/${m.n}</b><small>${t("topicsMastered")}</small></span>${st.revise.length?`<a href="#/revision"><b><span aria-hidden="true">🔁</span> ${st.revise.length}</b><small>${t("toRevise")}</small></a>`:""}</div></section>
  ${nudge}
  ${!S.tree.length?soon():`<div class="sech"><h2>${t("contL")}</h2>${cs.length>1?carArrows("clist"):""}<a href="#/subjects">${t("seeAll")}</a></div>
@@ -1548,7 +1557,7 @@ async function route(){document.querySelectorAll("audio").forEach(a=>a.pause());
  const [,pg="home",arg]=location.hash.split("/");showLoading();
  try{let tree,stats;try{[tree,stats]=await Promise.all([api("/tree"),api("/stats")]);localStorage.cache=JSON.stringify({tree,stats});S.off=false}
   catch(e){const c=e.net&&JSON.parse(localStorage.cache||"null");if(!c)throw e;({tree,stats}=c);S.off=true}S.tree=tree;S.stats=stats;
-  clearInterval(S.L?.tm);({home,subjects,progress,revision,profile,plans,community,ask:askPage,doubt:()=>doubtPage(arg),subject:()=>subject(arg),chapter:()=>chapter(arg),lesson:()=>lesson(arg),quiz:()=>quiz(arg),tests:testsPage,test:()=>testRun(arg),result:()=>testResult(arg),cards:()=>cardsPage(arg),refer:referPage,offline:offlinePage}[pg]||home)()}catch(e){clearTimeout(skT);if(S.user)toast(e.message)}}
+  clearInterval(S.L?.tm);({home,subjects,progress,revision,profile,plans,community,ask:askPage,doubt:()=>doubtPage(arg),subject:()=>subject(arg),chapter:()=>chapter(arg),lesson:()=>lesson(arg),quiz:()=>quiz(arg),tests:testsPage,test:()=>testRun(arg),result:()=>testResult(arg),cards:()=>cardsPage(arg),refer:referPage,offline:offlinePage,notes:notesPage}[pg]||home)()}catch(e){clearTimeout(skT);if(S.user)toast(e.message)}}
 async function boot(){document.documentElement.lang=S.lang;if(S.tok){showLoading();try{S.user=await api("/me");S.lang=S.user.lang||S.lang;localStorage.me=JSON.stringify(S.user);offRenew()}
  catch(e){if(e.net)S.user=JSON.parse(localStorage.me||"null")}}route()}
 addEventListener("hashchange",route);addEventListener("DOMContentLoaded",boot);
@@ -1615,7 +1624,7 @@ addEventListener("hashchange",route);addEventListener("DOMContentLoaded",boot);
 #remc .btn{margin:0}
 </style>
 <script src="/vault.js?v=1"></script>
-<script src="/study.js?v=1"></script>
+<script src="/study.js?v=2"></script>
 <style>
 .install{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;display:flex;align-items:center;gap:10px;background:var(--nav);color:#fff;border:0;border-radius:12px;padding:10px 14px 10px 10px;font-weight:500;box-shadow:0 8px 24px rgba(20,16,50,.3)}
 .install img{width:26px;height:26px;border-radius:7px}

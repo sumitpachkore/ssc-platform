@@ -17,6 +17,7 @@ from pydantic import BaseModel
 from PIL import Image, ImageOps
 from .db import db, now, DATA
 from .auth import student_req, media_url, ai_quota, GRADES
+from .notify import notify
 
 router = APIRouter(prefix="/api/community")
 PER_PAGE = 20
@@ -75,6 +76,10 @@ def _public_doubt(r: dict, s, full=False) -> dict:
             "author": display_name(r["author"], r["author_role"]), "author_teacher": r["author_role"] == "teacher",
             "mine": r["student_id"] == s["id"], "photo": media_url(r["photo"]), "has_ai": bool(r["has_ai"])}
 
+
+def _about(title: str) -> dict:
+    t = title if len(title) <= 90 else title[:88] + "…"
+    return {"en": t, "mr": t}
 
 # ---------- photos ----------
 def drop_photos(c, names):
@@ -189,6 +194,10 @@ def answer(did: int, b: AnswerIn, s=Depends(student_req)):
         photo = _own_photo(c, b.photo, s["id"])
         aid = c.val("insert into answers(doubt_id, student_id, body, photo, created) values(?,?,?,?,?) returning id",
                     (did, s["id"], body, photo, now()))
+    who = display_name(s["name"], s.get("role"))
+    title = ({"en": f"Teacher {who} answered your doubt", "mr": f"शिक्षक {who} यांनी तुमच्या शंकेचे उत्तर दिले"} if is_teacher(s) else
+             {"en": f"{who} answered your doubt", "mr": f"{who} यांनी तुमच्या शंकेचे उत्तर दिले"})
+    notify([d["student_id"]], "reply", title, _about(d["title"]), f"#/doubt/{did}")
     return {"id": aid}
 
 
@@ -201,7 +210,12 @@ def mark_best(did: int, b: BestIn, s=Depends(student_req)):
         if d["student_id"] != s["id"]: raise HTTPException(403, "Only the person who asked can choose the best answer")
         if b.answer_id and not c.one("select 1 x from answers where id=? and doubt_id=?", (b.answer_id, did)):
             raise HTTPException(404, "Answer not found")
+        before = d["best_answer"]
         c.run("update doubts set best_answer=? where id=?", (b.answer_id, did))
+        a = c.one("select student_id from answers where id=?", (b.answer_id,)) if b.answer_id and b.answer_id != before else None
+    if a and a["student_id"] != s["id"]:
+        notify([a["student_id"]], "reply", {"en": "⭐ Your answer was marked best", "mr": "⭐ तुमचे उत्तर सर्वोत्तम ठरले"},
+               _about(d["title"]), f"#/doubt/{did}")
     return {"ok": True}
 
 
@@ -292,4 +306,7 @@ def solve(did: int, s=Depends(student_req)):
         with db() as c: c.run("update doubts set ai_at=null where id=?", (did,))
         raise
     with db() as c: c.run("update doubts set ai_answer=?, ai_at=? where id=?", (text, now(), did))
+    if d["student_id"] != s["id"]:
+        notify([d["student_id"]], "reply", {"en": "✨ A step-by-step solution is ready", "mr": "✨ टप्प्याटप्प्याने उत्तर तयार आहे"},
+               _about(d["title"]), f"#/doubt/{did}")
     return {"ai": text}

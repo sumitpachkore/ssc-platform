@@ -487,7 +487,7 @@ def set_reminders(b: RemindIn, s=Depends(student_req)):
         c.run("update students set remind=?, remind_hour=? where id=?", (int(b.remind), b.hour, s["id"]))
         return public(c, c.one("select * from students where id=?", (s["id"],)))
 
-def send_push(sid: int, title: dict, body: dict, url: str = "/#/home", tag: str = "conceptlab"):
+def send_push(sid: int, title: dict, body: dict, url: str = "/#/home", tag: str = "conceptlab", count: int | None = None):
     """Send to every device the student turned reminders on. Expired subscriptions are removed."""
     try:
         from pywebpush import webpush, WebPushException
@@ -500,7 +500,7 @@ def send_push(sid: int, title: dict, body: dict, url: str = "/#/home", tag: str 
         priv, _ = _vapid_keys(c); claim = get_setting(c, "push_sub") or "mailto:noreply@conceptlab.app"
         lang = c.val("select lang from students where id=?", (sid,)) or "en"
     v = Vapid02.from_raw(priv.encode()); sent = 0
-    data = json.dumps({"title": title.get(lang) or title["en"], "body": body.get(lang) or body["en"], "url": url, "tag": tag}, ensure_ascii=False)
+    data = json.dumps({"title": title.get(lang) or title["en"], "body": body.get(lang) or body["en"], "url": url, "tag": tag, "count": count}, ensure_ascii=False)
     for x in subs:
         try:
             webpush({"endpoint": x["endpoint"], "keys": {"p256dh": x["p256dh"], "auth": x["auth"]}}, data,
@@ -516,31 +516,9 @@ def send_push_bg(sid: int, title: dict, body: dict, url: str = "/#/home"):
     threading.Thread(target=send_push, args=(sid, title, body, url), daemon=True).start()
 
 def run_reminders(at: datetime | None = None) -> int:
-    """Once a day, at the hour each student picked (India time): a nudge only if there is something to do."""
-    at = at or datetime.now(IST); today = at.date().isoformat(); hour = at.hour; n = 0
-    with db() as c:
-        rows = c.all("select s.id, s.grade, s.name from students s where s.remind=1 and s.remind_hour=? and (s.reminded is null or s.reminded<>?) "
-                     "and exists (select 1 from push_subs p where p.student_id=s.id)", (hour, today))
-        jobs = []
-        for r in rows:
-            # claim the student for today first, so two runs at the same time never both send
-            if not c.run("update students set reminded=? where id=? and (reminded is null or reminded<>?)", (today, r["id"], today)).rowcount: continue
-            studied = c.one("select 1 x from activity where student_id=? and day=?", (r["id"], date.today().isoformat()))
-            st = c.one("select * from students where id=?", (r["id"],)); dc = due_cards(c, st, limit=0); due = dc["n_due"] + dc["n_new"]; ex = exam_for(c, r["grade"])
-            first = r["name"].split()[0]
-            if not studied:
-                title = {"en": f"{first}, time for today's lesson 📚", "mr": f"{first}, आजचा धडा पाहूया 📚"}
-                body = {"en": "One short lesson keeps your streak going.", "mr": "एक छोटा धडा तुमचा सलग अभ्यास चालू ठेवतो."}
-            elif due:
-                title = {"en": f"{due} flashcards to revise", "mr": f"उजळणीसाठी {due} फ्लॅशकार्ड"}
-                body = {"en": "Two minutes of revision helps you remember for the exam.", "mr": "दोन मिनिटांची उजळणी परीक्षेत लक्षात ठेवायला मदत करते."}
-            else:
-                continue
-            if ex and ex["days"] <= 120:
-                body = {k: v + (f" {ex['days']} days to the exam." if k == "en" else f" परीक्षेला {ex['days']} दिवस.") for k, v in body.items()}
-            jobs.append((r["id"], title, body, "/#/cards" if studied else "/#/home"))
-    for j in jobs: n += send_push(*j)
-    return n
+    """Every scheduled notification (daily reminder, streak alert, weekly summary, exam countdown, new content)."""
+    from .notify import run_scheduled
+    return run_scheduled(at)
 
 @admin_router.post("/remind")
 def remind_now():

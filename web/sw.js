@@ -1,8 +1,8 @@
 // ConceptLab service worker: makes the app installable, loads the shell fast, opens the app without a
 // connection, plays lessons saved for offline (decrypting them only inside the app, see vault.js) and shows
 // study reminders. API calls and online lesson media always go to the network.
-const VERSION = "cl-v21";
-const SHELL = ["/offline.html", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/favicon-32.png", "/vault.js?v=1", "/study.js?v=1"];
+const VERSION = "cl-v22";
+const SHELL = ["/offline.html", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/favicon-32.png", "/vault.js?v=1", "/study.js?v=2"];
 importScripts("/vault.js?v=1");
 
 self.addEventListener("install", e => {
@@ -53,8 +53,13 @@ self.addEventListener("fetch", e => {
 // Study reminders (web push): the server sends {title, body, url, tag}.
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || "ConceptLab", {
-    body: d.body || "", tag: d.tag || "conceptlab", icon: "/icons/icon-192.png", badge: "/icons/favicon-32.png", data: { url: d.url || "/#/home" } }));
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.title || "ConceptLab", {
+      body: d.body || "", tag: d.tag || "conceptlab", renotify: true, icon: "/icons/icon-192.png", badge: "/icons/favicon-32.png",
+      data: { url: d.url || "/#/home" } }),
+    // the number on the app icon, and a nudge to open pages to refresh their bell
+    d.count != null && self.navigator.setAppBadge ? self.navigator.setAppBadge(d.count).catch(() => {}) : null,
+    clients.matchAll({ type: "window" }).then(l => l.forEach(w => w.postMessage({ type: "note" })))]));
 });
 
 self.addEventListener("notificationclick", e => {

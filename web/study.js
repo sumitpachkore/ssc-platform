@@ -22,8 +22,8 @@ Object.assign(U.en,{tests:"Tests",cards:"Flashcards",offline:"Downloads",refer:"
  how1:"Share your link or invite code with classmates.",how2:"Your friend creates an account with it.",how3:"When they take a membership, you both get free days.",
  shareMsg:"I study with ConceptLab: short visual lessons for Std 8 to 10 in English and Marathi. Sign up with my invite code {c} and get {f} extra days with your membership: {u}",
  refCode:"Invite code (optional)",refCodeH:"Got a code from a friend? You get extra days with your first membership.",
- remH:"Study reminders",remS:"A gentle notification once a day, only if you haven't studied yet or have flashcards to revise.",remOn:"Turn on reminders",remOff:"Turn off",remAt:"Remind me at",
- remOnT:"Reminders are on for this device",remDenied:"Notifications are blocked. Allow them for this site in your browser settings, then try again.",
+ remH:"Notifications on this device",remS:"Get replies to your doubts, your daily study reminder, streak alerts and news from your teachers, even when the app is closed. Nothing is sent between 10 pm and 7 am.",remOn:"Turn on notifications",remOff:"Turn off",remAt:"Daily study reminder at",
+ remOnT:"Notifications are on for this device",remDenied:"Notifications are blocked. Allow them for this site in your browser settings, then try again.",
  remIos:"On iPhone, first add ConceptLab to your Home Screen (Share, then Add to Home Screen). Open it from there and turn reminders on.",remNo:"This browser can't show reminders. Try Chrome on Android.",
  offH:"Downloads",offS:"Lessons saved for watching without internet. They play only inside ConceptLab, are locked to your account and can't be copied or opened in any other app.",
  offNone:"No saved lessons yet. Open a lesson and tap “Save offline”.",saveOff:"Save offline",offWhy:"Watch without internet",savingN:"Saving… {n}%",savedOff:"Saved offline",
@@ -47,8 +47,8 @@ Object.assign(U.mr,{tests:"चाचण्या",cards:"फ्लॅशका�
  how1:"तुमची लिंक किंवा आमंत्रण कोड वर्गमित्रांना पाठवा.",how2:"मित्र त्याने खाते उघडतो.",how3:"त्याने सदस्यत्व घेतले की दोघांनाही मोफत दिवस मिळतात.",
  shareMsg:"मी ConceptLab वर अभ्यास करतो: इयत्ता ८ ते १० साठी इंग्रजी आणि मराठीत छोटे दृश्य धडे. माझ्या आमंत्रण कोड {c} ने खाते उघडा आणि सदस्यत्वासोबत {f} जास्त दिवस मिळवा: {u}",
  refCode:"आमंत्रण कोड (ऐच्छिक)",refCodeH:"मित्राकडून कोड मिळाला? पहिल्या सदस्यत्वासोबत जास्त दिवस मिळतील.",
- remH:"अभ्यासाची आठवण",remS:"दिवसातून एकदा हलकी सूचना, फक्त अभ्यास बाकी असेल किंवा उजळणीची कार्डे असतील तेव्हा.",remOn:"आठवण चालू करा",remOff:"बंद करा",remAt:"या वेळी आठवण करा",
- remOnT:"या डिव्हाइसवर आठवण चालू आहे",remDenied:"सूचना बंद आहेत. ब्राउझर सेटिंगमध्ये या साइटसाठी परवानगी द्या आणि पुन्हा प्रयत्न करा.",
+ remH:"या डिव्हाइसवर सूचना",remS:"शंकांची उत्तरे, रोजची अभ्यासाची आठवण, सलग अभ्यासाच्या सूचना आणि शिक्षकांच्या बातम्या, अ‍ॅप बंद असतानाही मिळवा. रात्री १० ते सकाळी ७ या वेळेत काहीही पाठवले जात नाही.",remOn:"सूचना चालू करा",remOff:"बंद करा",remAt:"रोजची अभ्यासाची आठवण या वेळी",
+ remOnT:"या डिव्हाइसवर सूचना चालू आहेत",remDenied:"सूचना बंद आहेत. ब्राउझर सेटिंगमध्ये या साइटसाठी परवानगी द्या आणि पुन्हा प्रयत्न करा.",
  remIos:"iPhone वर आधी ConceptLab होम स्क्रीनवर जोडा (Share, नंतर Add to Home Screen). तिथून ॲप उघडा आणि आठवण चालू करा.",remNo:"या ब्राउझरमध्ये आठवण दाखवता येत नाही. Android वर Chrome वापरून पहा.",
  offH:"डाउनलोड",offS:"इंटरनेटशिवाय पाहण्यासाठी जतन केलेले धडे. ते फक्त ConceptLab मध्येच चालतात, तुमच्या खात्याशी जोडलेले असतात आणि कॉपी करता येत नाहीत किंवा दुसऱ्या ॲपमध्ये उघडत नाहीत.",
  offNone:"अजून जतन केलेले धडे नाहीत. धडा उघडा आणि “ऑफलाइन जतन करा” दाबा.",saveOff:"ऑफलाइन जतन करा",offWhy:"इंटरनेटशिवाय पहा",savingN:"जतन होत आहे… {n}%",savedOff:"ऑफलाइन जतन झाले",
@@ -222,3 +222,32 @@ function studySignOut(){const tok=S.tok;localStorage.removeItem("cache");localSt
  if(typeof VAULT!=="undefined")VAULT.wipe().catch(()=>{});
  if(tok&&pushOk())navigator.serviceWorker.getRegistration().then(r=>r&&r.pushManager.getSubscription()).then(sub=>{if(!sub)return;
   fetch("/api/push/unsubscribe",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({endpoint:sub.endpoint})}).catch(()=>{}).finally(()=>sub.unsubscribe())}).catch(()=>{})}
+
+/* ---- notifications: the bell, its unread count and the inbox ---- */
+Object.assign(U.en,{notif:"Notifications",notifs:"Notifications",ntToday:"Today",ntYest:"Yesterday",ntEarlier:"Earlier",ntAll:"Mark all as read",ntNew:"New",
+ ntNone:"You're all caught up",ntNoneS:"Replies to your doubts, reminders and news from your teachers will show up here.",ntUnread:"Notifications, {n} new"});
+Object.assign(U.mr,{notif:"सूचना",notifs:"सूचना",ntToday:"आज",ntYest:"काल",ntEarlier:"आधीच्या",ntAll:"सर्व वाचले म्हणून खूण करा",ntNew:"नवीन",
+ ntNone:"सर्व सूचना पाहिल्या",ntNoneS:"तुमच्या शंकांची उत्तरे, आठवणी आणि शिक्षकांच्या बातम्या येथे दिसतील.",ntUnread:"सूचना, {n} नवीन"});
+S.unread=0;let ntAt=0;
+function noteSet(n){S.unread=n;document.querySelectorAll(".nb").forEach(b=>{b.hidden=!n;b.textContent=n>9?"9+":n});
+ document.querySelectorAll(".hbell,.bell").forEach(a=>a.setAttribute("aria-label",n?tf("ntUnread",{n}):t("notif")));
+ try{n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.()}catch{}}
+async function noteBadge(force){if(!S.user)return;if(!force&&Date.now()-ntAt<30000)return noteSet(S.unread);ntAt=Date.now();
+ try{noteSet((await api("/notes/count")).unread)}catch{}}
+const _shellN=shell;shell=function(...a){_shellN(...a);noteBadge()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)noteBadge(true)});
+navigator.serviceWorker?.addEventListener("message",e=>{if(e.data?.type==="note"){noteBadge(true);if(location.hash==="#/notes")notesPage()}});
+// opened from a phone notification: /?n=<id>#/somewhere marks that one as read
+(()=>{const n=+new URLSearchParams(location.search).get("n");if(!n)return;history.replaceState(null,"",location.pathname+location.hash);
+ if(localStorage.tok)fetch("/api/notes/read",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+localStorage.tok},body:JSON.stringify({ids:[n]})}).catch(()=>{})})();
+const NTK={reply:["chat","#2f80ed"],study:["fire","#f2711c"],content:["spark","#7a3ee6"],news:["bell","#0f9d6b"]};
+async function notesPage(){let L;try{L=await api("/notes")}catch(e){return toast(e.message)}
+ ntAt=Date.now();S.unread=0;const d0=new Date();d0.setHours(0,0,0,0);const t0=d0/1000,G=[[t("ntToday"),[]],[t("ntYest"),[]],[t("ntEarlier"),[]]];
+ L.rows.forEach(n=>G[n.created>=t0?0:n.created>=t0-86400?1:2][1].push(n));
+ const row=n=>{const[i,c]=NTK[n.kind]||NTK.news;return `<a class="ntrow ${n.read?"":"new"}" href="${esc(n.url)}" onclick="noteOpen(${n.id})" style="--c:${c}"><span class="sico">${ic(i)}</span><span class="grow"><b>${esc(n.title)}</b>${n.body?`<small>${esc(n.body)}</small>`:""}<time>${rel(n.created)}</time></span>${n.read?"":`<i class="ntdot" role="img" aria-label="${t("ntNew")}"></i>`}</a>`};
+ shell(t("notifs"),`<div class="nthead"><h1 class="h1">${t("notifs")}</h1>${L.rows.some(n=>!n.read)?`<button class="btn sec sm" onclick="notesAllRead()">${ic("check")} ${t("ntAll")}</button>`:""}</div>
+ ${L.rows.length?G.filter(g=>g[1].length).map(([h,r])=>`<h2 class="sec-h">${h}</h2><div class="ntlist">${r.map(row).join("")}</div>`).join("")
+ :`<div class="card empty">${mascot("wave")}<h2 style="font-size:19px;margin:8px 0 4px">${t("ntNone")}</h2><p style="margin:0">${t("ntNoneS")}</p></div>`}
+ <div class="card" id="remc" style="margin-top:24px"></div>`,"notes");remDraw()}
+function noteOpen(id){api("/notes/read",{method:"POST",body:{ids:[id]}}).catch(()=>{})}
+async function notesAllRead(){try{await api("/notes/read",{method:"POST",body:{ids:null}});notesPage()}catch(e){toast(e.message)}}

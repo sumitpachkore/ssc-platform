@@ -10,6 +10,7 @@ from pydantic import BaseModel
 from .db import db, init, now, DATA, ROOT, PG
 from .auth import (router as student_router, student_req, student_stats, hash_password, clean_profile, media_url, media_ok,
                    signed_lessons, topic_grade, GRADES)
+from . import notify
 from .community import router as community_router, doubt_photos, drop_photos
 from .adminauth import admin
 from . import study
@@ -471,6 +472,8 @@ app.include_router(student_router)
 app.include_router(community_router)
 app.include_router(study.router)
 app.include_router(study.admin_router)
+app.include_router(notify.router)
+app.include_router(notify.admin_router)
 study.start_reminders()
 
 with db() as _c:

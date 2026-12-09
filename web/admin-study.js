@@ -105,3 +105,29 @@ function cDraw(){$("#cz").innerHTML=A.cards.length?A.cards.map((x,i)=>`<div clas
 function cAdd(){cRead();A.cards.push({f:{},b:{}});cDraw();const l=[...document.querySelectorAll("#cz .qcard")].pop();l.scrollIntoView({behavior:"smooth"});l.querySelector("input").focus({preventScroll:true})}
 function cDel(i){cRead();A.cards.splice(i,1);cDraw()}
 function cSave(tid){cRead();send(null,`/admin/topics/${tid}/cards`,"PUT",{cards:A.cards},"Flashcards saved")}
+
+/* ---- notifications: announcements to students ---- */
+Object.assign(P,{bell:"M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"});
+const NLINKS=[["#/home","Home"],["#/tests","Tests"],["#/subjects","Subjects"],["#/cards","Flashcards"],["#/community","Community"],["#/progress","Progress"],["#/plans","Plans"],["#/refer","Refer & win"]];
+A.ng=A.ng||"";
+async function notifyPage(){const I=await api("/admin/announce?grade="+A.ng),aud=g=>g?"Std "+g:"All classes";
+ shell("notify","Notifications",`<span class="eyebrow">Notifications</span><h1 class="big">Announcements</h1>
+ <p class="sub">Your message goes to each student's notification bell, and to their phone if they turned notifications on (between 7 am and 10 pm). Doubt replies, daily study reminders, streak alerts, the Sunday summary, new lessons and tests (5 pm) and the exam countdown are sent automatically.</p>
+ <form class="card form" style="margin-top:18px" onsubmit="return sendNote(event)"><h2 style="margin:0">${ic("bell")} New announcement</h2>
+ <div class="two"><label>Send to<select id="ng" onchange="A.ng=this.value;notifyPage()"><option value="">All classes</option>${GRADES.map(g=>`<option value="${g}" ${A.ng===g?"selected":""}>Std ${g}</option>`).join("")}</select></label>
+ <label>Opens<select id="nu">${NLINKS.map(([u,l])=>`<option value="${u}">${l}</option>`).join("")}</select></label></div>
+ <label>Title<input id="ntt" maxlength="80" required placeholder="e.g. New mock papers are up" oninput="notePrev()"></label>
+ <label>Message (optional)<textarea id="ntb" maxlength="300" rows="3" style="min-height:0;font:inherit;line-height:1.45" placeholder="e.g. Try one this weekend and check your rank." oninput="notePrev()"></textarea></label>
+ <div><small style="color:var(--muted);display:block;margin-bottom:6px">Preview on a phone</small><div id="nprev" style="display:flex;gap:12px;align-items:flex-start;max-width:420px;padding:12px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--line)"></div></div>
+ <div class="err" id="nter"></div><div><button class="btn" id="ntgo">${ic("bell")} Send to ${I.count} ${I.count===1?"student":"students"}</button></div></form>
+ <h2 class="hd" style="margin:26px 0 10px;font-size:22px">Sent</h2>
+ ${I.history.length?`<div class="card" style="padding:8px 0"><div class="tablewrap"><table><thead><tr><th>Announcement</th><th>To</th><th class="hide-m">Students</th><th class="hide-m">Sent</th></tr></thead><tbody>
+ ${I.history.map(h=>`<tr><td><b>${esc(h.title)}</b>${h.body?`<small style="display:block;color:var(--muted)">${esc(h.body)}</small>`:""}</td><td class="nw">${aud(h.grade)}</td><td class="hide-m">${h.sent}</td><td class="hide-m nw">${when(h.created)}</td></tr>`).join("")}</tbody></table></div></div>`
+ :`<p class="sub">Nothing sent yet.</p>`}`);notePrev()}
+function notePrev(){const t=$("#ntt")?.value.trim(),b=$("#ntb")?.value.trim(),e=$("#nprev");if(!e)return;
+ e.innerHTML=`<img src="/icons/icon-192.png" alt="" width="36" height="36" style="border-radius:8px;flex:none"><div style="min-width:0"><small style="color:var(--muted)">ConceptLab · now</small><b style="display:block">${esc(t||"Your title")}</b>${b?`<span style="display:block;font-size:14px;color:var(--ink2)">${esc(b)}</span>`:""}</div>`}
+async function sendNote(e){e.preventDefault();const b={title:$("#ntt").value.trim(),body:$("#ntb").value.trim(),grade:A.ng,url:$("#nu").value};$("#nter").textContent="";
+ if(b.title.length<3){$("#nter").textContent="Write a title of at least 3 characters";return false}
+ const n=$("#ntgo").textContent.match(/\d+/)?.[0];if(!confirm(`Send "${b.title}" to ${n} students (${A.ng?"Std "+A.ng:"all classes"})?\n\nThis can't be undone.`))return false;
+ $("#ntgo").disabled=true;try{const r=await api("/admin/announce",{method:"POST",body:b});toast(`Sent to ${r.sent} students`+(r.quiet?" (phones get it after 7 am)":""));await notifyPage()}
+ catch(x){$("#nter").textContent=x.message;$("#ntgo").disabled=false}return false}
