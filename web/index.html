@@ -868,10 +868,10 @@ const $=s=>document.querySelector(s);
 const fmt=p=>"₹"+(p/100).toLocaleString("en-IN");
 const day=ts=>ts?new Date(ts*1000).toLocaleDateString(S.lang==="mr"?"mr-IN":"en-IN",{day:"numeric",month:"short",year:"numeric"}):"";
 async function api(path,o={}){const h={};if(S.tok)h.Authorization="Bearer "+S.tok;if(o.body){h["Content-Type"]="application/json";o={...o,body:JSON.stringify(o.body)}}
- const r=await fetch("/api"+path,{...o,headers:h});const d=await r.json().catch(()=>({}));
+ const r=await fetch("/api"+path,{...o,headers:h}).catch(()=>{throw Object.assign(new Error(t("offMode")),{net:true})});const d=await r.json().catch(()=>({}));
  if(r.status===401&&S.tok){signOut(true);throw new Error("Please sign in again")}if(!r.ok)throw new Error(d.detail||"Something went wrong");return d}
 function toast(m){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),2600)}
-function signOut(silent){localStorage.removeItem("tok");S.tok=null;S.user=null;S.stats=null;if(!silent)toast(S.lang==="mr"?"साइन आउट झाले":"Signed out");if(location.hash==="#/signin")route();else location.hash="#/signin"}
+function signOut(silent){try{studySignOut()}catch{}localStorage.removeItem("tok");S.tok=null;S.user=null;S.stats=null;if(!silent)toast(S.lang==="mr"?"साइन आउट झाले":"Signed out");if(location.hash==="#/signin")route();else location.hash="#/signin"}
 
 /* ---------- content helpers ---------- */
 const col=i=>`var(--s${i%7})`;
@@ -918,7 +918,8 @@ function authView(){clearTimeout(skT);document.body.classList.remove("bare");con
   <label class="full"><span>${t("school")} ${R}</span><input id="rs" autocomplete="organization" required maxlength="120" value="${esc(d.school)}"></label>
   <label><span>${t("cls")} ${R}</span><select id="rg" required><option value="">—</option>${opts(GRADES,d.grade,g=>t("std")+" "+g)}</select></label>
   <label><span>${t("board")} ${R}</span><select id="rb">${opts(BOARDS,d.board)}</select></label>
-  <label class="full">${t("lang")}<select id="rl">${opts(["en","mr"],d.lang||S.lang,x=>x==="en"?"English":"मराठी")}</select></label></div>
+  <label class="full">${t("lang")}<select id="rl">${opts(["en","mr"],d.lang||S.lang,x=>x==="en"?"English":"मराठी")}</select></label>
+  <label class="full">${t("refCode")}<input id="rr" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(d.ref??localStorage.ref??"")}" placeholder="ABC123"><small class="note">${t("refCodeH")}</small></label></div>
   <div class="err" id="er" role="alert"></div><button class="btn wide" id="go">${t("createGo")}</button>
   <p class="note" style="text-align:center;margin:0">${t("haveAcc")} <a href="#/signin" style="color:var(--brand2);font-weight:600">${t("signIn")}</a></p></form>`
  :`<form class="form" onsubmit="return doSignin(event)"><label>${t("email")}<input id="le" type="email" autocomplete="email" required placeholder="you@example.com" value="${esc(d.email)}"></label>
@@ -927,8 +928,8 @@ function authView(){clearTimeout(skT);document.body.classList.remove("bare");con
   <p class="note" style="margin:0">${t("forgot")}</p>
   <p class="note" style="text-align:center;margin:0">${t("noAcc")} <a href="#/signup" style="color:var(--brand2);font-weight:600">${t("signUp")}</a></p></form>`}</div></div></div>`;
  if(matchMedia("(min-width:901px)").matches)document.querySelector(".acard input")?.focus()}
-function keepDraft(){const v=id=>$("#"+id)?.value;if($("#rn"))S.draft={name:v("rn"),email:v("re"),school:v("rs"),grade:v("rg"),board:v("rb"),lang:v("rl")};else if($("#le"))S.draft.email=v("le")}
-async function enter(r){S.tok=r.token;localStorage.tok=r.token;S.user=r.user;S.lang=r.user.lang||S.lang;localStorage.lang=S.lang;S.draft={};S.stats=null;location.hash="#/home";await route()}
+function keepDraft(){const v=id=>$("#"+id)?.value;if($("#rn"))S.draft={name:v("rn"),email:v("re"),school:v("rs"),grade:v("rg"),board:v("rb"),lang:v("rl"),ref:(v("rr")||"").trim()};else if($("#le"))S.draft.email=v("le")}
+async function enter(r){S.tok=r.token;localStorage.tok=r.token;S.user=r.user;localStorage.removeItem("ref");S.lang=r.user.lang||S.lang;localStorage.lang=S.lang;S.draft={};S.stats=null;location.hash="#/home";await route()}
 async function doSignup(e){e.preventDefault();keepDraft();const d=S.draft,er=$("#er"),p=$("#rp").value;
  const miss=[["rn",d.name],["re",d.email],["rs",d.school],["rg",d.grade]].find(([,v])=>!String(v||"").trim());
  if(miss){er.textContent=t("required")+": "+$("#"+miss[0]).closest("label").firstChild.textContent.replace("*","").trim();$("#"+miss[0]).focus();return false}
@@ -939,11 +940,11 @@ async function doSignin(e){e.preventDefault();keepDraft();$("#go").disabled=true
  try{await enter(await api("/auth/login",{method:"POST",body:{email:$("#le").value,password:$("#lp").value}}))}catch(x){$("#er").textContent=x.message;$("#go").disabled=false}return false}
 
 /* ---------- shell: header, sidebar (learner menu, or the subject's chapters), phone tabs ---------- */
-const NAV=[["home","home"],["subjects","grid"],["community","chat"],["progress","chart"],["revision","redo"],["profile","user"]];
+const NAV=[["home","home"],["subjects","grid"],["tests","test"],["cards","cards"],["community","chat"],["progress","chart"],["revision","redo"],["offline","dl"],["profile","user"]],TABS=["home","subjects","tests","community","progress"];
 const initial=u=>esc((u.name||u.email)[0].toUpperCase());
 function learnerSide(nav){const u=S.user;return `<a class="me" href="#/profile"><span class="av">${initial(u)}</span><div class="grow"><b>${esc(u.name)}</b><small>${t("std")} ${esc(u.grade)} · ${esc(u.school)}</small></div></a>
- <div class="slabel">${t("learning")}</div><nav class="snav">${NAV.slice(0,5).map(([k,i])=>`<a href="#/${k}" class="${nav===k?"on":""}" ${nav===k?'aria-current="page"':""}>${ic(i)}${t(k)}</a>`).join("")}</nav>
- <div class="slabel">${t("account")}</div><nav class="snav"><a href="#/profile" class="${nav==="profile"?"on":""}">${ic("user")}${t("profile")}</a><a href="#/plans" class="${nav==="plans"?"on":""}">${ic("crown")}${t("plans")}</a></nav>
+ <div class="slabel">${t("learning")}</div><nav class="snav">${NAV.filter(([k])=>k!=="profile").map(([k,i])=>`<a href="#/${k}" class="${nav===k?"on":""}" ${nav===k?'aria-current="page"':""}>${ic(i)}${t(k)}</a>`).join("")}</nav>
+ <div class="slabel">${t("account")}</div><nav class="snav"><a href="#/profile" class="${nav==="profile"?"on":""}">${ic("user")}${t("profile")}</a><a href="#/plans" class="${nav==="plans"?"on":""}">${ic("crown")}${t("plans")}</a><a href="#/refer" class="${nav==="refer"?"on":""}">${ic("gift")}${t("refer")}</a></nav>
  ${u.premium?"":`<a class="upsell" href="#/plans"><b>${t("upT")}</b>${t("upS")}</a>`}`}
 function courseSide(s,si,cid){const m=mstats(sTopics(s));return `<a class="chead" href="#/subject/${s.id}"><span class="sico" style="--c:${col(si)}">${ic(sIcon(s))}</span><div class="grow"><b>${esc(pick(s,"name"))}</b><small>${pl(s.chapters.length,"chapters")} · ${m.pc}% ${t("mastery")}</small></div></a>
  <nav class="cnav" aria-label="${esc(pick(s,"name"))}">${s.chapters.map(c=>`<a href="#/chapter/${c.id}" class="${c.id==cid?"on":""}" ${c.id==cid?'aria-current="page"':""}><small>${t("chapter")} ${c.number}${topicLocked(s,c)?" 🔒":""}</small><span>${esc(pick(c,"title"))}</span></a>`).join("")}</nav>`}
@@ -952,7 +953,7 @@ function shell(title,body,nav,side,bare){const u=S.user,st=S.stats;document.titl
  <div class="menu" id="smenu"><div class="mh">${tf("subjS",{g:esc(u.grade)})}</div>${S.tree.map((s,i)=>`<a href="#/subject/${s.id}"><span class="sico" style="--c:${col(i)}">${ic(sIcon(s))}</span><div><b>${esc(pick(s,"name"))}</b><small>${mstats(sTopics(s)).pc}% ${t("mastery")}</small></div></a>`).join("")||`<p class="note" style="padding:8px 10px;margin:0">${tf("soonH",{g:esc(u.grade)})}</p>`}</div></div>
  <a class="logo" href="#/home">${LOGO}</a><div class="r">${langSw()}${themeBtn()}${st?`<span class="streak" title="${st.streak} ${t("streak")}">${ic("fire")}<b>${st.streak}</b></span>`:""}<a class="av" href="#/profile" aria-label="${t("profile")}">${initial(u)}</a></div></header>
  <div class="wrap"><aside class="side">${side||learnerSide(nav)}</aside><main id="main">${body}</main></div>
- <nav class="tabs">${NAV.filter(([k])=>k!=="revision").map(([k,i])=>`<a href="#/${k}" class="${nav===k?"on":""}">${ic(i)}<span>${t(k)}</span></a>`).join("")}</nav>`;scrollTo(0,0)}
+ <nav class="tabs">${NAV.filter(([k])=>TABS.includes(k)).map(([k,i])=>`<a href="#/${k}" class="${nav===k?"on":""}">${ic(i)}<span>${t(k)}</span></a>`).join("")}</nav>`;scrollTo(0,0)}
 function toggleMenu(e){e.stopPropagation();const m=$("#smenu"),o=!m.classList.contains("open");m.classList.toggle("open",o);$("#sbtn").setAttribute("aria-expanded",o)}
 addEventListener("click",()=>{$("#smenu")?.classList.remove("open");$("#sbtn")?.setAttribute("aria-expanded","false")});
 addEventListener("keydown",e=>{if(e.key==="Escape")$("#smenu")?.classList.remove("open")});
@@ -1379,7 +1380,7 @@ function vCtl(v){const p=$("#vp"),sk=$("#vsk"),tm=$("#vtm"),vol=$("#vvol");if(!p
  p.addEventListener("contextmenu",e=>{e.preventDefault();if($("#amenu"))aMenu(e)});
  vCapSet();state();paint();show()}
 ["fullscreenchange","webkitfullscreenchange"].forEach(k=>document.addEventListener(k,()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement),b=$("#vfs");if(b){b.innerHTML=ic(on?"exitfull":"full")}if(!on)try{screen.orientation?.unlock?.()}catch(e){}S.L?.show?.()}));
-async function lesson(id){let d;try{d=await api("/topics/"+id)}catch(e){return toast(e.message)}
+async function lesson(id){let d;try{d=await topicData(id)}catch(e){return lessonFail(e)}
  const f=findTp(id);if(!f){location.hash="#/subjects";return}const {s,c,si,i,p}=f,title=pick(d,"title"),nx=c.topics[i+1],on=BM().includes(+id);tick=Date.now();
  const top=`<div class="ltop">${back("#/chapter/"+c.id,`${t("chapter")} ${c.number}`)}<div class="ttl"><b>${esc(title)}</b><small>${tf("topicOf",{a:i+1,b:c.topics.length})}</small></div><button class="cbtn bmk ${on?"on":""}" aria-pressed="${on}" aria-label="${t("bmAdd")}" onclick="toggleBm(${+id},this)">${ic("bm")}</button></div>`;
  if(d.locked)return shell(title,`${top}<div class="lockvid"><span class="lkic">${ic("lock")}</span><b>${t("lockedCh")}</b><small>${t("upS")}</small><a class="btn" href="#/plans">${t("unlock")}</a></div>`,"subjects",playlist(s,si,c,id),true);
@@ -1403,7 +1404,7 @@ async function lesson(id){let d;try{d=await api("/topics/"+id)}catch(e){return t
  <a class="btn sec upbig" href="${nx?"#/lesson/"+nx.id:"#/chapter/"+c.id}"><span>${nx?`${t("nextTopic")}: <b>${esc(pick(nx,"title"))}</b>`:t("endCh")}</span>${ic("arrow")}</a>
  ${d.questions.length?`<div class="lcta"><a class="btn big" href="#/quiz/${id}">${x.s!=null?`${t("tryAgain")} · ${t("lastScore")} ${x.s}%`:t("startPQ")} ${ic("arrow")}</a></div>`:""}`,"subjects",playlist(s,si,c,id),true);
  const v=$("#v");if(v){v.onerror=vFail;vVoice(v,$("#va"));vCtl(v);const vt=S.vt;S.vt=null;if(vt&&vt.id===+id)v.addEventListener("loadedmetadata",()=>{v.currentTime=Math.min(vt.t,v.duration||vt.t);if(vt.play)v.play().catch(()=>{})},{once:true});let last=0;v.ontimeupdate=()=>{if(v.duration&&Date.now()-last>5000){last=Date.now();api("/progress",{method:"POST",body:{topic_id:id,watched:v.currentTime/v.duration,secs:spent(12)}}).catch(()=>{})}};
-  v.onplay=()=>{tick=Date.now()};v.onended=()=>api("/progress",{method:"POST",body:{topic_id:id,watched:1,secs:spent(12)}}).catch(()=>{})}else if(sc.length)paintScene()}
+  v.onplay=()=>{tick=Date.now()};v.onended=()=>api("/progress",{method:"POST",body:{topic_id:id,watched:1,secs:spent(12)}}).catch(()=>{})}else if(sc.length)paintScene();lessonX(id,d)}
 function openTutor(){const e=$("#tutor"),o=e.hidden;e.hidden=!o;$("#tbtn").setAttribute("aria-expanded",o);if(o){e.scrollIntoView({behavior:"smooth",block:"center"});$("#qs").focus({preventScroll:true})}}
 const SPD=[1,1.25,1.5,2,.75];
 function vSpeed(){const v=$("#v");if(!v)return;const k=(SPD.indexOf(v.playbackRate)+1)%SPD.length;v.playbackRate=SPD[k];$("#spd").textContent=SPD[k]+"×"}
@@ -1495,11 +1496,76 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)$("#v")?.pa
 // Gate: nothing but the welcome screen until the student has an account (sign-up collects the full profile).
 async function route(){document.querySelectorAll("audio").forEach(a=>a.pause());if(!S.user)return authView();if(["#/signin","#/signup"].includes(location.hash)){location.hash="#/home";return}
  const [,pg="home",arg]=location.hash.split("/");showLoading();
- try{const [tree,stats]=await Promise.all([api("/tree"),api("/stats")]);S.tree=tree;S.stats=stats;
-  clearInterval(S.L?.tm);({home,subjects,progress,revision,profile,plans,community,ask:askPage,doubt:()=>doubtPage(arg),subject:()=>subject(arg),chapter:()=>chapter(arg),lesson:()=>lesson(arg),quiz:()=>quiz(arg)}[pg]||home)()}catch(e){clearTimeout(skT);if(S.user)toast(e.message)}}
-async function boot(){document.documentElement.lang=S.lang;if(S.tok){showLoading();try{S.user=await api("/me");S.lang=S.user.lang||S.lang}catch{}}route()}
-addEventListener("hashchange",route);boot();
+ try{let tree,stats;try{[tree,stats]=await Promise.all([api("/tree"),api("/stats")]);localStorage.cache=JSON.stringify({tree,stats});S.off=false}
+  catch(e){const c=e.net&&JSON.parse(localStorage.cache||"null");if(!c)throw e;({tree,stats}=c);S.off=true}S.tree=tree;S.stats=stats;
+  clearInterval(S.L?.tm);({home,subjects,progress,revision,profile,plans,community,ask:askPage,doubt:()=>doubtPage(arg),subject:()=>subject(arg),chapter:()=>chapter(arg),lesson:()=>lesson(arg),quiz:()=>quiz(arg),tests:testsPage,test:()=>testRun(arg),result:()=>testResult(arg),cards:()=>cardsPage(arg),refer:referPage,offline:offlinePage}[pg]||home)()}catch(e){clearTimeout(skT);if(S.user)toast(e.message)}}
+async function boot(){document.documentElement.lang=S.lang;if(S.tok){showLoading();try{S.user=await api("/me");S.lang=S.user.lang||S.lang;localStorage.me=JSON.stringify(S.user);offRenew()}
+ catch(e){if(e.net)S.user=JSON.parse(localStorage.me||"null")}}route()}
+addEventListener("hashchange",route);addEventListener("DOMContentLoaded",boot);
 </script>
+<style>
+/* tests and past papers */
+.fchips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none}.fchips::-webkit-scrollbar{display:none}
+.fchips button{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink2);border-radius:99px;padding:7px 15px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}
+.fchips button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.tlist{display:grid;gap:10px}
+.tcard{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--sh)}
+.tcard .grow{min-width:0}.tcard small{display:block;color:var(--muted);font-size:13px;font-weight:600}.tcard b{display:block;font-size:16px;margin:1px 0 3px;overflow-wrap:anywhere}
+.tmeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px;color:var(--ink2);font-size:13px}.tmeta svg{width:14px;height:14px}.tmeta .chip{margin:0 0 0 4px}
+.tci{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 15%,var(--card))}.tci svg{width:22px;height:22px}
+.tca{display:flex;gap:8px;flex:none}.tca .btn{margin:0;width:auto}
+.tcard.lk .tci{filter:grayscale(.7);opacity:.75}
+@media(max-width:640px){.tcard{flex-wrap:wrap}.tcard .grow{flex:1 1 calc(100% - 60px)}.tca{width:100%}.tca .btn{flex:1;justify-content:center}}
+.trun{padding-bottom:20px}.ttop{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:12px;padding:10px 0;margin-bottom:8px;background:var(--bg)}
+.ttop .grow{min-width:0}.ttop b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ttop small{color:var(--muted);font-size:13px}
+.tclock{font-size:18px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;padding:9px 14px;border-radius:12px;background:var(--tint);color:var(--brand2);flex:none}
+.tclock.low{background:var(--badbg);color:var(--bad);animation:tpulse 1s ease-in-out infinite alternate}
+@keyframes tpulse{to{opacity:.7}}@media(prefers-reduced-motion:reduce){.tclock.low{animation:none}}
+.tsec{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:22px 0 10px}
+.tq{margin-bottom:12px}.tqh{display:flex;align-items:center;gap:8px}.tqh .qpill{margin:0}.tqh .chip{margin:0}.tsx{color:var(--muted);font-weight:600}
+.tqt{font-size:17px;font-weight:600;line-height:1.45;margin:10px 0 4px;white-space:pre-wrap}
+.tq .opt{margin:8px 0;min-height:52px}.tq .opt svg{width:20px;height:20px;flex:none}
+.twr{width:100%;margin-top:8px;min-height:130px;font:inherit;line-height:1.5;resize:vertical}
+.tans{border-radius:12px;padding:10px 14px;margin-top:10px;background:var(--bg)}.tans small{font-weight:700;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.tans p{margin:4px 0 0;white-space:pre-wrap;line-height:1.5}.tans.model{background:var(--okbg)}
+.tmodel{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--bg);color:var(--ink2);font-size:15px;white-space:pre-wrap}
+.tgive{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-weight:700}.tgive select{width:auto;min-width:110px}
+.rhead{display:flex;align-items:center;gap:16px;margin-bottom:6px}.rhead .rm{width:110px;height:110px;margin:0;flex:none}
+@media(max-width:520px){.rhead{flex-direction:column;text-align:center}}
+/* flashcards */
+.fcard{display:block;width:100%;max-width:560px;height:min(50vh,380px);margin:8px auto 18px;border:0;background:none;padding:0;perspective:1200px;cursor:pointer;font:inherit;color:inherit}
+.fin{position:relative;display:block;width:100%;height:100%;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.fcard.flip .fin{transform:rotateY(180deg)}
+.ff,.fb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px;border-radius:26px;backface-visibility:hidden;-webkit-backface-visibility:hidden;text-align:center;box-shadow:0 14px 34px rgba(60,30,140,.18);overflow:auto}
+.ff{background:linear-gradient(150deg,#7a3ee6,#4a6cf7);color:#fff}.ff b{font-size:clamp(21px,4.4vw,30px);line-height:1.3}.ff small{opacity:.8;font-size:13px}
+.fb{background:var(--card);border:2px solid var(--line);transform:rotateY(180deg)}.fb small{color:var(--muted);font-size:14px}.fb b{font-size:clamp(18px,3.4vw,23px);font-weight:600;line-height:1.45;white-space:pre-wrap}
+.fcbtns[hidden]{display:none}.fcbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px;margin:0 auto}.fcbtns .btn{margin:0;min-height:54px;border-radius:16px}
+.fcend{max-width:520px;margin:10px auto}.fcend .om{width:150px;height:150px;margin:0 auto}
+@media(prefers-reduced-motion:reduce){.fin{transition:none}}
+/* home: countdown, flashcards, tests */
+.hx{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:16px}.hx:empty{display:none}
+.hxc{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--c) 13%,var(--card));min-height:76px}
+.hxc>svg{width:24px;height:24px;color:var(--c);flex:none}.hxc>svg:last-child{width:18px;height:18px;color:var(--muted)}
+.hxc .grow{min-width:0}.hxc b{display:block;font-size:16px}.hxc small{display:block;color:var(--ink2);font-size:13px}
+.hxc.cd{--c:#fc5c7d;background:linear-gradient(120deg,#2a1866,#5b2eb4);color:#fff;grid-column:1/-1}.hxc.cd small{color:#e5dcff}
+.cdn{display:grid;place-items:center;flex:none;width:74px;height:74px;border-radius:18px;background:var(--cta);color:#fff;text-align:center;line-height:1}
+.cdn b{font-size:28px;font-weight:800}.cdn small{color:#fff!important;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-top:-10px}
+/* refer and win */
+.refhero{display:flex;align-items:center;gap:16px;border-radius:24px;padding:22px;background:color-mix(in srgb,#7a3ee6 14%,var(--card))}
+.refhero p{margin:6px 0 0;color:var(--ink2)}.refhero .rfm{width:120px;height:120px;flex:none}
+.refc{margin-top:14px;text-align:center}.refc small{color:var(--muted);font-weight:600}
+.rcode{font-size:34px;font-weight:800;line-height:1.2;letter-spacing:.18em;margin:6px 0 14px;color:var(--brand2)}
+.refb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.refb .btn{margin:0;width:auto}.refb .wa{background:#1fa855;border-color:#1fa855}
+@media(max-width:520px){.refhero{flex-direction:column-reverse;text-align:center}.refb .btn{flex:1 1 40%;justify-content:center}}
+.refl{display:flex!important;align-items:center;gap:12px;color:var(--ink);--c:#7a3ee6}.refl>svg{width:22px;height:22px;color:var(--c);flex:none}.refl>svg:last-child{width:18px;height:18px;color:var(--muted)}
+.refl b{display:block;font-size:16px}.refl small{display:block;color:var(--muted);font-size:13px}
+/* reminders */
+.remat{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;margin-bottom:12px}.remat select{width:auto}
+.remok{display:flex;align-items:center;gap:6px;color:var(--ok);font-weight:700;margin:0 0 10px}.remok svg{width:18px;height:18px}
+#remc .btn{margin:0}
+</style>
+<script src="/vault.js?v=1"></script>
+<script src="/study.js?v=1"></script>
 <style>
 .install{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;display:flex;align-items:center;gap:10px;background:var(--nav);color:#fff;border:0;border-radius:12px;padding:10px 14px 10px 10px;font-weight:500;box-shadow:0 8px 24px rgba(20,16,50,.3)}
 .install img{width:26px;height:26px;border-radius:7px}

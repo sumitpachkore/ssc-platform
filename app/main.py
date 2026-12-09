@@ -11,13 +11,11 @@ from .db import db, init, now, DATA, ROOT, PG
 from .auth import (router as student_router, student_req, student_stats, hash_password, clean_profile, media_url, media_ok,
                    signed_lessons, topic_grade, GRADES)
 from .community import router as community_router
+from .adminauth import admin
+from . import study
 
 MEDIA = DATA / "media"
 MEDIA.mkdir(parents=True, exist_ok=True)
-TOKEN = os.getenv("ADMIN_TOKEN", "").strip()
-if not TOKEN:  # never fall back to a guessable default: make a one-off password and print it
-    TOKEN = secrets.token_urlsafe(16)
-    print(f"[WARN] ADMIN_TOKEN is not set. Admin password for this run: {TOKEN}")
 MAX_MB = int(os.getenv("MAX_UPLOAD_MB", "500"))
 FILE_NAME = re.compile(r"^[0-9a-f]{32}\.[a-z0-9]{2,5}$")   # names the server gave uploaded files
 VIDEO, SUBS, NOTE = {".mp4", ".webm"}, {".vtt"}, {".pdf", ".png", ".jpg", ".jpeg", ".webp"}
@@ -27,14 +25,6 @@ SAME_AS = {".mpeg": ".mp3", ".mpga": ".mp3"}   # MPEG audio: kept as .mp3 so it 
 init()
 app = FastAPI(title="ConceptLab API")
 
-# ---------- admin auth ----------
-_admin_fails: list = []
-
-def admin(x_admin_token: str = Header("")):
-    t = time.time(); _admin_fails[:] = [x for x in _admin_fails if t - x < 900]
-    if len(_admin_fails) >= 20: raise HTTPException(429, "Too many wrong admin passwords. Wait 15 minutes.")
-    if not secrets.compare_digest(x_admin_token.encode(), TOKEN.encode()):
-        _admin_fails.append(t); raise HTTPException(401, "Wrong admin password")
 
 # ---------- public ----------
 @app.get("/api/health")
@@ -46,7 +36,7 @@ def content_tree(c, grade: str, admin_view=False):
     """Subjects > chapters > topics of one class. Students get counts; the admin also gets lessons and quiz questions."""
     subjects = c.all("select * from subjects where grade=? order by id", (grade,))
     chapters = c.all("select ch.* from chapters ch join subjects s on s.id=ch.subject_id where s.grade=? order by ch.subject_id, ch.number", (grade,))
-    topics = c.all("select t.id, t.chapter_id, t.ord, t.title_en, t.title_mr, t.questions, t.scenes from topics t join chapters ch on ch.id=t.chapter_id "
+    topics = c.all("select t.id, t.chapter_id, t.ord, t.title_en, t.title_mr, t.questions, t.scenes, t.cards from topics t join chapters ch on ch.id=t.chapter_id "
                    "join subjects s on s.id=ch.subject_id where s.grade=? order by t.chapter_id, t.ord, t.id", (grade,))
     lessons = c.all("select l.id, l.topic_id, l.lang, l.video, l.audio, l.subs, l.note, l.created from lessons l join topics t on t.id=l.topic_id "
                     "join chapters ch on ch.id=t.chapter_id join subjects s on s.id=ch.subject_id where s.grade=? order by l.id", (grade,))
@@ -58,6 +48,7 @@ def content_tree(c, grade: str, admin_view=False):
         t["langs"] = (",".join(sorted({l["lang"] for l in ls if l["video"] or l["audio"]})) or None) if any(l["video"] for l in ls) else None
         qs = json.loads(t["questions"] or "[]")
         t["questions"] = qs if admin_view else len(qs)
+        cards = json.loads(t.pop("cards") or "[]"); t["cards"] = cards if admin_view else len(cards)
         t["visual"] = bool(json.loads(t.pop("scenes") or "{}").get("scenes"))   # has an animated visual lesson
         if admin_view: t["lessons"] = signed_lessons(ls)
     for ch in chapters: ch["topics"] = [t for t in topics if t["chapter_id"] == ch["id"]]
@@ -466,6 +457,9 @@ def admin_delete_answer(aid: int):
 # ---------- student API, demo content, static files ----------
 app.include_router(student_router)
 app.include_router(community_router)
+app.include_router(study.router)
+app.include_router(study.admin_router)
+study.start_reminders()
 
 with db() as _c:
     _empty = not _c.one("select 1 x from subjects")

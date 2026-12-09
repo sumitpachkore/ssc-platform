@@ -74,7 +74,8 @@ def premium_until(c, sid: int) -> float:
 def public(c, s: dict) -> dict:
     v = premium_until(c, s["id"])
     return {**{k: s[k] for k in ("id", "email", "name", "school", "grade", "board", "lang", "created")},
-            "role": s.get("role") or "student", "premium": v > time.time(), "valid_until": v or None}
+            "role": s.get("role") or "student", "premium": v > time.time(), "valid_until": v or None,
+            "remind": bool(s.get("remind", 1)), "remind_hour": s.get("remind_hour") or 19, "referred": bool(s.get("referred_by"))}
 
 # ---------- validation ----------
 def clean_profile(name: str, school: str, grade: str, board: str, lang: str) -> dict:
@@ -92,7 +93,7 @@ def check_new_password(pw: str):
 
 # ---------- sign-up / sign-in ----------
 class RegisterIn(BaseModel):
-    name: str; email: str; password: str; school: str; grade: str; board: str = "Maharashtra SSC"; lang: str = "en"
+    name: str; email: str; password: str; school: str; grade: str; board: str = "Maharashtra SSC"; lang: str = "en"; ref: str = ""
 class LoginIn(BaseModel): email: str; password: str
 
 _fails: dict = {}   # email -> recent failed sign-in times (per server process)
@@ -105,8 +106,10 @@ def register(b: RegisterIn):
     with db() as c:
         if c.one("select 1 x from students where email=?", (email,)):
             raise HTTPException(409, "An account with this email already exists. Sign in instead.")
-        sid = c.val("insert into students(email,pw_hash,name,school,grade,board,lang,created,last_login) values(?,?,?,?,?,?,?,?,?) returning id",
-                    (email, hash_password(b.password), p["name"], p["school"], p["grade"], p["board"], p["lang"], now(), now()))
+        from .study import find_referrer
+        ref = find_referrer(c, b.ref)   # checked first, so a wrong code doesn't half-create the account
+        sid = c.val("insert into students(email,pw_hash,name,school,grade,board,lang,created,last_login,referred_by) values(?,?,?,?,?,?,?,?,?,?) returning id",
+                    (email, hash_password(b.password), p["name"], p["school"], p["grade"], p["board"], p["lang"], now(), now(), ref))
         s = c.one("select * from students where id=?", (sid,))
         return {"token": make_token(s), "user": public(c, s)}
 
@@ -196,7 +199,9 @@ def verify_payment(b: PayIn, s=Depends(student_req)):
         start = max(time.time(), premium_until(c, s["id"]))
         c.run("update orders set status='paid' where id=?", (b.order_id,))
         c.run("insert into subs(student_id,plan,valid_until) values(?,?,?)", (s["id"], o["plan"], start + PLANS[o["plan"]]["days"] * 86400))
-        return public(c, s)
+        from .study import reward_referral
+        reward_referral(c, s["id"])
+        return public(c, c.one("select * from students where id=?", (s["id"],)))
 
 # ---------- lessons, progress, stats ----------
 def topic_grade(c, tid: int):
@@ -209,7 +214,8 @@ def load_topic(c, tid: int, s) -> dict:
     if t["grade"] != s["grade"]: raise HTTPException(403, f"This lesson is for Std {t['grade']} students")
     first = c.val("select min(number) m from chapters where subject_id=?", (t["sid"],))
     locked = t["cn"] != first and not (s and premium_until(c, s["id"]) > time.time())
-    out = {"id": t["id"], "title_en": t["title_en"], "title_mr": t["title_mr"], "locked": locked}
+    out = {"id": t["id"], "title_en": t["title_en"], "title_mr": t["title_mr"], "locked": locked,
+           "n_cards": len(json.loads(t.get("cards") or "[]"))}
     if not locked:
         out.update(questions=json.loads(t["questions"] or "[]"), scenes=json.loads(t["scenes"] or "{}"),
                    lessons=[{k: l[k] for k in ("id", "lang", "video_url", "audio_url", "subs_url", "note_url")}

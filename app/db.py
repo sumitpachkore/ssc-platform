@@ -46,6 +46,23 @@ TABLES = [
                 "best_answer integer", "created {FLOAT}"]),
     ("answers", ["id {PK}", "doubt_id integer references doubts(id) on delete cascade",
                  "student_id integer references students(id) on delete cascade", "body text not null", "created {FLOAT}"]),
+    ("settings", ["k text primary key", "v text"]),   # small app-wide values: exam dates, push keys
+    # Board-pattern tests: a chapter test (chapter_id set) or a full mock paper for a subject
+    ("tests", ["id {PK}", "grade text not null", "subject_id integer references subjects(id) on delete cascade",
+               "chapter_id integer references chapters(id) on delete cascade", "title_en text not null", "title_mr text",
+               "minutes integer default 30", "questions text default '[]'", "free integer default 0",
+               "published integer default 0", "created {FLOAT}"]),
+    ("attempts", ["id {PK}", "test_id integer references tests(id) on delete cascade",
+                  "student_id integer references students(id) on delete cascade", "answers text", "marks text",
+                  "score {FLOAT}", "max_score {FLOAT}", "status text default 'open'", "started {FLOAT}", "finished {FLOAT}"]),
+    ("papers", ["id {PK}", "grade text not null", "subject_id integer references subjects(id) on delete cascade",
+                "year integer", "title_en text not null", "title_mr text", "file text", "solution text",
+                "free integer default 0", "created {FLOAT}"]),
+    ("card_progress", ["student_id integer references students(id) on delete cascade",
+                       "topic_id integer references topics(id) on delete cascade", "card text",
+                       "box integer default 0", "due {FLOAT}", "primary key(student_id, topic_id, card)"]),
+    ("push_subs", ["id {PK}", "student_id integer references students(id) on delete cascade",
+                   "endpoint text unique not null", "p256dh text", "auth text", "created {FLOAT}"]),
 ]
 # Tables from the earlier email-code version (SQLite only); dropped once so the new schema can be created.
 OLD_TABLES = ["user_progress", "activity", "subs", "orders", "otps", "progress", "users"]
@@ -143,6 +160,11 @@ def init():
             c.run("alter table students add column role text default 'student'")
         if not has_column(c, "lessons", "audio"):   # a voice recording laid over the shared video
             c.run("alter table lessons add column audio text")
+        if not has_column(c, "topics", "cards"):   # flashcards: [{id, f: {en, mr}, b: {en, mr}}]
+            c.run("alter table topics add column cards text default '[]'")
+        for col, kind in (("ref_code", "text"), ("referred_by", "integer"), ("ref_paid", "integer default 0"),
+                          ("remind", "integer default 1"), ("remind_hour", "integer default 19"), ("reminded", "text")):
+            if not has_column(c, "students", col): c.run(f"alter table students add column {col} {kind}")
         if not has_column(c, "activity", "secs"):   # approximate study time per day
             c.run("alter table activity add column secs integer default 0")
         c.run("create unique index if not exists subjects_grade_name on subjects(grade, name_en)")
@@ -150,6 +172,9 @@ def init():
         c.run("create index if not exists answers_doubt on answers(doubt_id)")
         c.run("create index if not exists students_grade on students(grade)")
         c.run("create index if not exists students_school on students(lower(school))")
+        c.run("create unique index if not exists students_ref on students(ref_code)")
+        c.run("create index if not exists attempts_test on attempts(test_id, student_id)")
+        c.run("create index if not exists tests_grade on tests(grade)")
 
 
 def now() -> float:

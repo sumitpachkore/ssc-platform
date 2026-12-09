@@ -51,6 +51,7 @@ main{padding:28px 32px 60px;max-width:1180px;width:100%}
 input,select,textarea{font:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
 select{width:auto;min-width:130px}input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:0}
 textarea{min-height:260px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+.qcard textarea{min-height:0;font:inherit;line-height:1.45}
 label{font-weight:700;font-size:13px;display:grid;gap:6px;color:var(--muted)}label select{width:100%}
 .form{display:grid;gap:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -131,7 +132,7 @@ async function doLogin(e){e.preventDefault();A.tok=$("#tk").value;$("#go").disab
 function signOut(){sessionStorage.removeItem("adminTok");A.tok="";loginView()}
 
 /* ---------- shell ---------- */
-function shell(nav,title,body){const items=[["overview","home","Overview"],["students","users","Students"],["content","book","Content"],["community","chat","Community"]];
+function shell(nav,title,body){const items=[["overview","home","Overview"],["students","users","Students"],["content","book","Content"],["practice","test","Practice"],["community","chat","Community"]];
  $("#root").innerHTML=`<div class="app"><aside><div class="logo"><div class="mark">${ic("spark")}</div>ConceptLab</div><nav><div class="eyebrow" style="margin:0 12px 8px">Admin</div>${items.map(([k,i,l])=>`<a href="#/${k}" class="${nav===k?"on":""}">${ic(i)}<span>${l}</span></a>`).join("")}</nav>
  <div class="side-card">${ic("db")}<b>${A.ov?.db==="postgres"?"Postgres database":"Local database"}</b>${A.ov?.db==="postgres"?"Student records are stored safely.":"SQLite file. On Render free it resets on restart: set DATABASE_URL."}</div></aside>
  <div><div class="top"><div><span class="eyebrow">ConceptLab admin</span><b>${title}</b></div><div class="right"><a class="btn ghost sm hide-m" href="/" target="_blank">Student app</a><button class="btn ghost sm" onclick="signOut()" aria-label="Sign out">${ic("out")}<span class="hide-m">Sign out</span></button></div></div><main>${body}</main></div></div>`;scrollTo(0,0)}
@@ -250,10 +251,10 @@ async function saveOrder(list,focusKey){const c=list.dataset.kind==="c",id=list.
   toast(c?"✓ Chapter order saved. Chapters are renumbered, and the first one is free for students.":"✓ Topic order saved")}catch(x){toast(x.message)}
  await content(A.cg);if(focusKey)document.querySelector(`.grip[data-k="${focusKey}"]`)?.focus()}
 function topicRow(t){const {ok}=lessonParts(t),has=ok;
- return `<div class="trow" data-id="${t.id}">${grip("t",t.id,t.title_en)}<div class="grow"><b>${esc(t.title_en)}</b><br><small>${t.title_mr&&t.title_mr!==t.title_en?esc(t.title_mr)+" · ":""}${plural(t.questions.length,"quiz question")}</small>
+ return `<div class="trow" data-id="${t.id}">${grip("t",t.id,t.title_en)}<div class="grow"><b>${esc(t.title_en)}</b><br><small>${t.title_mr&&t.title_mr!==t.title_en?esc(t.title_mr)+" · ":""}${plural(t.questions.length,"quiz question")}${t.cards?.length?` · ${plural(t.cards.length,"flashcard")}`:""}</small>
  ${t.lessons.map(l=>{const u=l.video_url||l.audio_url||l.subs_url||l.note_url,what=l.lang==="all"?"Video for both languages":`${LN[l.lang]} ${l.video?"video":l.audio?"voice":"files"}`;return `<div class="lesson-l">${ic(l.audio&&!l.video?"mic":"play")} ${what}${u?` · <a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--brand)">open</a>`:""}${l.subs?" · subtitles":""}${l.note?" · note":""} · <button class="del" onclick="delLesson(${l.id})">Remove</button></div>`}).join("")}</div>
  <span class="chip ${has("en")?"ok":"mute"}" title="English ${has("en")?"ready":"missing"}">EN</span><span class="chip ${has("mr")?"ok":"mute"}" title="Marathi ${has("mr")?"ready":"missing"}">MR</span>
- <button class="btn sm" onclick="uploadForm(${t.id})">${ic("upload")} Upload</button><button class="btn ghost sm" onclick="quizForm(${t.id})">Quiz</button><button class="btn ghost sm" onclick="topicForm(null,${t.id})">Edit</button><button class="btn danger sm" onclick="delTopic(${t.id})">Delete</button></div>`}
+ <button class="btn sm" onclick="uploadForm(${t.id})">${ic("upload")} Upload</button><button class="btn ghost sm" onclick="quizForm(${t.id})">Quiz</button><button class="btn ghost sm" onclick="cardsForm(${t.id})">Cards${t.cards?.length?` (${t.cards.length})`:""}</button><button class="btn ghost sm" onclick="topicForm(null,${t.id})">Edit</button><button class="btn danger sm" onclick="delTopic(${t.id})">Delete</button></div>`}
 
 function drawer(label,html){closeDrawer();const bg=document.createElement("div");bg.className="drawer-bg";bg.id="dr";bg.onclick=e=>{if(e.target===bg)closeDrawer()};
  bg.innerHTML=`<div class="drawer" role="dialog" aria-modal="true" aria-label="${esc(label)}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><span class="eyebrow">${esc(label)}</span><button class="x" onclick="closeDrawer()" aria-label="Close">${ic("x")}</button></div>${html}</div>`;
@@ -355,7 +356,7 @@ async function delAnswer(id,did){if(!confirm("Delete this answer? This can't be 
 
 /* ---------- router ---------- */
 async function route(){if(!A.tok)return loginView();closeDrawer();const pg=(location.hash.split("/")[1]||"overview");
- try{if(!A.ov&&pg!=="overview")A.ov=await api("/admin/overview");({overview,students,content,community}[pg]||overview)()}catch(x){if(A.tok)toast(x.message)}}
+ try{if(!A.ov&&pg!=="overview")A.ov=await api("/admin/overview");({overview,students,content,practice,community}[pg]||overview)()}catch(x){if(A.tok)toast(x.message)}}
 addEventListener("hashchange",route);
 (async()=>{if(!A.tok)return loginView();try{await api("/admin/check");route()}catch{signOut()}})();
-</script></body></html>
+</script><script src="/admin-study.js?v=1"></script></body></html>

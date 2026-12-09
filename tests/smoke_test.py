@@ -2,7 +2,7 @@
 (CI runs both). Covers: sign-up with profile, sign-in, profile edit, password change,
 progress, content kept per class (Std 8/9/10), signed video links, the admin API (overview, students, CSV,
 edit, disable, reset, subjects/chapters/topics/quiz/upload) and the PWA files."""
-import os, sys, tempfile, uuid
+import os, sys, tempfile, uuid, time
 os.environ.setdefault("DATA_DIR", tempfile.mkdtemp())
 os.environ["ADMIN_TOKEN"] = "test-admin-token"
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -215,6 +215,106 @@ s8 = [s for s in c.get("/api/admin/content?grade=8", headers=A).json()["subjects
 assert [(x["id"], x["number"]) for x in s8["chapters"]] == [(ch[2], 1), (ch[0], 2), (ch[1], 5)], s8["chapters"]
 assert [t["id"] for t in s8["chapters"][1]["topics"]] == [tp[2], tp[0], tp[1]]
 assert c.delete(f"/api/admin/subjects/{so}", headers=A).status_code == 200
+
+# --- board-pattern tests: chapter test, timed attempt, auto-marked MCQs, self-checked written answers, rank ---
+import io
+sub = c.post("/api/admin/subjects", json={"grade": "9", "name_en": "Test subject"}, headers=A).json()["id"]
+c1, c2 = [c.post(f"/api/admin/subjects/{sub}/chapters", json={"number": n, "title_en": f"Ch {n}"}, headers=A).json()["id"] for n in (1, 2)]
+QS = [{"type": "mcq", "section": "Q.1 (A)", "marks": 1, "q": {"en": "2+2?"}, "options": {"en": ["3", "4", "5", "6"]}, "answer": 1},
+      {"type": "written", "section": "Q.2", "marks": 3, "q": {"en": "Explain rust."}, "model": {"en": "Iron reacts with oxygen and water."}}]
+T = {"grade": "9", "subject_id": sub, "chapter_id": c1, "title_en": "Ch 1 test", "minutes": 20, "published": True, "questions": QS}
+assert c.post("/api/admin/tests", json={**T, "questions": [{"type": "mcq", "q": {"en": "x"}, "options": {"en": ["a"]}}]}, headers=A).status_code == 400
+assert c.post("/api/admin/tests", json={**T, "grade": "10"}, headers=A).status_code == 400, "subject must be of the class"
+t1 = c.post("/api/admin/tests", json=T, headers=A).json()["id"]
+t2 = c.post("/api/admin/tests", json={**T, "chapter_id": c2, "title_en": "Ch 2 test"}, headers=A).json()["id"]
+t3 = c.post("/api/admin/tests", json={**T, "chapter_id": None, "title_en": "Mock", "published": False}, headers=A).json()["id"]
+r9 = c.post("/api/auth/register", json={**base, "email": f"n9.{uuid.uuid4().hex[:6]}@example.com", "grade": "9"}).json()
+H9 = {"Authorization": f"Bearer {r9['token']}"}
+L = c.get("/api/tests", headers=H9).json(); ids = {t["id"]: t for t in L["tests"]}
+assert t1 in ids and t2 in ids and t3 not in ids, "unpublished tests are hidden"
+assert not ids[t1]["locked"] and ids[t2]["locked"] and ids[t1]["marks"] == 4
+assert c.get("/api/tests", headers=H).json()["tests"] == [] or all(x["id"] not in (t1, t2) for x in c.get("/api/tests", headers=H).json()["tests"]), "other classes don't see it"
+assert c.post(f"/api/tests/{t2}/start", headers=H9).status_code == 403, "chapter 2 needs membership"
+assert c.post(f"/api/tests/{t1}/start", headers=H).status_code == 403, "Std 10 can't take a Std 9 test"
+st = c.post(f"/api/tests/{t1}/start", headers=H9).json(); aid = st["attempt"]
+assert "answer" not in st["test"]["questions"][0] and "model" not in st["test"]["questions"][1], "answers stay hidden"
+assert c.post(f"/api/attempts/{aid}/submit", json={"answers": [1], "final": False}, headers=H9).json()["ok"]
+assert c.post(f"/api/tests/{t1}/start", headers=H9).json()["answers"] == [1, None], "autosaved answers come back"
+assert c.get(f"/api/attempts/{aid}", headers=H9).status_code == 400
+assert c.post(f"/api/attempts/{aid}/submit", json={"answers": [1, "Iron and oxygen"]}, headers=H).status_code == 404, "only your own attempt"
+R1 = c.post(f"/api/attempts/{aid}/submit", json={"answers": [1, "Iron and oxygen"]}, headers=H9).json()
+assert R1["status"] == "review" and R1["score"] == 1 and R1["items"][1]["model"]["en"].startswith("Iron")
+R2 = c.post(f"/api/attempts/{aid}/marks", json={"marks": {"1": 9}}, headers=H9).json()
+assert R2["status"] == "done" and R2["score"] == 4 and R2["rank"] == {"rank": 1, "of": 1}, R2
+assert c.post(f"/api/attempts/{aid}/submit", json={"answers": []}, headers=H9).status_code == 400
+assert c.get("/api/tests", headers=H9).json()["tests"][0]["me"]["best"] == 100
+
+# --- past papers ---
+pdf = ("p.pdf", io.BytesIO(b"%PDF-1.4 test"), "application/pdf")
+assert c.post("/api/admin/papers", data={"grade": "9", "subject_id": sub, "year": 2024, "title_en": "March 2024"}, files={"file": ("x.exe", io.BytesIO(b"x"))}, headers=A).status_code == 400
+p1 = c.post("/api/admin/papers", data={"grade": "9", "subject_id": sub, "year": 2024, "title_en": "March 2024", "free": "true"}, files={"file": pdf}, headers=A).json()["id"]
+p2 = c.post("/api/admin/papers", data={"grade": "9", "subject_id": sub, "year": 2023, "title_en": "March 2023"}, files={"file": ("p.pdf", io.BytesIO(b"%PDF"), "application/pdf")}, headers=A).json()["id"]
+P = {p["id"]: p for p in c.get("/api/tests", headers=H9).json()["papers"]}
+assert P[p1]["file_url"] and not P[p1]["locked"] and P[p2]["locked"] and P[p2]["file_url"] is None
+assert c.get(P[p1]["file_url"]).content.startswith(b"%PDF")
+assert c.delete(f"/api/admin/papers/{p2}", headers=A).status_code == 200
+
+# --- flashcards: admin saves cards, student reviews them (Leitner boxes) ---
+tc = c.post(f"/api/admin/chapters/{c1}/topics", json={"title_en": "Rusting"}, headers=A).json()["id"]
+assert c.put(f"/api/admin/topics/{tc}/cards", json={"cards": [{"f": {"en": ""}, "b": {"en": "x"}}]}, headers=A).status_code == 400
+assert c.put(f"/api/admin/topics/{tc}/cards", json={"cards": [{"f": {"en": "Rust is"}, "b": {"en": "Iron oxide", "mr": "लोह ऑक्साइड"}}, {"f": {"en": "Q2"}, "b": {"en": "A2"}}]}, headers=A).json()["cards"] == 2
+TC = c.get(f"/api/cards/topic/{tc}", headers=H9).json(); assert len(TC["cards"]) == 2 and TC["cards"][0]["b"]["mr"]
+assert c.get(f"/api/cards/topic/{tc}", headers=H).status_code == 403
+assert c.get("/api/cards/due", headers=H9).json()["n_new"] == 0, "cards appear once the lesson is watched"
+c.post("/api/progress", json={"topic_id": tc, "watched": 1}, headers=H9)
+D = c.get("/api/cards/due", headers=H9).json(); assert D["n_new"] == 2 and len(D["items"]) == 2, D
+cid = TC["cards"][0]["id"]
+assert c.post("/api/cards/review", json={"topic_id": tc, "card": cid, "ok": True}, headers=H9).json()["box"] == 1
+assert c.post("/api/cards/review", json={"topic_id": tc, "card": cid, "ok": False}, headers=H9).json()["box"] == 0
+assert c.get("/api/cards/due", headers=H9).json()["n_new"] == 1
+
+# --- exam countdown and summary ---
+from datetime import date as _d, timedelta as _td
+assert c.put("/api/admin/exam", json={"grade": "9", "date": "soon"}, headers=A).status_code == 400
+assert c.put("/api/admin/exam", json={"grade": "9", "date": (_d.today() + _td(days=40)).isoformat()}, headers=A).status_code == 200
+S9 = c.get("/api/study/summary", headers=H9).json(); assert 39 <= S9["exam"]["days"] <= 41 and S9["tests"] == 2, S9
+assert c.put("/api/admin/exam", json={"grade": "9", "date": ""}, headers=A).json()["exam"] is None
+
+# --- refer and win: rewards wait for the invited friend's first payment ---
+code = c.get("/api/refer", headers=H9).json()["code"]; assert len(code) == 6 and c.get("/api/refer", headers=H9).json()["code"] == code
+assert c.post("/api/auth/register", json={**base, "email": "bad.ref@example.com", "ref": "NOPE99"}).status_code == 400
+assert c.post("/api/auth/login", json={"email": "bad.ref@example.com", "password": "mangoes2026"}).status_code == 400, "no half-made account"
+fr = c.post("/api/auth/register", json={**base, "email": f"fr.{uuid.uuid4().hex[:6]}@example.com", "grade": "9", "ref": code.lower()}).json()
+HF = {"Authorization": f"Bearer {fr['token']}"}
+assert fr["user"]["referred"] and not fr["user"]["premium"], "no free days for just signing up"
+assert c.get("/api/refer", headers=H9).json()["joined"] == 1
+o = c.post("/api/checkout", json={"plan": "monthly"}, headers=HF).json()
+U = c.post("/api/checkout/verify", json={"order_id": o["order_id"]}, headers=HF).json(); assert U["premium"]
+assert U["valid_until"] > time.time() + 36 * 86400, "friend gets 30 + 7 days"
+RF = c.get("/api/refer", headers=H9).json(); assert RF["paid"] == 1 and RF["days"] == 30
+assert c.get("/api/me", headers=H9).json()["premium"], "the inviter got free membership"
+o = c.post("/api/checkout", json={"plan": "monthly"}, headers=HF).json(); c.post("/api/checkout/verify", json={"order_id": o["order_id"]}, headers=HF)
+assert c.get("/api/refer", headers=H9).json()["paid"] == 1, "rewarded once"
+
+# --- reminders: push key, subscribe, settings, the hourly job ---
+k = c.get("/api/push/key", headers=H9).json()["key"]; assert len(k) > 80 and c.get("/api/push/key", headers=H9).json()["key"] == k
+assert c.post("/api/push/subscribe", json={"endpoint": "http://x", "keys": {}}, headers=H9).status_code == 400
+assert c.post("/api/push/subscribe", json={"endpoint": "https://push.invalid/abc", "keys": {"p256dh": "x", "auth": "y"}}, headers=H9).status_code == 200
+assert c.put("/api/me/reminders", json={"remind": True, "hour": 3}, headers=H9).status_code == 400
+assert c.put("/api/me/reminders", json={"remind": False, "hour": 20}, headers=H9).json()["remind_hour"] == 20
+assert c.post("/api/admin/remind", headers=A).status_code == 200 and c.post("/api/admin/remind").status_code == 401
+assert c.post("/api/push/unsubscribe", json={"endpoint": "https://push.invalid/abc"}, headers=H9).status_code == 200
+
+# --- offline viewing licence: only lessons the student can open, never past the membership ---
+c.post(f"/api/topics/{tc}/lessons", data={"lang": "all"}, files={"video": ("v.mp4", io.BytesIO(b"\x00" * 64), "video/mp4")}, headers=A)
+OL = c.get(f"/api/offline/{tc}", headers=H9).json(); assert OL["files"][0]["k"] == "v" and OL["exp"] > time.time() + 6 * 86400
+assert c.get(f"/api/offline/{tc}", headers=H).status_code == 403
+t2c = c.post(f"/api/admin/chapters/{c2}/topics", json={"title_en": "Paid"}, headers=A).json()["id"]
+CK = c.post("/api/offline/check", json={"ids": [tc, t2c]}, headers=HF).json(); assert str(tc) in CK["ok"], CK
+n9 = c.post("/api/auth/register", json={**base, "email": f"n9b.{uuid.uuid4().hex[:6]}@example.com", "grade": "9"}).json()
+CK = c.post("/api/offline/check", json={"ids": [tc, t2c]}, headers={"Authorization": f"Bearer {n9['token']}"}).json(); assert CK["gone"] == [t2c], CK
+assert c.delete(f"/api/admin/tests/{t1}", headers=A).status_code == 200
+assert c.delete(f"/api/admin/subjects/{sub}", headers=A).status_code == 200
 
 # --- pages and installable-app files ---
 assert c.get("/").status_code == 200 and c.get("/admin.html").status_code == 200

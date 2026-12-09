@@ -1,0 +1,24 @@
+name: Study reminders
+
+# Render's free plan puts the server to sleep when nobody uses it, and a sleeping server can't send
+# reminders. This job wakes it every hour and asks it to send the reminders due at that hour.
+# It does nothing until you add the repository secret ADMIN_TOKEN (the same admin password as on Render).
+# Optional: set the repository variable SITE_URL if the site address changes.
+on:
+  schedule:
+    - cron: "5 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send this hour's reminders
+        env:
+          TOKEN: ${{ secrets.ADMIN_TOKEN }}
+          SITE: ${{ vars.SITE_URL || 'https://ssc-platform-84v6.onrender.com' }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "ADMIN_TOKEN secret not set: skipping"; exit 0; fi
+          curl -fsS --max-time 120 --retry 3 --retry-delay 20 -X POST "$SITE/api/admin/remind" -H "X-Admin-Token: $TOKEN"
