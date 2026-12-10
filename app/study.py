@@ -5,7 +5,7 @@ Offline viewing: the app stores a lesson only inside its own private browser sto
 that can't be exported, and plays it through the service worker. The licence handed out here says until when
 the copy may be played (7 days, never past the membership for paid chapters); the app renews it when online.
 """
-import os, re, json, time, uuid, shutil, secrets, threading, base64
+import os, re, json, time, uuid, shutil, secrets, threading, base64, urllib.parse
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Request
@@ -458,14 +458,26 @@ def push_key(s=Depends(student_req)):
     with db() as c: return {"key": _vapid_keys(c)[1]}
 
 class SubIn(BaseModel): endpoint: str; keys: dict
+PUSH_HOSTS = ("fcm.googleapis.com", "updates.push.services.mozilla.com", ".push.apple.com", ".notify.windows.com")
+PUSH_DEVICES = 5
+
+def push_ok(url: str) -> bool:
+    """Only the browsers' own push services, so the server never sends requests anywhere else."""
+    try: u = urllib.parse.urlsplit(url); port = u.port
+    except ValueError: return False
+    h = (u.hostname or "").lower()
+    return (u.scheme == "https" and port in (None, 443) and not u.username and not u.password and len(url) <= 1000
+            and any(h.endswith(x) if x.startswith(".") else h == x for x in PUSH_HOSTS))
 
 @router.post("/push/subscribe")
 def push_subscribe(b: SubIn, request: Request, s=Depends(student_req)):
-    if not b.endpoint.startswith("https://") or len(b.endpoint) > 1000: raise HTTPException(400, "Invalid subscription")
+    if not push_ok(b.endpoint): raise HTTPException(400, "Invalid subscription")
     with db() as c:
         c.run("insert into push_subs(student_id, endpoint, p256dh, auth, created) values(?,?,?,?,?) on conflict(endpoint) "
               "do update set student_id=excluded.student_id, p256dh=excluded.p256dh, auth=excluded.auth",
               (s["id"], b.endpoint, str(b.keys.get("p256dh", ""))[:200], str(b.keys.get("auth", ""))[:100], now()))
+        c.run("delete from push_subs where student_id=? and endpoint not in "   # keep the newest few devices
+              "(select endpoint from push_subs where student_id=? order by created desc limit ?)", (s["id"], s["id"], PUSH_DEVICES))
         origin = str(request.base_url).rstrip("/")
         if origin.startswith("https://") and not get_setting(c, "push_sub"): set_setting(c, "push_sub", origin)
         c.run("update students set remind=1 where id=?", (s["id"],))
@@ -495,7 +507,7 @@ def send_push(sid: int, title: dict, body: dict, url: str = "/#/home", tag: str 
     except ImportError:
         return 0
     with db() as c:
-        subs = c.all("select endpoint, p256dh, auth from push_subs where student_id=?", (sid,))
+        subs = [x for x in c.all("select endpoint, p256dh, auth from push_subs where student_id=?", (sid,)) if push_ok(x["endpoint"])]
         if not subs: return 0
         priv, _ = _vapid_keys(c); claim = get_setting(c, "push_sub") or "mailto:noreply@conceptlab.app"
         lang = c.val("select lang from students where id=?", (sid,)) or "en"

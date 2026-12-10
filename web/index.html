@@ -841,7 +841,7 @@ const U={en:{home:"Home",subjects:"Subjects",progress:"Progress",revision:"Revis
  soonH:"Lessons for Std {g} are on the way",soonS:"Your class's subjects are being added. They'll appear here as soon as they're ready.",
  editH:"Your details",clsLock:"Your class is set by your teacher. To change it, ask your teacher or the ConceptLab admin.",joined:"Joined",
  member:"Membership",freePlan:"Free plan",activeTill:"Active until",manage:"See plans",upT:"Unlock every chapter",current:"Your plan is active",best:"Best value",choose:"Choose plan",
- pay:"Pay",demo:"Demo mode: no real money is charged.",month:"month",year:"year",f1:"Every chapter of every subject",f2:"English and Marathi lessons",f3:"Practice, revision and the AI tutor",f0a:"First chapter of every subject",f0b:"Practice and progress",
+ pay:"Pay",demo:"Demo mode: no real money is charged.",payOff:"Membership opens soon",payOffS:"Buying isn't available yet. The first chapter of every subject is free in the meantime.",month:"month",year:"year",f1:"Every chapter of every subject",f2:"English and Marathi lessons",f3:"Practice, revision and the AI tutor",f0a:"First chapter of every subject",f0b:"Practice and progress",
  tag:"Learn every chapter, one topic at a time.",lead:"Short visual lessons and practice for Maharashtra SSC Std 8, 9 and 10, in English and मराठी.",
  st1:"Watch",st1s:"A short visual lesson for each topic",st2:"Practise",st2s:"A quick quiz right after",st3:"Master",st3s:"Score 90% and the topic turns green",
  signIn:"Sign in",signUp:"Create account",siH:"Welcome back",siS:"Sign in with your email and password.",suH:"Create your student account",suS:"Your class decides which lessons you see.",
@@ -867,7 +867,7 @@ mr:{home:"मुख्यपृष्ठ",subjects:"विषय",progress:"प�
  soonH:"इयत्ता {g} चे धडे लवकरच",soonS:"तुमच्या वर्गाचे विषय जोडले जात आहेत. तयार होताच ते इथे दिसतील.",
  editH:"तुमची माहिती",clsLock:"तुमची इयत्ता शिक्षक ठरवतात. बदलण्यासाठी शिक्षकांना किंवा ConceptLab ॲडमिनला सांगा.",joined:"सामील",
  member:"सदस्यत्व",freePlan:"मोफत योजना",activeTill:"वैधता",manage:"योजना पहा",upT:"सर्व प्रकरणे खुली करा",current:"तुमची योजना सुरू आहे",best:"सर्वोत्तम मूल्य",choose:"योजना निवडा",
- pay:"भरा",demo:"डेमो मोड: प्रत्यक्ष पैसे घेतले जात नाहीत.",month:"महिना",year:"वर्ष",f1:"प्रत्येक विषयाची सर्व प्रकरणे",f2:"मराठी व इंग्रजी धडे",f3:"सराव, उजळणी व AI शिक्षक",f0a:"प्रत्येक विषयाचे पहिले प्रकरण",f0b:"सराव व प्रगती",
+ pay:"भरा",payOff:"सदस्यत्व लवकरच सुरू होईल",payOffS:"खरेदी अजून उपलब्ध नाही. तोपर्यंत प्रत्येक विषयाचे पहिले प्रकरण मोफत आहे.",demo:"डेमो मोड: प्रत्यक्ष पैसे घेतले जात नाहीत.",month:"महिना",year:"वर्ष",f1:"प्रत्येक विषयाची सर्व प्रकरणे",f2:"मराठी व इंग्रजी धडे",f3:"सराव, उजळणी व AI शिक्षक",f0a:"प्रत्येक विषयाचे पहिले प्रकरण",f0b:"सराव व प्रगती",
  tag:"प्रत्येक प्रकरण, एकेक उपघटक करत शिका.",lead:"महाराष्ट्र SSC इयत्ता ८, ९ व १० साठी छोटे दृश्य धडे आणि सराव, मराठी व English मध्ये.",
  st1:"पहा",st1s:"प्रत्येक उपघटकासाठी छोटा दृश्य धडा",st2:"सराव करा",st2s:"लगेच छोटी प्रश्नमंजुषा",st3:"प्रावीण्य मिळवा",st3s:"९०% गुण मिळाले की उपघटक हिरवा होतो",
  signIn:"साइन इन",signUp:"खाते तयार करा",siH:"पुन्हा स्वागत",siS:"तुमचा ईमेल आणि पासवर्ड वापरून साइन इन करा.",suH:"विद्यार्थी खाते तयार करा",suS:"तुमच्या इयत्तेनुसार धडे दिसतात.",
@@ -1523,6 +1523,7 @@ async function plans(){S.plans=S.plans||await api("/plans");const P=S.plans.plan
  shell(t("plans"),`<section class="plh"><div class="tbar">${back("#/profile",t("profile"))}</div><div class="plh-in"><div><h1>${t("plH")}</h1><p>${t("plS")}</p></div>${mascot("trophy","plm")}</div></section>
  <ul class="plist">${["pl1","pl2","pl3"].map(k=>`<li>${ic("check")}<span>${t(k)}</span></li>`).join("")}</ul>
  ${u.premium?`<div class="card pmem">${ic("crown")}<div><b>${t("memberOn")}</b><small>${t("activeTill")} ${day(u.valid_until)}</small></div></div>`
+ :S.plans.mode==="off"?`<div class="card pmem">${ic("lock")}<div><b>${t("payOff")}</b><small>${t("payOffS")}</small></div></div>`
  :`${S.plans.mode==="demo"?`<div class="hint" style="margin-bottom:14px">${t("demo")}</div>`:""}<div class="pchs" role="radiogroup" aria-label="${t("plans")}">${Object.keys(P).map(opt).join("")}</div>
  <button class="btn big wide pbuy" id="buy-${S.psel}" onclick="buy(S.psel)">${tf("contW",{p:pick(P[S.psel],"name")})}</button><p class="paysafe">${ic("lock")} ${t("paySafe")}</p>`}`,"plans",null,true)}
 function pSel(k){S.psel=k;document.querySelectorAll(".pch").forEach(l=>l.classList.toggle("on",l.querySelector("input").value===k));const b=$(".pbuy");b.id="buy-"+k;b.textContent=tf("contW",{p:pick(S.plans.plans[k],"name")})}

@@ -5,8 +5,10 @@ edit, disable, reset, subjects/chapters/topics/quiz/upload) and the PWA files.""
 import os, sys, tempfile, uuid, time
 os.environ.setdefault("DATA_DIR", tempfile.mkdtemp())
 os.environ["ADMIN_TOKEN"] = "test-admin-token"
+os.environ["PAYMENTS_DEMO"] = "1"   # buy without paying (switched off unless set)
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from fastapi.testclient import TestClient
+from fastapi import HTTPException
 from app.main import app
 
 c = TestClient(app)
@@ -354,6 +356,7 @@ assert fr["user"]["referred"] and not fr["user"]["premium"], "no free days for j
 assert c.get("/api/refer", headers=H9).json()["joined"] == 1
 o = c.post("/api/checkout", json={"plan": "monthly"}, headers=HF).json()
 U = c.post("/api/checkout/verify", json={"order_id": o["order_id"]}, headers=HF).json(); assert U["premium"]
+assert c.post("/api/checkout/verify", json={"order_id": o["order_id"]}, headers=HF).status_code == 400, "an order counts once"
 assert U["valid_until"] > time.time() + 36 * 86400, "friend gets 30 + 7 days"
 RF = c.get("/api/refer", headers=H9).json(); assert RF["paid"] == 1 and RF["days"] == 30
 assert c.get("/api/me", headers=H9).json()["premium"], "the inviter got free membership"
@@ -363,11 +366,11 @@ assert c.get("/api/refer", headers=H9).json()["paid"] == 1, "rewarded once"
 # --- reminders: push key, subscribe, settings, the hourly job ---
 k = c.get("/api/push/key", headers=H9).json()["key"]; assert len(k) > 80 and c.get("/api/push/key", headers=H9).json()["key"] == k
 assert c.post("/api/push/subscribe", json={"endpoint": "http://x", "keys": {}}, headers=H9).status_code == 400
-assert c.post("/api/push/subscribe", json={"endpoint": "https://push.invalid/abc", "keys": {"p256dh": "x", "auth": "y"}}, headers=H9).status_code == 200
+assert c.post("/api/push/subscribe", json={"endpoint": "https://fcm.googleapis.com/fcm/send/abc", "keys": {"p256dh": "x", "auth": "y"}}, headers=H9).status_code == 200
 assert c.put("/api/me/reminders", json={"remind": True, "hour": 3}, headers=H9).status_code == 400
 assert c.put("/api/me/reminders", json={"remind": False, "hour": 20}, headers=H9).json()["remind_hour"] == 20
 assert c.post("/api/admin/remind", headers=A).status_code == 200 and c.post("/api/admin/remind").status_code == 401
-assert c.post("/api/push/unsubscribe", json={"endpoint": "https://push.invalid/abc"}, headers=H9).status_code == 200
+assert c.post("/api/push/unsubscribe", json={"endpoint": "https://fcm.googleapis.com/fcm/send/abc"}, headers=H9).status_code == 200
 
 # --- offline viewing licence: only lessons the student can open, never past the membership ---
 c.post(f"/api/topics/{tc}/lessons", data={"lang": "all"}, files={"video": ("v.mp4", io.BytesIO(b"\x00" * 64), "video/mp4")}, headers=A)
@@ -418,7 +421,7 @@ assert c.get("/api/notes", headers=X1).json()["rows"][0]["title"] == "New mock p
 assert all(n["title"] != "New mock papers are up" for n in c.get("/api/notes", headers=H).json()["rows"]), "other classes don't get it"
 assert c.get("/api/admin/announce", headers=A).json()["history"][0]["sent"] == r["sent"]
 # scheduled: Kiran has push on (a test subscription), reminders at 7 pm, a 3-day streak up to yesterday
-c.post("/api/push/subscribe", json={"endpoint": "https://push.invalid/k1", "keys": {"p256dh": "x", "auth": "y"}}, headers=X1)
+c.post("/api/push/subscribe", json={"endpoint": "https://fcm.googleapis.com/fcm/send/k1", "keys": {"p256dh": "x", "auth": "y"}}, headers=X1)
 c.put("/api/me/reminders", json={"remind": True, "hour": 19}, headers=X1)
 from app.db import db as _db
 with _db() as cc:
@@ -443,7 +446,64 @@ _dg = nt.content_digest(at.replace(hour=17)); assert _dg >= 2 and nt.content_dig
 D = c.get("/api/notes", headers=X1).json()["rows"][0]; assert (D["title"], D["body"], D["url"]) == ("New in your class ✨", "New test: Algebra quiz.", "#/tests"), D
 assert c.get("/api/notes", headers=X2).json()["rows"][0]["body"] == "नवीन चाचणी: बीजगणित चाचणी."
 c.put("/api/admin/exam", json={"grade": "8", "date": ""}, headers=A)
-c.post("/api/push/unsubscribe", json={"endpoint": "https://push.invalid/k1"}, headers=X1)
+c.post("/api/push/unsubscribe", json={"endpoint": "https://fcm.googleapis.com/fcm/send/k1"}, headers=X1)
+
+# --- security: payments off without keys, push services only, limits per visitor, headers, CSV ---
+from app import auth as _auth
+_auth.DEMO_PAY = False
+try:
+    assert c.get("/api/plans").json()["mode"] == "off"
+    assert c.post("/api/checkout", json={"plan": "monthly"}, headers=X1).status_code == 503
+    fake = "demo_" + uuid.uuid4().hex[:16]
+    with _db() as cc: cc.run("insert into orders(id,student_id,plan,amount,created) values(?,?,?,?,?)", (fake, s1, "monthly", 19900, time.time()))
+    assert c.post("/api/checkout/verify", json={"order_id": fake}, headers=X1).status_code == 400, "no free membership"
+    assert not c.get("/api/me", headers=X1).json()["premium"]
+finally:
+    _auth.DEMO_PAY = True
+for bad in ["http://fcm.googleapis.com/x", "https://evil.example/fcm.googleapis.com", "https://fcm.googleapis.com@evil.example/x",
+            "https://fcm.googleapis.com:8443/x", "https://fcm.googleapis.com.evil.example/x", "https://169.254.169.254/x", "https://notify.windows.com.evil.example/x"]:
+    assert c.post("/api/push/subscribe", json={"endpoint": bad, "keys": {}}, headers=X1).status_code == 400, bad
+for good in ["https://updates.push.services.mozilla.com/wpush/v2/a", "https://web.push.apple.com/a", "https://wns2-par02p.notify.windows.com/w/?token=a"]:
+    assert c.post("/api/push/subscribe", json={"endpoint": good, "keys": {}}, headers=X1).status_code == 200, good
+for i in range(7): c.post("/api/push/subscribe", json={"endpoint": f"https://fcm.googleapis.com/fcm/send/dev{i}", "keys": {}}, headers=X1)
+with _db() as cc:
+    eps = [r["endpoint"] for r in cc.all("select endpoint from push_subs where student_id=?", (s1,))]
+    assert len(eps) == 5 and "https://fcm.googleapis.com/fcm/send/dev6" in eps, eps
+    cc.run("delete from push_subs where student_id=?", (s1,))
+# sign-ups and wrong passwords are limited per visitor address; other addresses are unaffected
+_auth.REGISTER_PER_HOUR, _auth.LOGIN_FAILS_PER_15MIN = 2, 3
+try:
+    ipa, ipb = {"True-Client-IP": "203.0.113.7"}, {"True-Client-IP": "203.0.113.8"}
+    reg = lambda h: c.post("/api/auth/register", json={**base, "email": f"lim.{uuid.uuid4().hex[:8]}@example.com"}, headers=h).status_code
+    assert [reg(ipa), reg(ipa), reg(ipa)] == [200, 200, 429] and reg(ipb) == 200
+    bad = lambda h: c.post("/api/auth/login", json={"email": f"x{uuid.uuid4().hex[:6]}@example.com", "password": "wrong-pass1"}, headers=h).status_code
+    assert [bad(ipa), bad(ipa), bad(ipa), bad(ipa)] == [400, 400, 400, 429] and bad(ipb) == 400
+    assert c.post("/api/auth/login", json={"email": email, "password": "mangoes2026"}, headers=ipa).status_code == 429
+finally:
+    _auth.REGISTER_PER_HOUR, _auth.LOGIN_FAILS_PER_15MIN = 40, 40
+assert c.get("/api/ip", headers={"True-Client-IP": "203.0.113.9"}).json()["ip"] == "203.0.113.9"
+assert c.get("/api/ip", headers={"X-Forwarded-For": "1.1.1.1, 198.51.100.4"}).json()["ip"] == "198.51.100.4", "a faked first entry is ignored"
+# wrong admin passwords lock out only the guessing address
+ipg = {"True-Client-IP": "203.0.113.66"}
+codes = [c.get("/api/admin/overview", headers={**ipg, "X-Admin-Token": f"guess{i}"}).status_code for i in range(11)]
+assert codes[:10] == [401] * 10 and codes[10] == 429, codes
+assert c.get("/api/admin/overview", headers={**ipg, **A}).status_code == 429
+assert c.get("/api/admin/overview", headers={"True-Client-IP": "203.0.113.67", **A}).status_code == 200
+# the AI has a daily cap for the whole app
+_auth._calls.clear(); _cap = _auth.AI_DAY_CAP; _auth.AI_DAY_CAP = 2
+try:
+    _auth.ai_quota(1); _auth.ai_quota(2)
+    try: _auth.ai_quota(3); raise AssertionError("cap not applied")
+    except HTTPException as e: assert e.status_code == 429
+finally:
+    _auth.AI_DAY_CAP = _cap; _auth._calls.clear()
+# browser safety headers
+hp = c.get("/"); assert "frame-ancestors 'none'" in hp.headers["content-security-policy"] and hp.headers["x-frame-options"] == "DENY"
+assert c.get("/api/health").headers["x-content-type-options"] == "nosniff" and "content-security-policy" not in c.get("/api/health").headers
+# CSV export: a name starting with = is not run as a formula
+c.put("/api/me", json={"name": "=HYPERLINK(1)", "school": "@SUM(A1)", "lang": "en"}, headers=X2)
+csvt = c.get("/api/admin/students.csv", headers=A).text
+assert "'=HYPERLINK(1)" in csvt and "'@SUM(A1)" in csvt, "formula cells are neutralised"
 
 # --- pages and installable-app files ---
 assert c.get("/").status_code == 200 and c.get("/admin.html").status_code == 200

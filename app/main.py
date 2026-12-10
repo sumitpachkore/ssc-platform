@@ -3,7 +3,7 @@ Data lives in PostgreSQL when DATABASE_URL is set (e.g. Neon), otherwise in data
 import os, io, re, csv, json, time, uuid, shutil, secrets, string
 from datetime import date, timedelta
 from pathlib import Path
-from fastapi import FastAPI, UploadFile, File, Form, Header, HTTPException, Depends, Response
+from fastapi import FastAPI, UploadFile, File, Form, Header, HTTPException, Depends, Response, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
@@ -14,6 +14,7 @@ from . import notify
 from .community import router as community_router, doubt_photos, drop_photos
 from .adminauth import admin
 from . import study
+from . import limits
 
 MEDIA = DATA / "media"
 MEDIA.mkdir(parents=True, exist_ok=True)
@@ -26,8 +27,36 @@ SAME_AS = {".mpeg": ".mp3", ".mpga": ".mp3"}   # MPEG audio: kept as .mp3 so it 
 init()
 app = FastAPI(title="ConceptLab API")
 
+# Browser safety settings on every response. The pages use inline scripts and click handlers, so scripts must
+# allow 'unsafe-inline'; everything else is limited to this site, Google Fonts and Razorpay's checkout.
+CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://*.razorpay.com; "
+       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
+       "img-src 'self' data: blob: https://*.razorpay.com; media-src 'self' blob:; "
+       "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://*.razorpay.com; "
+       "frame-src https://*.razorpay.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; "
+       "base-uri 'self'; form-action 'self'; frame-ancestors 'none'")
+
+@app.middleware("http")
+async def safety_headers(request: Request, call_next):
+    r = await call_next(request)
+    h = r.headers
+    h.setdefault("X-Content-Type-Options", "nosniff")
+    h.setdefault("X-Frame-Options", "DENY")
+    h.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    h.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), interest-cohort=()")
+    if "text/html" in h.get("content-type", "") or request.url.path.endswith("sw.js"):
+        h.setdefault("Content-Security-Policy", CSP)
+    if request.headers.get("x-forwarded-proto", request.url.scheme) == "https":
+        h.setdefault("Strict-Transport-Security", "max-age=31536000")
+    return r
+
 
 # ---------- public ----------
+@app.get("/api/ip")
+def my_ip(request: Request):
+    """The address the per-visitor limits see for you (to check the limits work behind Render's proxy)."""
+    return {"ip": limits.client_ip(request)}
+
 @app.get("/api/health")
 def health():
     with db() as c: c.val("select 1 x")
@@ -364,10 +393,12 @@ def students_csv(q: str = "", grade: str = "", school: str = ""):
     with db() as c: rows = [_row(r) for r in c.all(f"select {STUDENT_COLS} from students s{where} order by s.created desc", args)]
     fmt = lambda ts: time.strftime("%Y-%m-%d %H:%M", time.localtime(ts)) if ts else ""
     buf = io.StringIO(); w = csv.writer(buf)
+    # a cell starting with = + - @ would run as a formula in Excel: start such cells with an apostrophe
+    safe = lambda v: "'" + v if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r") else v
     w.writerow(["ID", "Name", "Email", "School", "Class", "Board", "Language", "Joined", "Last sign-in", "Last active",
                 "Topics completed", "Premium", "Premium until", "Disabled"])
     for r in rows:
-        w.writerow([r["id"], r["name"], r["email"], r["school"], f"Std {r['grade']}", r["board"], "Marathi" if r["lang"] == "mr" else "English",
+        w.writerow([r["id"], safe(r["name"]), safe(r["email"]), safe(r["school"]), f"Std {r['grade']}", r["board"], "Marathi" if r["lang"] == "mr" else "English",
                     fmt(r["created"]), fmt(r["last_login"]), r["last_active"] or "", r["completed"], "Yes" if r["premium"] else "No",
                     fmt(r["valid_until"]), "Yes" if r["disabled"] else "No"])
     return Response("﻿" + buf.getvalue(), media_type="text/csv; charset=utf-8",   # BOM so Excel shows Marathi correctly

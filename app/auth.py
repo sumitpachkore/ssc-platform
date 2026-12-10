@@ -2,13 +2,16 @@
 per-student progress and the optional AI tutor."""
 import os, re, json, time, hmac, hashlib, base64, secrets, urllib.request
 from datetime import date, timedelta
-from fastapi import APIRouter, Header, HTTPException, Depends
+from fastapi import APIRouter, Header, HTTPException, Depends, Request
+from . import limits
 from pydantic import BaseModel
 from .db import db, now
 
 router = APIRouter(prefix="/api")
 SECRET = (os.getenv("SECRET_KEY", "").strip() or secrets.token_hex(32)).encode()   # unset: random per run (sign-ins reset on restart)
 RZP_ID, RZP_SECRET = os.getenv("RAZORPAY_KEY_ID"), os.getenv("RAZORPAY_KEY_SECRET")
+# Without Razorpay keys, buying is switched off. PAYMENTS_DEMO=1 (for local testing only) grants membership without paying.
+DEMO_PAY = not RZP_ID and os.getenv("PAYMENTS_DEMO") == "1"
 PLANS = {"monthly": {"name_en": "Monthly", "name_mr": "मासिक", "price": 19900, "days": 30},
          "yearly": {"name_en": "Yearly", "name_mr": "वार्षिक", "price": 149900, "days": 365}}  # paise; placeholder prices
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -98,8 +101,13 @@ class LoginIn(BaseModel): email: str; password: str
 
 _fails: dict = {}   # email -> recent failed sign-in times (per server process)
 
+REGISTER_PER_HOUR = int(os.getenv("REGISTER_PER_HOUR", "40"))     # per visitor address (a school lab shares one)
+LOGIN_FAILS_PER_15MIN = int(os.getenv("LOGIN_FAILS_PER_15MIN", "40"))
+
 @router.post("/auth/register")
-def register(b: RegisterIn):
+def register(b: RegisterIn, request: Request):
+    ip = limits.client_ip(request)
+    limits.check("register", ip, REGISTER_PER_HOUR, 3600, "Too many new accounts from this network. Try again in an hour.")
     email = b.email.strip().lower()
     if not EMAIL.match(email) or len(email) > 254: raise HTTPException(400, "Enter a valid email address")
     p = clean_profile(b.name, b.school, b.grade, b.board, b.lang); check_new_password(b.password)
@@ -111,17 +119,20 @@ def register(b: RegisterIn):
         sid = c.val("insert into students(email,pw_hash,name,school,grade,board,lang,created,last_login,referred_by) values(?,?,?,?,?,?,?,?,?,?) returning id",
                     (email, hash_password(b.password), p["name"], p["school"], p["grade"], p["board"], p["lang"], now(), now(), ref))
         s = c.one("select * from students where id=?", (sid,))
+        limits.count("register", ip)
         return {"token": make_token(s), "user": public(c, s)}
 
 @router.post("/auth/login")
-def login(b: LoginIn):
+def login(b: LoginIn, request: Request):
+    ip = limits.client_ip(request)
+    limits.check("login", ip, LOGIN_FAILS_PER_15MIN, 900, "Too many wrong attempts from this network. Wait 15 minutes and try again.")
     email = b.email.strip().lower(); t = time.time()
     recent = [x for x in _fails.get(email, []) if t - x < 900]
     if len(recent) >= 8: raise HTTPException(429, "Too many wrong attempts. Wait 15 minutes and try again.")
     with db() as c:
         s = c.one("select * from students where email=?", (email,))
         if not s or not check_password(b.password, s["pw_hash"]):
-            _fails[email] = recent + [t]
+            _fails[email] = recent + [t]; limits.count("login", ip)
             raise HTTPException(400, "Email or password is incorrect")
         if s["disabled"]: raise HTTPException(403, "This account is disabled. Contact your teacher or the admin.")
         _fails.pop(email, None)
@@ -166,7 +177,7 @@ def change_password(b: PasswordIn, s=Depends(student_req)):
 
 # ---------- plans and purchase ----------
 @router.get("/plans")
-def plans(): return {"mode": "razorpay" if RZP_ID else "demo", "plans": PLANS}
+def plans(): return {"mode": "razorpay" if RZP_ID else "demo" if DEMO_PAY else "off", "plans": PLANS}
 
 class CheckoutIn(BaseModel): plan: str
 class PayIn(BaseModel): order_id: str; payment_id: str = ""; signature: str = ""
@@ -175,6 +186,7 @@ class PayIn(BaseModel): order_id: str; payment_id: str = ""; signature: str = ""
 def checkout(b: CheckoutIn, s=Depends(student_req)):
     p = PLANS.get(b.plan)
     if not p: raise HTTPException(400, "Unknown plan")
+    if not RZP_ID and not DEMO_PAY: raise HTTPException(503, "Membership can't be bought yet. Please check back soon.")
     if RZP_ID:
         req = urllib.request.Request("https://api.razorpay.com/v1/orders", json.dumps({"amount": p["price"], "currency": "INR", "receipt": f"s{s['id']}-{int(time.time())}"}).encode(),
               {"Content-Type": "application/json", "Authorization": "Basic " + base64.b64encode(f"{RZP_ID}:{RZP_SECRET}".encode()).decode()})
@@ -195,9 +207,11 @@ def verify_payment(b: PayIn, s=Depends(student_req)):
         if RZP_ID:
             good = hmac.new(RZP_SECRET.encode(), f"{b.order_id}|{b.payment_id}".encode(), hashlib.sha256).hexdigest()
             if not hmac.compare_digest(good, b.signature): raise HTTPException(400, "Payment couldn't be verified")
-        elif not b.order_id.startswith("demo_"): raise HTTPException(400, "Payment couldn't be verified")
+        elif not (DEMO_PAY and b.order_id.startswith("demo_")): raise HTTPException(400, "Payment couldn't be verified")
+        # claim the order first, so two confirmations at the same moment can't both add membership
+        if not c.run("update orders set status='paid' where id=? and status='pending'", (b.order_id,)).rowcount:
+            raise HTTPException(400, "This order can't be confirmed")
         start = max(time.time(), premium_until(c, s["id"]))
-        c.run("update orders set status='paid' where id=?", (b.order_id,))
         c.run("insert into subs(student_id,plan,valid_until) values(?,?,?)", (s["id"], o["plan"], start + PLANS[o["plan"]]["days"] * 86400))
         from .study import reward_referral
         reward_referral(c, s["id"])
@@ -283,12 +297,15 @@ def stats(s=Depends(student_req)):
 class TutorIn(BaseModel): topic_id: int; question: str
 _calls: dict = {}
 AI_DAILY = 30   # AI tutor questions and step-by-step doubt solutions together, per student per day
+AI_DAY_CAP = int(os.getenv("AI_DAY_CAP", "400"))   # for the whole app, so many free accounts can't run up the bill
 
 def ai_quota(sid: int):
     k = (sid, date.today())
     for old in [x for x in _calls if x[1] != k[1]]: _calls.pop(old, None)
     _calls[k] = _calls.get(k, 0) + 1
     if _calls[k] > AI_DAILY: raise HTTPException(429, "Daily question limit reached. Try again tomorrow.")
+    if sum(v for (_, d), v in _calls.items() if d == k[1]) > AI_DAY_CAP:
+        _calls[k] -= 1; raise HTTPException(429, "The AI tutor has answered a lot of questions today. Please try again tomorrow.")
 
 @router.post("/tutor")
 def tutor(b: TutorIn, s=Depends(student_req)):

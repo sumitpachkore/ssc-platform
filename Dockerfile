@@ -4,6 +4,9 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app app
 COPY web web
+# run as an ordinary user, not root
+RUN useradd --create-home --uid 10001 app && mkdir -p /data && chown app /data
+USER app
 ENV DATA_DIR=/data
 VOLUME /data
 EXPOSE 8000
