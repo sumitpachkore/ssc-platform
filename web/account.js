@@ -1,6 +1,6 @@
 /* Forgot password (a link by email) and choosing a new password from that link. Loaded after the main script. */
 Object.assign(U.en,{fgLink:"Forgot password?",fgH:"Forgot your password?",fgS:"Enter your account's email. We'll send you a link to choose a new password.",
- fgGo:"Send reset link",fgChk:"Check your email",fgSent:"If an account uses {e}, we've sent it a link to reset the password. The link works for 60 minutes.",
+ fgGo:"Send reset link",fgChk:"Check your email",fgSent:"If an account uses {e}, we've sent it a link to reset the password. The link works for 5 minutes.",
  fgSpam:"Didn't get it? Wait a minute and check your spam or promotions folder.",fgWait:"Resend link in {n}s",fgAgain:"Resend link",fgResent:"Link sent again",
  fgOther:"Use a different email",fgNoMail:"Password reset by email isn't switched on yet. Ask your teacher or the ConceptLab admin.",fgBack:"Back to sign in",
  rsH:"Create a new password",rsS:"Use at least 8 characters with letters and numbers.",rsNew:"New password",rsConfirm:"Confirm new password",rsGo:"Reset password",
@@ -8,7 +8,7 @@ Object.assign(U.en,{fgLink:"Forgot password?",fgH:"Forgot your password?",fgS:"E
  rsBad:"This link has expired or was already used. Ask for a new one.",legalAgree:"By creating an account you agree to the {t} and the {p}.",
  terms:"Terms",privacy:"Privacy Policy",contact:"Contact"});
 Object.assign(U.mr,{fgLink:"पासवर्ड विसरलात?",fgH:"पासवर्ड विसरलात?",fgS:"तुमच्या खात्याचा ईमेल टाका. नवीन पासवर्ड निवडण्यासाठी आम्ही लिंक पाठवू.",
- fgGo:"रीसेट लिंक पाठवा",fgChk:"तुमचा ईमेल तपासा",fgSent:"{e} वर खाते असेल तर पासवर्ड रीसेट करण्याची लिंक पाठवली आहे. ती 60 मिनिटे चालेल.",
+ fgGo:"रीसेट लिंक पाठवा",fgChk:"तुमचा ईमेल तपासा",fgSent:"{e} वर खाते असेल तर पासवर्ड रीसेट करण्याची लिंक पाठवली आहे. ती 5 मिनिटे चालेल.",
  fgSpam:"ईमेल आला नाही? एक मिनिट थांबा आणि स्पॅम किंवा प्रमोशन्स फोल्डर तपासा.",fgWait:"{n} सेकंदांनी लिंक पुन्हा पाठवा",fgAgain:"लिंक पुन्हा पाठवा",fgResent:"लिंक पुन्हा पाठवली",
  fgOther:"दुसरा ईमेल वापरा",fgNoMail:"ईमेलने पासवर्ड रीसेट अजून सुरू नाही. तुमच्या शिक्षकांना किंवा ConceptLab ॲडमिनला सांगा.",fgBack:"साइन इनकडे परत",
  rsH:"नवीन पासवर्ड तयार करा",rsS:"किमान 8 अक्षरे, अक्षरे आणि अंक दोन्ही वापरा.",rsNew:"नवीन पासवर्ड",rsConfirm:"नवीन पासवर्डची खात्री करा",rsGo:"पासवर्ड रीसेट करा",

@@ -1,8 +1,8 @@
-import re
 """End-to-end smoke test. Runs on SQLite by default, or on Postgres when DATABASE_URL is set
 (CI runs both). Covers: sign-up with profile, sign-in, profile edit, password change,
 progress, content kept per class (Std 8/9/10), signed video links, the admin API (overview, students, CSV,
 edit, disable, reset, subjects/chapters/topics/quiz/upload) and the PWA files."""
+import hashlib, re
 import os, sys, tempfile, uuid, time
 os.environ.setdefault("DATA_DIR", tempfile.mkdtemp())
 os.environ["ADMIN_TOKEN"] = "test-admin-token"
@@ -582,10 +582,10 @@ try:
     assert raw.post("/api/consent/link/approve", json={"t": tok}).json()["ok"]
     assert raw.get("/api/me", headers=HK).json()["consent"] and raw.get("/api/tree", headers=HK).status_code == 200
     assert raw.post("/api/consent/link/info", json={"t": tok}).json()["approved"]
-    with _db() as cc: cc.run("update consents set created=? where student_id=? and method='email'", (time.time() - 25 * 3600, sk))
-    assert raw.post("/api/consent/link/info", json={"t": tok}).status_code == 404, "approval links last 24 hours"
-    for _ in range(4): raw.post("/api/consent/email", json=E, headers=HK)
-    assert raw.post("/api/consent/email", json=E, headers=HK).status_code == 429, "5 emails a day"
+    with _db() as cc: cc.run("update consents set created=? where student_id=? and method='email'", (time.time() - 6 * 60, sk))
+    assert raw.post("/api/consent/link/info", json={"t": tok}).status_code == 404, "approval links last 5 minutes"
+    for _ in range(9): raw.post("/api/consent/email", json=E, headers=HK)
+    assert raw.post("/api/consent/email", json=E, headers=HK).status_code == 429, "10 emails a day"
 finally:
     cs.MAIL_KEY, cs.MAIL_FROM, cs.send_mail = "", "", _send
 cons = raw.get(f"/api/admin/students/{sk}", headers=A).json(); assert cons["student"]["consent_at"] and cons["consents"][0]["method"] == "email"
@@ -691,6 +691,8 @@ try:
     assert len(mails) == 1 and mails[0][0] == fe, mails
     link = re.search(r"https://conceptlab\.example/#/reset/(\S+)", mails[0][1]); assert link, mails[0][1]
     tok_r = link.group(1)
+    with _db() as cc: left = cc.val("select exp from password_resets where token=?", (hashlib.sha256(tok_r.encode()).hexdigest(),)) - time.time()
+    assert 290 < left <= 300, "reset links last 5 minutes"
     assert raw.post("/api/auth/reset", json={"token": "wrong", "password": "newpass123"}).status_code == 400
     assert raw.post("/api/auth/reset", json={"token": tok_r, "password": "short"}).status_code == 400
     rr = raw.post("/api/auth/reset", json={"token": tok_r, "password": "newpass123"}); assert rr.status_code == 200, rr.text
@@ -704,7 +706,7 @@ finally:
     cs2.MAIL_KEY, cs2.MAIL_FROM, cs2.send_mail = _k, _f, _sm
 assert c.get("/api/admin/overview", headers=A).json()["mail"] is False
 si = raw.get("/api/site").json(); assert set(si) >= {"name", "email", "grievance", "updated", "mail"}
-assert raw.get("/legal.html").status_code == 200 and raw.get("/account.js?v=2").status_code == 200
+assert raw.get("/legal.html").status_code == 200 and raw.get("/account.js?v=3").status_code == 200
 
 # --- uploaded files are copied to cloud storage and come back if the server's disk loses them (fake bucket) ---
 from app import store as stg, limits as lim

@@ -11,7 +11,7 @@ from .site import site_url
 from . import limits
 
 router = APIRouter(prefix="/api")
-LINK_MINUTES = 60
+LINK_MINUTES = 5
 _h = lambda t: hashlib.sha256(t.encode()).hexdigest()
 
 class ForgotIn(BaseModel): email: str
