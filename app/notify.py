@@ -281,6 +281,7 @@ def cleanup():
     with db() as c:
         c.run("delete from notes where created < ?", (now() - KEEP_DAYS * 86400,))
         c.run("delete from note_once where student_id<>0 and created < ?", (now() - KEEP_DAYS * 86400,))
+        c.run("delete from signed_out where exp < ?", (now(),))
 
 def run_scheduled(at: datetime | None = None) -> int:
     at = at or datetime.now(IST); n = 0

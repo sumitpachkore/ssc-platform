@@ -12,7 +12,7 @@ Object.assign(U.en,{tests:"Tests",cards:"Flashcards",offline:"Downloads",refer:"
  timeLeft:"Time left",submitT:"Submit test",submitQ:"Submit now? You answered {a} of {b} questions.",answered:"{a} of {b} answered",timeUp:"Time's up! Your answers were submitted.",
  writeAns:"Write your answer",writeHint:"Write your answer as you would in the exam.",yourAns:"Your answer",modelAns:"Model answer",noAns:"Not answered",
  checkH:"Check your written answers",checkS:"Compare each answer with the model answer and give yourself honest marks. Your score and rank appear when you save.",
- giveMarks:"Your marks",saveMarks:"Save marks and see my rank",rankOf:"Rank {a} of {b} in your class",scoreOf:"{a} / {b} marks",review:"Answer review",backTests:"Back to tests",tAvail:"{n} tests to practise",
+ giveMarks:"Your marks",saveMarks:"Save marks and see my rank",rankOf:"Rank {a} of {b} in your class",rankMcq:"Rank {a} of {b} in your class on the multiple-choice questions",scoreOf:"{a} / {b} marks",review:"Answer review",backTests:"Back to tests",tAvail:"{n} tests to practise",
  cardsH:"Flashcards",cardsS:"Quick visual revision. Cards you know come back less often, and cards you miss come back soon.",dueN:"{n} cards to revise",revNow:"Revise now",
  cardsHint:"Unlock cards by watching lessons",cardsNone:"No cards to revise right now. Watch a lesson to unlock its flashcards.",cardsDone:"All done for now! 🎉",cardsDoneS:"You got {a} of {b} right. Come back tomorrow for the next round.",
  tapFlip:"Tap the card to see the answer",knew:"I knew it",again:"Still learning",nCards:"{n} cards",
@@ -37,7 +37,7 @@ Object.assign(U.mr,{tests:"चाचण्या",cards:"फ्लॅशका�
  timeLeft:"उरलेला वेळ",submitT:"चाचणी सबमिट करा",submitQ:"आता सबमिट करायचे? तुम्ही {b} पैकी {a} प्रश्न सोडवले.",answered:"{b} पैकी {a} सोडवले",timeUp:"वेळ संपली! तुमची उत्तरे सबमिट झाली.",
  writeAns:"तुमचे उत्तर लिहा",writeHint:"परीक्षेत लिहिता तसे उत्तर लिहा.",yourAns:"तुमचे उत्तर",modelAns:"आदर्श उत्तर",noAns:"उत्तर दिले नाही",
  checkH:"तुमची लेखी उत्तरे तपासा",checkS:"प्रत्येक उत्तर आदर्श उत्तराशी जुळवा आणि प्रामाणिकपणे गुण द्या. जतन केल्यावर गुण आणि क्रमांक दिसतील.",
- giveMarks:"तुमचे गुण",saveMarks:"गुण जतन करा आणि क्रमांक पहा",rankOf:"वर्गात {b} पैकी {a} वा क्रमांक",scoreOf:"{b} पैकी {a} गुण",review:"उत्तरांचा आढावा",backTests:"चाचण्यांकडे परत",tAvail:"सरावासाठी {n} चाचण्या",
+ giveMarks:"तुमचे गुण",saveMarks:"गुण जतन करा आणि क्रमांक पहा",rankOf:"वर्गात {b} पैकी {a} वा क्रमांक",rankMcq:"बहुपर्यायी प्रश्नांमध्ये वर्गात {b} पैकी {a} वा क्रमांक",scoreOf:"{b} पैकी {a} गुण",review:"उत्तरांचा आढावा",backTests:"चाचण्यांकडे परत",tAvail:"सरावासाठी {n} चाचण्या",
  cardsH:"फ्लॅशकार्ड",cardsS:"झटपट उजळणी. माहीत असलेली कार्डे उशिरा परत येतात आणि चुकलेली कार्डे लवकर येतात.",dueN:"उजळणीसाठी {n} कार्डे",revNow:"आता उजळणी करा",
  cardsHint:"धडे पाहिल्यावर कार्डे मिळतात",cardsNone:"आत्ता उजळणीसाठी कार्डे नाहीत. धडा पाहिल्यावर त्याची फ्लॅशकार्डे मिळतील.",cardsDone:"आत्तासाठी सर्व झाले! 🎉",cardsDoneS:"{b} पैकी {a} बरोबर. पुढच्या फेरीसाठी उद्या परत या.",
  tapFlip:"उत्तर पाहण्यासाठी कार्डवर टॅप करा",knew:"मला माहीत होते",again:"अजून शिकतोय",nCards:"{n} कार्डे",
@@ -106,7 +106,7 @@ async function tSubmit(auto){const T=S.T;if(!T||T.busy)return;
 async function testResult(aid){let r=S.R&&S.R.id==aid?S.R:null;S.R=null;if(!r)try{r=await api("/attempts/"+aid)}catch(e){toast(e.message);location.hash="#/tests";return}S.RR=r;drawResult()}
 function drawResult(){const r=S.RR,rev=r.status==="review",pc=Math.round(100*r.score/(r.max||1));
  const head=rev?`<div class="card rhead"><div><h1 class="h1">${t("checkH")}</h1><p class="meta" style="margin:0">${t("checkS")}</p></div></div>`
- :`<div class="card rhead">${mascot(pc>=70?"cheer":"wave","rm")}<div><h1 class="h1">${tf("scoreOf",{a:fmtN(r.score),b:fmtN(r.max)})}</h1><p class="meta" style="margin:0"><b>${pc}%</b>${r.rank?` · ${tf("rankOf",{a:r.rank.rank,b:r.rank.of})}`:""}</p></div></div>`;
+ :`<div class="card rhead">${mascot(pc>=70?"cheer":"wave","rm")}<div><h1 class="h1">${tf("scoreOf",{a:fmtN(r.score),b:fmtN(r.max)})}</h1><p class="meta" style="margin:0"><b>${pc}%</b>${r.rank?` · ${tf(r.rank.mcq?"rankMcq":"rankOf",{a:r.rank.rank,b:r.rank.of})}`:""}</p></div></div>`;
  shell(t("viewRes"),`<div class="ltop">${back("#/tests",t("backTests"))}<div class="ttl"><b>${esc(pick(r,"title"))}</b><small>${t("viewRes")}</small></div></div>${head}
  <h2 class="sec-h">${t("review")}</h2>${r.items.map((q,i)=>resItem(q,i,rev)).join("")}
  ${rev?`<button class="btn big wide" id="msave" onclick="saveMarks()">${t("saveMarks")}</button>`:`<div class="rbtns2"><a class="btn big" href="#/test/${r.test_id}">${t("retake")}</a><a class="btn sec big" href="#/tests">${t("backTests")}</a></div>`}`,"tests");

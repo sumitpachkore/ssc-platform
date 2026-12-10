@@ -98,12 +98,21 @@ def test_locked(c, t, s) -> bool:
 def public_q(q: dict) -> dict:
     return {k: q[k] for k in ("type", "section", "marks", "q", "options") if k in q}
 
+GRACE = 120   # seconds after the timer ends in which the final answers still count (slow networks)
+
 def rank_of(c, test_id: int, sid: int):
+    """Class rank on the test. Written answers are marked by students themselves, so ranks use only the
+    multiple-choice questions, which the app checks (a test without any has no rank)."""
+    qs = json.loads(c.val("select questions from tests where id=?", (test_id,)) or "[]")
+    mcq = [(i, q) for i, q in enumerate(qs) if q["type"] == "mcq"]; top = sum(q["marks"] for _, q in mcq)
+    if not top: return None
     best = {}
-    for r in c.all("select student_id, score, max_score from attempts where test_id=? and status='done'", (test_id,)):
-        p = (r["score"] or 0) / (r["max_score"] or 1); best[r["student_id"]] = max(best.get(r["student_id"], 0), p)
+    for r in c.all("select student_id, answers from attempts where test_id=? and status in ('done','review')", (test_id,)):
+        g = json.loads(r["answers"] or "[]")
+        p = sum(q["marks"] for i, q in mcq if i < len(g) and g[i] == q["answer"]) / top
+        best[r["student_id"]] = max(best.get(r["student_id"], 0), p)
     if sid not in best: return None
-    return {"rank": 1 + sum(1 for v in best.values() if v > best[sid]), "of": len(best)}
+    return {"rank": 1 + sum(1 for v in best.values() if v > best[sid]), "of": len(best), "mcq": len(mcq) < len(qs)}
 
 def attempt_view(c, a: dict, t: dict) -> dict:
     qs = json.loads(t["questions"]); ans = json.loads(a["answers"] or "[]"); marks = json.loads(a["marks"] or "[]")
@@ -180,8 +189,11 @@ def submit_test(aid: int, b: SubmitIn, s=Depends(student_req)):
         a, t = _own_attempt(c, aid, s)
         if a["status"] != "open": raise HTTPException(400, "This test was already submitted")
         qs = json.loads(t["questions"]); given = []
+        late = time.time() > a["started"] + t["minutes"] * 60 + GRACE
+        if late and not b.final: raise HTTPException(400, "Time is up for this test")
+        sent = json.loads(a["answers"] or "[]") if late else b.answers   # after time is up, only answers saved in time count
         for i, q in enumerate(qs):
-            g = b.answers[i] if i < len(b.answers) else None
+            g = sent[i] if i < len(sent) else None
             if q["type"] == "mcq": given.append(g if isinstance(g, int) and 0 <= g < 4 else None)
             else: given.append(str(g or "")[:4000] or None)
         if not b.final:   # autosave while the test is going on

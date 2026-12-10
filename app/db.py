@@ -53,6 +53,8 @@ TABLES = [
     ("notes", ["id {PK}", "student_id integer references students(id) on delete cascade", "kind text", "title text",
                "body text", "url text", "read integer default 0", "created {FLOAT}"]),
     ("note_once", ["student_id integer", "k text", "created {FLOAT}", "primary key(student_id, k)"]),
+    # sign-ins ended with "Sign out" (kept until they would have expired anyway)
+    ("signed_out", ["j text primary key", "exp {FLOAT}"]),
     ("announcements", ["id {PK}", "grade text", "title text", "body text", "url text", "sent integer", "created {FLOAT}"]),
     ("settings", ["k text primary key", "v text"]),   # small app-wide values: exam dates, push keys
     # Board-pattern tests: a chapter test (chapter_id set) or a full mock paper for a subject

@@ -35,7 +35,8 @@ def _sig(b: str) -> str:
     return hmac.new(SECRET, b.encode(), hashlib.sha256).hexdigest()
 
 def make_token(s: dict) -> str:
-    b = base64.urlsafe_b64encode(json.dumps({"sid": s["id"], "v": s["token_version"], "exp": time.time() + TOKEN_DAYS * 86400}).encode()).decode().rstrip("=")
+    b = base64.urlsafe_b64encode(json.dumps({"sid": s["id"], "v": s["token_version"], "exp": time.time() + TOKEN_DAYS * 86400,
+                                             "j": secrets.token_hex(8)}).encode()).decode().rstrip("=")
     return f"{b}.{_sig(b)}"
 
 # Lesson files are served only through short-lived signed links, handed out with the topic
@@ -53,14 +54,23 @@ def media_ok(name: str, e: int, sig: str) -> bool:
 def signed_lessons(rows: list) -> list:
     return [{**r, "video_url": media_url(r.get("video")), "subs_url": media_url(r.get("subs")), "note_url": media_url(r.get("note")), "audio_url": media_url(r.get("audio"))} for r in rows]
 
-def student_opt(authorization: str = Header("")):
+def token_payload(authorization: str) -> dict | None:
+    """The signed contents of a sign-in token, or None if it is forged or expired."""
     try:
         b, sig = authorization.removeprefix("Bearer ").split(".")
         if not hmac.compare_digest(sig, _sig(b)): return None
         p = json.loads(base64.urlsafe_b64decode(b + "=="))
-        if p["exp"] < time.time(): return None
+        return p if p["exp"] >= time.time() else None
+    except Exception:
+        return None
+
+def student_opt(authorization: str = Header("")):
+    try:
+        p = token_payload(authorization)
+        if not p: return None
         with db() as c:
             s = c.one("select * from students where id=?", (p["sid"],))
+            if p.get("j") and c.one("select 1 x from signed_out where j=?", (p["j"],)): return None   # signed out
         # a password change/reset or disabling the account bumps token_version and signs out old sessions
         if not s or s["disabled"] or s["token_version"] != p["v"]: return None
         return s
@@ -99,7 +109,8 @@ class RegisterIn(BaseModel):
     name: str; email: str; password: str; school: str; grade: str; board: str = "Maharashtra SSC"; lang: str = "en"; ref: str = ""
 class LoginIn(BaseModel): email: str; password: str
 
-_fails: dict = {}   # email -> recent failed sign-in times (per server process)
+_fails: dict = {}   # (email, address) and email -> recent failed sign-in times (per server process)
+FAILS_PER_ADDRESS, FAILS_PER_EMAIL = 8, 50   # a stranger can lock an account only from their own address
 
 REGISTER_PER_HOUR = int(os.getenv("REGISTER_PER_HOUR", "40"))     # per visitor address (a school lab shares one)
 LOGIN_FAILS_PER_15MIN = int(os.getenv("LOGIN_FAILS_PER_15MIN", "40"))
@@ -108,6 +119,7 @@ LOGIN_FAILS_PER_15MIN = int(os.getenv("LOGIN_FAILS_PER_15MIN", "40"))
 def register(b: RegisterIn, request: Request):
     ip = limits.client_ip(request)
     limits.check("register", ip, REGISTER_PER_HOUR, 3600, "Too many new accounts from this network. Try again in an hour.")
+    limits.count("register", ip)   # every attempt counts, so nobody can test thousands of emails for accounts
     email = b.email.strip().lower()
     if not EMAIL.match(email) or len(email) > 254: raise HTTPException(400, "Enter a valid email address")
     p = clean_profile(b.name, b.school, b.grade, b.board, b.lang); check_new_password(b.password)
@@ -119,23 +131,34 @@ def register(b: RegisterIn, request: Request):
         sid = c.val("insert into students(email,pw_hash,name,school,grade,board,lang,created,last_login,referred_by) values(?,?,?,?,?,?,?,?,?,?) returning id",
                     (email, hash_password(b.password), p["name"], p["school"], p["grade"], p["board"], p["lang"], now(), now(), ref))
         s = c.one("select * from students where id=?", (sid,))
-        limits.count("register", ip)
         return {"token": make_token(s), "user": public(c, s)}
+
+@router.post("/auth/logout")
+def logout(authorization: str = Header("")):
+    """Sign out: this device's sign-in stops working on the server too, not only in the browser."""
+    p = token_payload(authorization)
+    if p and p.get("j"):
+        with db() as c:
+            c.run("insert into signed_out(j, exp) values(?,?) on conflict(j) do nothing", (str(p["j"])[:32], p["exp"]))
+            c.run("delete from signed_out where exp < ?", (time.time(),))
+    return {"ok": True}
 
 @router.post("/auth/login")
 def login(b: LoginIn, request: Request):
     ip = limits.client_ip(request)
     limits.check("login", ip, LOGIN_FAILS_PER_15MIN, 900, "Too many wrong attempts from this network. Wait 15 minutes and try again.")
     email = b.email.strip().lower(); t = time.time()
-    recent = [x for x in _fails.get(email, []) if t - x < 900]
-    if len(recent) >= 8: raise HTTPException(429, "Too many wrong attempts. Wait 15 minutes and try again.")
+    mine = [x for x in _fails.get((email, ip), []) if t - x < 900]; every = [x for x in _fails.get(email, []) if t - x < 900]
+    if len(mine) >= FAILS_PER_ADDRESS or len(every) >= FAILS_PER_EMAIL:
+        raise HTTPException(429, "Too many wrong attempts. Wait 15 minutes and try again.")
     with db() as c:
         s = c.one("select * from students where email=?", (email,))
         if not s or not check_password(b.password, s["pw_hash"]):
-            _fails[email] = recent + [t]; limits.count("login", ip)
+            _fails[(email, ip)] = mine + [t]; _fails[email] = every + [t]; limits.count("login", ip)
+            if len(_fails) > 20000: _fails.clear()
             raise HTTPException(400, "Email or password is incorrect")
         if s["disabled"]: raise HTTPException(403, "This account is disabled. Contact your teacher or the admin.")
-        _fails.pop(email, None)
+        _fails.pop((email, ip), None)
         c.run("update students set last_login=? where id=?", (now(), s["id"]))
         return {"token": make_token(s), "user": public(c, s)}
 

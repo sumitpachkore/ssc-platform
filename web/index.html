@@ -899,7 +899,7 @@ async function api(path,o={}){const h={};if(S.tok)h.Authorization="Bearer "+S.to
  const r=await fetch("/api"+path,{...o,headers:h}).catch(()=>{throw Object.assign(new Error(t("offMode")),{net:true})});const d=await r.json().catch(()=>({}));
  if(r.status===401&&S.tok){signOut(true);throw new Error("Please sign in again")}if(!r.ok)throw new Error(d.detail||"Something went wrong");return d}
 function toast(m){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),2600)}
-function signOut(silent){try{studySignOut()}catch{}localStorage.removeItem("tok");S.tok=null;S.user=null;S.stats=null;if(!silent)toast(S.lang==="mr"?"साइन आउट झाले":"Signed out");if(location.hash==="#/signin")route();else location.hash="#/signin"}
+function signOut(silent){if(!silent&&S.tok)fetch("/api/auth/logout",{method:"POST",headers:{Authorization:"Bearer "+S.tok}}).catch(()=>{});try{studySignOut()}catch{}localStorage.removeItem("tok");S.tok=null;S.user=null;S.stats=null;if(!silent)toast(S.lang==="mr"?"साइन आउट झाले":"Signed out");if(location.hash==="#/signin")route();else location.hash="#/signin"}
 
 /* ---------- content helpers ---------- */
 const col=i=>`var(--s${i%7})`;
@@ -1625,7 +1625,7 @@ addEventListener("hashchange",route);addEventListener("DOMContentLoaded",boot);
 #remc .btn{margin:0}
 </style>
 <script src="/vault.js?v=1"></script>
-<script src="/study.js?v=2"></script>
+<script src="/study.js?v=3"></script>
 <style>
 .install{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;display:flex;align-items:center;gap:10px;background:var(--nav);color:#fff;border:0;border-radius:12px;padding:10px 14px 10px 10px;font-weight:500;box-shadow:0 8px 24px rgba(20,16,50,.3)}
 .install img{width:26px;height:26px;border-radius:7px}

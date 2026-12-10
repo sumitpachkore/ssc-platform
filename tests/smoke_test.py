@@ -311,9 +311,23 @@ assert c.post(f"/api/attempts/{aid}/submit", json={"answers": [1, "Iron and oxyg
 R1 = c.post(f"/api/attempts/{aid}/submit", json={"answers": [1, "Iron and oxygen"]}, headers=H9).json()
 assert R1["status"] == "review" and R1["score"] == 1 and R1["items"][1]["model"]["en"].startswith("Iron")
 R2 = c.post(f"/api/attempts/{aid}/marks", json={"marks": {"1": 9}}, headers=H9).json()
-assert R2["status"] == "done" and R2["score"] == 4 and R2["rank"] == {"rank": 1, "of": 1}, R2
+assert R2["status"] == "done" and R2["score"] == 4 and R2["rank"] == {"rank": 1, "of": 1, "mcq": True}, R2
 assert c.post(f"/api/attempts/{aid}/submit", json={"answers": []}, headers=H9).status_code == 400
 assert c.get("/api/tests", headers=H9).json()["tests"][0]["me"]["best"] == 100
+# ranks count only the app-checked questions: full self-given marks on the written answer don't beat a right MCQ
+rb = c.post("/api/auth/register", json={**base, "email": f"nb.{uuid.uuid4().hex[:6]}@example.com", "grade": "9"}).json(); HB = {"Authorization": f"Bearer {rb['token']}"}
+ab = c.post(f"/api/tests/{t1}/start", headers=HB).json()["attempt"]
+c.post(f"/api/attempts/{ab}/submit", json={"answers": [0, "Rust is red"]}, headers=HB)
+RB = c.post(f"/api/attempts/{ab}/marks", json={"marks": {"1": 3}}, headers=HB).json()
+assert RB["score"] == 3 and RB["rank"] == {"rank": 2, "of": 2, "mcq": True}, RB["rank"]
+# after time is up (plus 2 minutes), new answers don't count: only those saved in time
+rc = c.post("/api/auth/register", json={**base, "email": f"nc.{uuid.uuid4().hex[:6]}@example.com", "grade": "9"}).json(); HC = {"Authorization": f"Bearer {rc['token']}"}
+ac = c.post(f"/api/tests/{t1}/start", headers=HC).json()["attempt"]
+c.post(f"/api/attempts/{ac}/submit", json={"answers": [0], "final": False}, headers=HC)
+with _db() as cc: cc.run("update attempts set started=? where id=?", (time.time() - 20 * 60 - 200, ac))
+assert c.post(f"/api/attempts/{ac}/submit", json={"answers": [1], "final": False}, headers=HC).status_code == 400
+RC = c.post(f"/api/attempts/{ac}/submit", json={"answers": [1, "late answer"]}, headers=HC).json()
+assert RC["score"] == 0 and RC["items"][0]["given"] == 0 and RC["items"][1]["given"] is None, "late answers are ignored"
 
 # --- past papers ---
 pdf = ("p.pdf", io.BytesIO(b"%PDF-1.4 test"), "application/pdf")
@@ -481,6 +495,20 @@ try:
     assert c.post("/api/auth/login", json={"email": email, "password": "mangoes2026"}, headers=ipa).status_code == 429
 finally:
     _auth.REGISTER_PER_HOUR, _auth.LOGIN_FAILS_PER_15MIN = 40, 40
+# wrong passwords lock an account only from the guessing address; the owner can still sign in elsewhere
+ipc, ipd = {"True-Client-IP": "203.0.113.20"}, {"True-Client-IP": "203.0.113.21"}
+em2 = f"lock.{uuid.uuid4().hex[:6]}@example.com"; c.post("/api/auth/register", json={**base, "email": em2, "password": "mangoes2026"}, headers=ipd)
+lk = [c.post("/api/auth/login", json={"email": em2, "password": "wrong-pass1"}, headers=ipc).status_code for _ in range(9)]
+assert lk == [400] * 8 + [429], lk
+assert c.post("/api/auth/login", json={"email": em2, "password": "mangoes2026"}, headers=ipd).status_code == 200
+# signing out ends that sign-in on the server; other devices stay signed in
+t_a = c.post("/api/auth/login", json={"email": em2, "password": "mangoes2026"}, headers=ipd).json()["token"]
+t_b = c.post("/api/auth/login", json={"email": em2, "password": "mangoes2026"}, headers=ipd).json()["token"]
+assert c.get("/api/me", headers={"Authorization": f"Bearer {t_a}"}).status_code == 200
+assert c.post("/api/auth/logout", headers={"Authorization": f"Bearer {t_a}"}).json()["ok"]
+assert c.get("/api/me", headers={"Authorization": f"Bearer {t_a}"}).status_code == 401, "signed-out token no longer works"
+assert c.get("/api/me", headers={"Authorization": f"Bearer {t_b}"}).status_code == 200
+assert c.post("/api/auth/logout", headers={"Authorization": "Bearer junk"}).status_code == 200
 assert c.get("/api/ip", headers={"True-Client-IP": "203.0.113.9"}).json()["ip"] == "203.0.113.9"
 assert c.get("/api/ip", headers={"X-Forwarded-For": "1.1.1.1, 198.51.100.4"}).json()["ip"] == "198.51.100.4", "a faked first entry is ignored"
 # wrong admin passwords lock out only the guessing address
