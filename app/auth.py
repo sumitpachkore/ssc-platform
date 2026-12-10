@@ -77,8 +77,17 @@ def student_opt(authorization: str = Header("")):
     except Exception:
         return None
 
-def student_req(s=Depends(student_opt)):
+def consent_ok(s: dict) -> bool:
+    """A parent has agreed (see consent.py); verified teachers are adults and don't need it."""
+    return bool(s.get("consent_at")) or (s.get("role") or "student") == "teacher"
+
+def student_any(s=Depends(student_opt)):
+    """Signed in, with or without a parent's consent (only for the consent screen, profile basics and deleting)."""
     if not s: raise HTTPException(401, "Please sign in")
+    return s
+
+def student_req(s=Depends(student_any)):
+    if not consent_ok(s): raise HTTPException(403, "Ask your parent to approve your account first")
     return s
 
 def premium_until(c, sid: int) -> float:
@@ -88,7 +97,7 @@ def public(c, s: dict) -> dict:
     v = premium_until(c, s["id"])
     return {**{k: s[k] for k in ("id", "email", "name", "school", "grade", "board", "lang", "created")},
             "role": s.get("role") or "student", "premium": v > time.time(), "valid_until": v or None,
-            "remind": bool(s.get("remind", 1)), "remind_hour": s.get("remind_hour") or 19, "referred": bool(s.get("referred_by"))}
+            "remind": bool(s.get("remind", 1)), "remind_hour": s.get("remind_hour") or 19, "referred": bool(s.get("referred_by")), "consent": consent_ok(s)}
 
 # ---------- validation ----------
 def clean_profile(name: str, school: str, grade: str, board: str, lang: str) -> dict:
@@ -169,7 +178,7 @@ class LangIn(BaseModel): lang: str
 class PasswordIn(BaseModel): current: str; new: str
 
 @router.get("/me")
-def me(s=Depends(student_req)):
+def me(s=Depends(student_any)):
     with db() as c: return public(c, s)
 
 @router.put("/me")
@@ -183,7 +192,7 @@ def update_me(b: ProfileIn, s=Depends(student_req)):
         return public(c, c.one("select * from students where id=?", (s["id"],)))
 
 @router.put("/me/lang")
-def update_lang(b: LangIn, s=Depends(student_req)):
+def update_lang(b: LangIn, s=Depends(student_any)):
     if b.lang not in ("en", "mr"): raise HTTPException(400, "Choose English or Marathi")
     with db() as c:
         c.run("update students set lang=? where id=?", (b.lang, s["id"]))

@@ -55,6 +55,9 @@ TABLES = [
     ("note_once", ["student_id integer", "k text", "created {FLOAT}", "primary key(student_id, k)"]),
     # sign-ins ended with "Sign out" (kept until they would have expired anyway)
     ("signed_out", ["j text primary key", "exp {FLOAT}"]),
+    # a parent's consent (consent.py): how they agreed, when, from where; token = hash of the emailed link
+    ("consents", ["id {PK}", "student_id integer references students(id) on delete cascade", "parent_name text", "relation text",
+                  "contact text", "method text", "token text", "ip text", "created {FLOAT}", "approved {FLOAT}"]),
     ("announcements", ["id {PK}", "grade text", "title text", "body text", "url text", "sent integer", "created {FLOAT}"]),
     ("settings", ["k text primary key", "v text"]),   # small app-wide values: exam dates, push keys
     # Board-pattern tests: a chapter test (chapter_id set) or a full mock paper for a subject
@@ -176,7 +179,8 @@ def init():
                           ("remind", "integer default 1"), ("remind_hour", "integer default 19"), ("reminded", "text")):
             if not has_column(c, "students", col): c.run(f"alter table students add column {col} {kind}")
         for table, col, kind in (("doubts", "photo", "text"), ("answers", "photo", "text"),
-                                 ("doubts", "ai_answer", "text"), ("doubts", "ai_at", fl), ("students", "notes_seen", fl)):   # AI step-by-step solution
+                                 ("doubts", "ai_answer", "text"), ("doubts", "ai_at", fl), ("students", "notes_seen", fl),
+                                 ("students", "consent_at", fl)):   # AI step-by-step solution
             if not has_column(c, table, col): c.run(f"alter table {table} add column {col} {kind}")
         if not has_column(c, "activity", "secs"):   # approximate study time per day
             c.run("alter table activity add column secs integer default 0")

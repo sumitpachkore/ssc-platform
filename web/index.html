@@ -168,6 +168,11 @@ input:focus,select:focus{outline:2px solid var(--brand);outline-offset:0;border-
 
 /* sign in */
 .auth{min-height:100vh;display:flex;flex-direction:column}
+.cwrap{width:100%;max-width:600px;margin:0 auto;padding:20px 16px 40px}.cwrap .acard{display:grid;gap:12px}.cwrap .acard>p{margin:0}
+.cnbox{background:var(--tint);border-radius:14px;padding:14px 16px;font-size:14px;display:grid;gap:2px}.cnbox p{margin:0 0 8px;color:var(--muted)}.cnbox p:last-child{margin:0}
+.cntick{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45}.cntick input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--brand)}
+.cnfoot{text-align:center;margin:4px 0 0}.cnfoot a{color:var(--brand2);font-weight:600}.cnm{width:90px;justify-self:center}
+.btn.dng{background:var(--bad);color:#fff;border-color:var(--bad)}.btn.sec.dng{background:transparent;color:var(--bad);border:1.5px solid var(--bad)}
 .auth .hdr{grid-template-columns:1fr auto}
 .ab{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:60px;align-items:center;max-width:1100px;margin:0 auto;padding:40px 28px;width:100%}
 .ab h1{font-size:clamp(28px,4vw,44px);line-height:1.15}.ab .lead{font-size:17px;color:var(--ink2);margin:14px 0 26px;max-width:480px}
@@ -1049,7 +1054,8 @@ function profile(){const u=S.user,m=mstats(S.tree.flatMap(sTopics));
   <label>${t("pwCur")}<div class="pwrap"><input id="pc" type="password" autocomplete="current-password" required><button type="button" onclick="togglePw('pc',this)">${t("show")}</button></div></label>
   ${pwField("pn1",t("pwNew"),"new-password",t("pwHint"))}${pwField("pn2",t("pw2"),"new-password")}
   <div class="err" id="pwer" role="alert"></div><div><button class="btn sec" id="pwsave">${t("pwSave")}</button></div></form>
- <button class="btn sec" onclick="signOut()">${t("out")}</button></div></div>`,"profile")}
+ <button class="btn sec" onclick="signOut()">${t("out")}</button>
+ <div class="card"><h2 style="font-size:18px;margin-bottom:6px">${t("delH")}</h2><p class="note" style="margin:0 0 12px">${t("delS")}</p><a class="btn sec dng" href="#/delete">${t("delGo")}</a></div></div></div>`,"profile")}
 async function saveProfile(e){e.preventDefault();const er=$("#per"),b={name:$("#pn").value.trim(),school:$("#ps").value.trim(),board:$("#pb").value,lang:$("#pl").value};
  if(!b.name||!b.school){er.textContent=t("required")+": "+(!b.name?t("name"):t("school"));return false}
  $("#psave").disabled=true;try{S.user=await api("/me",{method:"PUT",body:b});S.lang=S.user.lang;localStorage.lang=S.lang;document.documentElement.lang=S.lang;toast("✓ "+t("saved"));profile()}catch(x){er.textContent=x.message;$("#psave").disabled=false}return false}
@@ -1555,6 +1561,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)$("#v")?.pa
 /* ---------- router ---------- */
 // Gate: nothing but the welcome screen until the student has an account (sign-up collects the full profile).
 async function route(){document.querySelectorAll("audio").forEach(a=>a.pause());if(!S.user)return authView();if(["#/signin","#/signup"].includes(location.hash)){location.hash="#/home";return}
+ if(location.hash==="#/delete")return deleteView();if(S.user.consent===false)return consentView();
  const [,pg="home",arg]=location.hash.split("/");showLoading();
  try{let tree,stats;try{[tree,stats]=await Promise.all([api("/tree"),api("/stats")]);localStorage.cache=JSON.stringify({tree,stats});S.off=false}
   catch(e){const c=e.net&&JSON.parse(localStorage.cache||"null");if(!c)throw e;({tree,stats}=c);S.off=true}S.tree=tree;S.stats=stats;
@@ -1626,6 +1633,7 @@ addEventListener("hashchange",route);addEventListener("DOMContentLoaded",boot);
 </style>
 <script src="/vault.js?v=1"></script>
 <script src="/study.js?v=3"></script>
+<script src="/consent.js?v=1"></script>
 <style>
 .install{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;display:flex;align-items:center;gap:10px;background:var(--nav);color:#fff;border:0;border-radius:12px;padding:10px 14px 10px 10px;font-weight:500;box-shadow:0 8px 24px rgba(20,16,50,.3)}
 .install img{width:26px;height:26px;border-radius:7px}

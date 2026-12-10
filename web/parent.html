@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Parent approval · ConceptLab</title>
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f6fa;color:#1d1b2e;font:16px/1.5 "Lexend","Noto Sans Devanagari",sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;max-width:600px;margin:0 auto;padding:16px}
+.logo{font-weight:700;font-size:20px;color:#4a30c2}
+.lang button{border:1.5px solid #d9d5f3;background:#fff;color:#4a30c2;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.lang button.on{background:#5b3fd9;color:#fff;border-color:#5b3fd9}
+main{max-width:600px;margin:0 auto;padding:0 16px 40px}
+.card{background:#fff;border-radius:18px;padding:24px;box-shadow:0 2px 14px rgba(40,30,90,.07);display:grid;gap:14px}
+h1{font-size:24px;margin:0}p{margin:0}.muted{color:#74728a}
+.box{background:#f1eefe;border-radius:14px;padding:14px 16px;font-size:14px;display:grid;gap:2px}.box p{color:#5d5b72;margin:0 0 8px}.box p:last-child{margin:0}
+label{display:flex;gap:10px;align-items:flex-start;font-size:15px}label input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#5b3fd9}
+.btn{background:#5b3fd9;color:#fff;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:600;font-size:16px;cursor:pointer;width:100%}
+.btn:disabled{opacity:.55;cursor:default}
+.err{color:#d64545;font-weight:500;min-height:20px;font-size:14px}
+.ok{font-size:44px;text-align:center}
+</style>
+</head>
+<body>
+<header><span class="logo">ConceptLab</span><span class="lang"><button id="len" onclick="setL('en')">English</button> <button id="lmr" onclick="setL('mr')">मराठी</button></span></header>
+<main><div class="card" id="c"><p class="muted">…</p></div></main>
+<script>
+const L={en:{h:"Approve {n}'s account",s:"{n} (Std {g}, {sc}) has signed up for ConceptLab, a learning app for Maharashtra SSC students. Children's data can only be used with a parent's consent.",
+ whatH:"What ConceptLab keeps about {n}",what:"Name, email, school and class; lessons watched, tests and scores; doubts and photos posted in the class community; notification settings.",
+ whyH:"Why",why:"Only to teach, show progress and run the class community. No ads, no selling data, no tracking on other sites.",
+ stopH:"You can stop any time",stop:"Deleting the account (in the app: Profile → Delete account) erases all of {n}'s data.",
+ tick:"I am {n}'s parent or guardian, I am 18 or older, and I agree to ConceptLab using {n}'s information as described above.",
+ go:"I agree",need:"Tick the box to agree.",doneH:"Thank you!",done:"{n}'s account is approved. They can now open ConceptLab and continue.",
+ gone:"This link isn't valid or has expired. Ask your child to send a new one from the app.",net:"No connection. Check your internet and try again."},
+ mr:{h:"{n} च्या खात्याला मान्यता द्या",s:"{n} (इयत्ता {g}, {sc}) यांनी ConceptLab वर खाते उघडले आहे. हे महाराष्ट्र SSC विद्यार्थ्यांसाठी शिक्षणाचे ॲप आहे. मुलांची माहिती फक्त पालकांच्या संमतीनेच वापरता येते.",
+ whatH:"ConceptLab {n} बद्दल काय ठेवते",what:"नाव, ईमेल, शाळा आणि इयत्ता; पाहिलेले धडे, चाचण्या आणि गुण; वर्गाच्या समुदायात विचारलेल्या शंका व फोटो; सूचनांची सेटिंग्ज.",
+ whyH:"कशासाठी",why:"फक्त शिकवण्यासाठी, प्रगती दाखवण्यासाठी आणि वर्गाचा समुदाय चालवण्यासाठी. जाहिराती नाहीत, माहिती विकली जात नाही, इतर साइटवर मागोवा नाही.",
+ stopH:"कधीही थांबवू शकता",stop:"खाते हटवल्यास (ॲपमध्ये: प्रोफाइल → खाते हटवा) {n} ची सर्व माहिती पुसली जाते.",
+ tick:"मी {n} चा पालक किंवा संरक्षक आहे, माझे वय १८ किंवा अधिक आहे, आणि वर दिल्याप्रमाणे ConceptLab ने {n} ची माहिती वापरण्यास मी संमती देतो/देते.",
+ go:"मी संमती देतो/देते",need:"संमतीसाठी चौकटीत खूण करा.",doneH:"धन्यवाद!",done:"{n} च्या खात्याला मान्यता मिळाली. आता ते ConceptLab उघडून पुढे शिकू शकतात.",
+ gone:"ही लिंक चालत नाही किंवा तिची मुदत संपली आहे. मुलाला ॲपमधून नवीन लिंक पाठवायला सांगा.",net:"इंटरनेट नाही. कनेक्शन तपासून पुन्हा प्रयत्न करा."}};
+let lang=localStorage.lang==="mr"?"mr":"en",info=null,state="load";
+const tok=location.hash.slice(1)||sessionStorage.ptok||"";sessionStorage.ptok=tok;history.replaceState(null,"",location.pathname);   // keep the link out of history
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const t=(k,o={})=>L[lang][k].replace(/\{(\w+)\}/g,(_,x)=>esc(o[x]));
+const post=(u,b)=>fetch("/api/consent/link/"+u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.detail||""),{code:r.status});return d});
+function setL(l){lang=l;document.documentElement.lang=l;document.getElementById("len").className=l==="en"?"on":"";document.getElementById("lmr").className=l==="mr"?"on":"";draw()}
+function draw(){const c=document.getElementById("c"),o=info&&{n:info.child,g:info.grade,sc:info.school};
+ if(state==="gone")c.innerHTML=`<p>${t("gone")}</p>`;
+ else if(state==="net")c.innerHTML=`<p>${t("net")}</p>`;
+ else if(state==="done")c.innerHTML=`<div class="ok">✅</div><h1>${t("doneH")}</h1><p>${t("done",o)}</p>`;
+ else if(state==="ask")c.innerHTML=`<h1>${t("h",o)}</h1><p class="muted">${t("s",o)}</p><div class="box"><b>${t("whatH",o)}</b><p>${t("what")}</p><b>${t("whyH")}</b><p>${t("why")}</p><b>${t("stopH")}</b><p>${t("stop",o)}</p></div>
+  <label><input type="checkbox" id="ck"><span>${t("tick",o)}</span></label><div class="err" id="er" role="alert"></div><button class="btn" id="go" onclick="agree()">${t("go")}</button>`}
+async function agree(){const b=document.getElementById("go");if(!document.getElementById("ck").checked){document.getElementById("er").textContent=t("need");return}
+ b.disabled=true;try{await post("approve",{t:tok});state="done";draw()}catch(e){state=e.code===404?"gone":"net";draw()}}
+(async()=>{setL(lang);if(!tok){state="gone";return draw()}
+ try{info=await post("info",{t:tok});state=info.approved?"done":"ask"}catch(e){state=e.code===404?"gone":"net"}draw()})();
+</script>
+</body>
+</html>

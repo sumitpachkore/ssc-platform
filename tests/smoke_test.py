@@ -11,7 +11,17 @@ from fastapi.testclient import TestClient
 from fastapi import HTTPException
 from app.main import app
 
-c = TestClient(app)
+class _Client(TestClient):
+    """New accounts get a parent's consent straight away, so the other sections can test the app itself
+    (the consent section below uses the plain client `raw`)."""
+    def post(self, url, *a, **kw):
+        r = super().post(url, *a, **kw)
+        if url == "/api/auth/register" and r.status_code == 200:
+            ok = super().post("/api/consent/screen", json={"parent_name": "Test Parent", "relation": "mother", "phone": "9876543210", "agree": True},
+                              headers={"Authorization": f"Bearer {r.json()['token']}"})
+            assert ok.status_code == 200, ok.text
+        return r
+c = _Client(app); raw = TestClient(app)
 A = {"X-Admin-Token": "test-admin-token"}
 h = c.get("/api/health").json(); assert h["ok"], h
 print("database:", h["db"])
@@ -532,6 +542,70 @@ assert c.get("/api/health").headers["x-content-type-options"] == "nosniff" and "
 c.put("/api/me", json={"name": "=HYPERLINK(1)", "school": "@SUM(A1)", "lang": "en"}, headers=X2)
 csvt = c.get("/api/admin/students.csv", headers=A).text
 assert "'=HYPERLINK(1)" in csvt and "'@SUM(A1)" in csvt, "formula cells are neutralised"
+
+# --- parental consent: nothing works until a parent agrees; then deleting the account erases everything ---
+from app import consent as cs
+ipk = {"True-Client-IP": "203.0.113.90"}
+rk = raw.post("/api/auth/register", json={**base, "email": f"kid.{uuid.uuid4().hex[:6]}@example.com", "grade": "10"}, headers=ipk).json()
+HK = {"Authorization": f"Bearer {rk['token']}"}; sk = rk["user"]["id"]
+assert rk["user"]["consent"] is False
+assert raw.get("/api/me", headers=HK).status_code == 200, "the consent screen can load the profile"
+for path in ("/api/tree", "/api/stats", "/api/notes", "/api/community?grade=10", "/api/tests"):
+    assert raw.get(path, headers=HK).status_code == 403, path
+assert raw.post("/api/push/subscribe", json={"endpoint": "https://fcm.googleapis.com/fcm/send/kid", "keys": {}}, headers=HK).status_code == 403
+nt.notify([sk], "news", {"en": "x"}, {"en": "y"}, push=False)
+with _db() as cc: assert not cc.val("select count(*) n from notes where student_id=?", (sk,)), "no notifications before consent"
+st = raw.get("/api/consent", headers=HK).json(); assert st == {"done": False, "mode": "screen", "pending": None}, st
+P = {"parent_name": "Sunita Patil", "relation": "mother", "phone": "+91 98765 43210", "agree": True}
+assert raw.post("/api/consent/screen", json={**P, "agree": False}, headers=HK).status_code == 400
+assert raw.post("/api/consent/screen", json={**P, "phone": "12345"}, headers=HK).status_code == 400
+assert raw.post("/api/consent/screen", json={**P, "relation": "friend"}, headers=HK).status_code == 400
+assert raw.post("/api/consent/email", json={"parent_name": "S P", "relation": "mother", "email": "p@example.com"}, headers=HK).status_code == 400, "email not set up"
+# by email, once an email service is set up
+sent = []
+cs.MAIL_KEY, cs.MAIL_FROM = "test-key", "hello@example.com"; _send = cs.send_mail
+cs.send_mail = lambda to, subj, html, text: sent.append((to, subj, html, text))
+try:
+    assert raw.post("/api/consent/screen", json=P, headers=HK).status_code == 400, "screen consent is off when email works"
+    E = {"parent_name": "Sunita <b>Patil</b>", "relation": "mother", "email": "Parent.Kid@Example.com"}
+    assert raw.post("/api/consent/email", json={**E, "email": rk["user"]["email"]}, headers=HK).status_code == 400, "not the child's own email"
+    r = raw.post("/api/consent/email", json=E, headers=HK).json(); assert r["to"] == "pa***@example.com", r
+    to, subj, html, text = sent[-1]; assert to == "parent.kid@example.com" and "<b>Patil</b>" not in html
+    tok = text.split("/parent.html#")[1].split()[0]
+    assert raw.get("/api/consent", headers=HK).json()["pending"]["to"] == "pa***@example.com"
+    assert raw.post("/api/consent/link/info", json={"t": "nope"}).status_code == 404
+    li = raw.post("/api/consent/link/info", json={"t": tok}).json(); assert li["child"] == base["name"] and not li["approved"]
+    assert raw.get("/api/tree", headers=HK).status_code == 403, "still waiting"
+    assert raw.post("/api/consent/link/approve", json={"t": tok}).json()["ok"]
+    assert raw.get("/api/me", headers=HK).json()["consent"] and raw.get("/api/tree", headers=HK).status_code == 200
+    assert raw.post("/api/consent/link/info", json={"t": tok}).json()["approved"]
+    for _ in range(4): raw.post("/api/consent/email", json=E, headers=HK)
+    assert raw.post("/api/consent/email", json=E, headers=HK).status_code == 429, "5 emails a day"
+finally:
+    cs.MAIL_KEY, cs.MAIL_FROM, cs.send_mail = "", "", _send
+cons = raw.get(f"/api/admin/students/{sk}", headers=A).json(); assert cons["student"]["consent_at"] and cons["consents"][0]["method"] == "email"
+# the admin can record consent given on paper
+rp = raw.post("/api/auth/register", json={**base, "email": f"kid2.{uuid.uuid4().hex[:6]}@example.com"}, headers=ipk).json()
+assert raw.post(f"/api/admin/students/{rp['user']['id']}/consent", json={"parent_name": "R K", "relation": "father", "note": "School file"}, headers=A).json()["ok"]
+assert raw.get("/api/tree", headers={"Authorization": f"Bearer {rp['token']}"}).status_code == 200
+# deleting an account: password needed; photos, doubts, answers, progress go; payments stay without the student
+from PIL import Image as _Im
+_b = io.BytesIO(); _Im.new("RGB", (40, 40), "red").save(_b, "JPEG")
+ph = raw.post("/api/community/photo", files={"photo": ("a.jpg", _b.getvalue(), "image/jpeg")}, headers=HK).json()["name"]
+dk = raw.post("/api/community", json={"title": "How do magnets work in motors?", "photo": ph}, headers=HK)
+assert dk.status_code == 200, dk.text
+o = raw.post("/api/checkout", json={"plan": "monthly"}, headers=HK).json(); raw.post("/api/checkout/verify", json={"order_id": o["order_id"]}, headers=HK)
+assert (cm.MEDIA / ph).exists()
+assert raw.post("/api/me/delete", json={"password": "wrong-pass1"}, headers=HK).status_code == 400
+assert raw.post("/api/me/delete", json={"password": "mangoes2026"}, headers=HK).json()["ok"]
+assert raw.get("/api/me", headers=HK).status_code == 401 and not (cm.MEDIA / ph).exists()
+with _db() as cc:
+    for tb in ("doubts", "consents", "progress", "notes", "photos"): assert not cc.val(f"select count(*) n from {tb} where student_id=?", (sk,)), tb
+    assert cc.one("select student_id from orders where id=?", (o["order_id"],))["student_id"] is None, "order kept, anonymous"
+assert raw.post("/api/auth/login", json={"email": rk["user"]["email"], "password": "mangoes2026"}, headers=ipk).status_code == 400
+assert raw.delete(f"/api/admin/students/{rp['user']['id']}", headers=A).json()["ok"]
+assert raw.delete(f"/api/admin/students/{rp['user']['id']}", headers=A).status_code == 404
+assert raw.get("/parent.html").status_code == 200 and raw.get("/consent.js").status_code == 200
 
 # --- pages and installable-app files ---
 assert c.get("/").status_code == 200 and c.get("/admin.html").status_code == 200

@@ -46,6 +46,10 @@ def notify(sids, kind: str, title: dict, body: dict, url: str = "#/home", push: 
     """Put a notification in each student's inbox, and push it to their devices (in the background)."""
     sids = [x for x in dict.fromkeys(sids) if x]
     if not sids: return []
+    with db() as c:   # nothing for students whose parent hasn't agreed yet
+        ok = {r["id"] for r in c.all("select id from students where consent_at is not null or role='teacher'")}
+    sids = [x for x in sids if x in ok]
+    if not sids: return []
     t, b = json.dumps(title, ensure_ascii=False), json.dumps(body, ensure_ascii=False)
     with db() as c:
         ids = [(sid, c.val("insert into notes(student_id, kind, title, body, url, created) values(?,?,?,?,?,?) returning id",

@@ -15,6 +15,7 @@ from .community import router as community_router, doubt_photos, drop_photos
 from .adminauth import admin
 from . import study
 from . import limits
+from . import consent
 
 MEDIA = DATA / "media"
 MEDIA.mkdir(parents=True, exist_ok=True)
@@ -46,6 +47,7 @@ async def safety_headers(request: Request, call_next):
     h.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), interest-cohort=()")
     if "text/html" in h.get("content-type", "") or request.url.path.endswith("sw.js"):
         h.setdefault("Content-Security-Policy", CSP)
+        h.setdefault("Cache-Control", "no-cache")   # pages are re-checked each visit, so a new release shows at once
     if request.headers.get("x-forwarded-proto", request.url.scheme) == "https":
         h.setdefault("Strict-Transport-Security", "max-age=31536000")
     return r
@@ -340,7 +342,7 @@ def delete_lesson(lid: int):
     _remove_files(files); return {"ok": True}
 
 # ---------- admin: students ----------
-STUDENT_COLS = ("s.id, s.email, s.name, s.school, s.grade, s.board, s.lang, s.created, s.last_login, s.disabled, s.role, "
+STUDENT_COLS = ("s.id, s.email, s.name, s.school, s.grade, s.board, s.lang, s.created, s.last_login, s.disabled, s.role, s.consent_at, "
                 "(select max(valid_until) from subs where student_id=s.id) valid_until, "
                 "(select count(*) from progress p where p.student_id=s.id and p.watched >= 0.9) completed, "
                 "(select max(day) from activity a where a.student_id=s.id) last_active")
@@ -411,7 +413,8 @@ def student_detail(sid: int):
         if not r: raise HTTPException(404, "Student not found")
         return {"student": _row(r), "stats": student_stats(c, sid, r["grade"]),
                 "days": [x["day"] for x in c.all("select day from activity where student_id=? order by day desc limit 60", (sid,))],
-                "orders": c.all("select id, plan, amount, status, created from orders where student_id=? order by created desc", (sid,))}
+                "orders": c.all("select id, plan, amount, status, created from orders where student_id=? order by created desc", (sid,)),
+                "consents": c.all("select parent_name, relation, contact, method, created, approved from consents where student_id=? order by id desc limit 5", (sid,))}
 
 class AdminStudentIn(BaseModel):
     name: str; school: str; grade: str; board: str = "Maharashtra SSC"; lang: str = "en"; disabled: bool = False
@@ -513,4 +516,6 @@ if _empty and os.getenv("SEED_DEMO", "1") == "1":
     from .seed import load
     load()
 
+app.include_router(consent.router)
+app.include_router(consent.admin_router)
 app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")

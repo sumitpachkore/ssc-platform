@@ -189,6 +189,14 @@ async function openStudent(id){let d;try{d=A.detail=await api("/admin/students/"
  <div class="err" id="der"></div><button class="btn" id="dsave">Save changes</button></form>
  <div class="card"><h2>Password</h2><p class="sub" style="font-size:14px;margin:-6px 0 12px">Students who forget their password can't reset it themselves yet. Make a temporary one here and give it to them; they can change it in their profile.</p>
  <button class="btn ghost" id="rst" onclick="resetPw(${s.id})">${ic("key")} Reset password</button><div id="tmp"></div></div>
+ <div class="card"><h2>Parent consent</h2>${s.role==="teacher"?`<p class="sub" style="font-size:14px;margin:-6px 0 0">Verified teachers don't need it.</p>`
+ :`<p class="sub" style="font-size:14px;margin:-6px 0 10px">${s.consent_at?`<span class="chip ok">Approved</span> ${day(s.consent_at)}`:`<span class="chip bad">Waiting</span> The student sees only the consent screen until a parent agrees.`}</p>
+ ${(d.consents||[]).map(k=>`<div style="font-size:14px;padding:6px 0;border-top:1px solid var(--line)"><b>${esc(k.parent_name)}</b> (${esc(k.relation)}) · ${{screen:"on the student's screen",email:"by email",admin:"recorded by admin"}[k.method]||esc(k.method)}${k.contact?` · ${esc(k.contact)}`:""}<br><small>${k.approved?"Agreed "+day(k.approved):"Email sent "+day(k.created)+", not approved yet"}</small></div>`).join("")}
+ ${s.consent_at?"":`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Record consent given on paper or in person</summary><form class="form" style="margin-top:10px" onsubmit="return recConsent(event,${s.id})">
+ <div class="two"><label>Parent's name<input id="kn" maxlength="80" required></label><label>Relation<select id="kr"><option value="mother">Mother</option><option value="father">Father</option><option value="guardian">Guardian</option></select></label></div>
+ <label>Note (where the signed form is kept)<input id="kt" maxlength="200" placeholder="e.g. School office file, 12 Dec"></label><div class="err" id="ker"></div><button class="btn ghost" id="kgo">Save consent</button></form></details>`}`}</div>
+ <div class="card"><h2>Delete student</h2><p class="sub" style="font-size:14px;margin:-6px 0 12px">Erases the account and everything the student made (progress, tests, doubts, answers, photos). Use it when a parent withdraws consent. Payment records stay, without the student's details.</p>
+ <button class="btn ghost" style="color:var(--bad);border-color:var(--bad)" id="sdel" onclick="delStudent(${s.id})">${ic("trash")} Delete student</button></div>
  ${d.orders.length?`<div class="card"><h2>Orders</h2>${d.orders.map(o=>`<div style="display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-top:1px solid var(--line)"><span>${esc(o.plan)} · ₹${(o.amount/100).toLocaleString("en-IN")}</span><span><span class="chip ${o.status==="paid"?"ok":"mute"}">${esc(o.status)}</span> ${day(o.created)}</span></div>`).join("")}</div>`:""}</div>`;
  document.body.append(bg);document.body.style.overflow="hidden";addEventListener("keydown",escClose)}
 function escClose(e){if(e.key==="Escape")closeDrawer()}
@@ -200,6 +208,14 @@ async function refreshList(){const sy=scrollY;const keep=$("#dr");keep?.remove()
 async function resetPw(id){if(!confirm("Make a new temporary password for this student? Their current password stops working and they are signed out."))return;
  $("#rst").disabled=true;try{const r=await api(`/admin/students/${id}/reset-password`,{method:"POST"});
  $("#tmp").innerHTML=`<div class="temp">Temporary password (shown only once):<br><code>${esc(r.password)}</code><br><button class="btn sm ghost" style="margin-top:6px" onclick="navigator.clipboard.writeText('${esc(r.password)}').then(()=>toast('Copied'))">Copy</button></div>`}catch(x){toast(x.message)}$("#rst").disabled=false}
+
+async function recConsent(e,id){e.preventDefault();$("#kgo").disabled=true;
+ try{await api(`/admin/students/${id}/consent`,{method:"POST",body:{parent_name:$("#kn").value.trim(),relation:$("#kr").value,note:$("#kt").value.trim()}});toast("✓ Consent saved");await openStudent(id);if(location.hash.startsWith("#/students"))refreshList()}
+ catch(x){$("#ker").textContent=x.message;$("#kgo").disabled=false}return false}
+async function delStudent(id){const name=A.detail?.student?.name||"this student";if(!confirm(`Delete ${name} and all their data for good?
+
+This can't be undone.`))return;$("#sdel").disabled=true;
+ try{await api("/admin/students/"+id,{method:"DELETE"});closeDrawer();toast("Student deleted");if(location.hash.startsWith("#/students"))students()}catch(x){toast(x.message);$("#sdel").disabled=false}}
 
 /* ---------- content (one class at a time) ---------- */
 A.cg=sessionStorage.adminGrade||"10";A.openFor=null;

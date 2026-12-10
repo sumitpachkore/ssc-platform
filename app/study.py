@@ -11,7 +11,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Request
 from pydantic import BaseModel
 from .db import db, now, DATA
-from .auth import student_req, premium_until, media_url, load_topic, public, GRADES
+from .auth import student_any, student_req, premium_until, media_url, load_topic, public, GRADES
 from .adminauth import admin
 
 router = APIRouter(prefix="/api")
@@ -498,7 +498,7 @@ def push_subscribe(b: SubIn, request: Request, s=Depends(student_req)):
 class UnsubIn(BaseModel): endpoint: str
 
 @router.post("/push/unsubscribe")
-def push_unsubscribe(b: UnsubIn, s=Depends(student_req)):
+def push_unsubscribe(b: UnsubIn, s=Depends(student_any)):
     with db() as c: c.run("delete from push_subs where endpoint=? and student_id=?", (b.endpoint, s["id"]))
     return {"ok": True}
 
