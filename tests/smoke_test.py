@@ -582,6 +582,8 @@ try:
     assert raw.post("/api/consent/link/approve", json={"t": tok}).json()["ok"]
     assert raw.get("/api/me", headers=HK).json()["consent"] and raw.get("/api/tree", headers=HK).status_code == 200
     assert raw.post("/api/consent/link/info", json={"t": tok}).json()["approved"]
+    with _db() as cc: cc.run("update consents set created=? where student_id=? and method='email'", (time.time() - 25 * 3600, sk))
+    assert raw.post("/api/consent/link/info", json={"t": tok}).status_code == 404, "approval links last 24 hours"
     for _ in range(4): raw.post("/api/consent/email", json=E, headers=HK)
     assert raw.post("/api/consent/email", json=E, headers=HK).status_code == 429, "5 emails a day"
 finally:

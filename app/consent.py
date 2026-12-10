@@ -23,7 +23,7 @@ router = APIRouter(prefix="/api")
 admin_router = APIRouter(prefix="/api/admin", dependencies=[Depends(admin)])
 
 MAIL_KEY, MAIL_FROM = os.getenv("BREVO_API_KEY", "").strip(), os.getenv("MAIL_FROM", "").strip()
-LINK_DAYS = 7
+LINK_HOURS = 24   # like other apps: approval links last a day; the student can send a new one
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[a-z]{2,}$", re.I)
 RELATIONS = ("mother", "father", "guardian")
 
@@ -65,7 +65,7 @@ def consent_status(s=Depends(student_any)):
         p = c.one("select contact, created from consents where student_id=? and method='email' and approved is null "
                   "order by id desc limit 1", (s["id"],))
     return {"done": consent_ok(s), "mode": "email" if mail_ready() else "screen",
-            "pending": {"to": _mask(p["contact"]), "sent": p["created"]} if p and p["created"] > time.time() - LINK_DAYS * 86400 else None}
+            "pending": {"to": _mask(p["contact"]), "sent": p["created"]} if p and p["created"] > time.time() - LINK_HOURS * 3600 else None}
 
 class ScreenIn(BaseModel): parent_name: str; relation: str; phone: str; agree: bool
 
@@ -98,11 +98,11 @@ def consent_by_email(b: EmailIn, request: Request, s=Depends(student_any)):
     html = (f"<p>Namaste {_esc(name)},</p><p><b>{_esc(child)}</b> (Std {_esc(s['grade'])}, {_esc(s['school'])}) has signed up for "
             f"ConceptLab, a learning app for Maharashtra SSC students. The law needs your consent before your child can use it.</p>"
             f"<p><a href=\"{link}\" style=\"background:#6d4aff;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;display:inline-block\">"
-            f"Read and approve</a></p><p>The link works for {LINK_DAYS} days. If you don't know this child, ignore this email.</p>"
+            f"Read and approve</a></p><p>The link works for {LINK_HOURS} hours. If you don't know this child, ignore this email.</p>"
             f"<hr><p>नमस्कार {_esc(name)},</p><p><b>{_esc(child)}</b> यांनी ConceptLab वर खाते उघडले आहे. कायद्यानुसार तुमची संमती आवश्यक आहे. "
-            f"वरील बटणावर टॅप करून माहिती वाचा आणि मान्यता द्या.</p>")
+            f"वरील बटणावर टॅप करून माहिती वाचा आणि मान्यता द्या. ही लिंक {LINK_HOURS} तास चालेल.</p>")
     text = (f"Namaste {name},\n\n{child} (Std {s['grade']}, {s['school']}) has signed up for ConceptLab. The law needs your "
-            f"consent before your child can use it. Read and approve here (works for {LINK_DAYS} days):\n{link}\n\n"
+            f"consent before your child can use it. Read and approve here (works for {LINK_HOURS} hours):\n{link}\n\n"
             f"If you don't know this child, ignore this email.")
     try: send_mail(to, f"Please approve {child}'s ConceptLab account", html, text)
     except Exception as e:
@@ -117,7 +117,7 @@ def _esc(x) -> str:
 def _link(c, token: str):
     r = c.one("select k.*, s.name child, s.school, s.grade from consents k join students s on s.id=k.student_id "
               "where k.token=? and k.method='email'", (_hash(token or ""),))
-    if not r or r["created"] < time.time() - LINK_DAYS * 86400:
+    if not r or r["created"] < time.time() - LINK_HOURS * 3600:
         raise HTTPException(404, "This link has expired. Ask your child to send a new one from the app.")
     return r
 
