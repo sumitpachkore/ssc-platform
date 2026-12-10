@@ -17,12 +17,12 @@ from .db import db, now
 from .auth import student_any, public, check_password, consent_ok
 from .adminauth import admin
 from . import limits
+from .site import site_url
 
 router = APIRouter(prefix="/api")
 admin_router = APIRouter(prefix="/api/admin", dependencies=[Depends(admin)])
 
 MAIL_KEY, MAIL_FROM = os.getenv("BREVO_API_KEY", "").strip(), os.getenv("MAIL_FROM", "").strip()
-SITE = os.getenv("SITE_URL", "https://ssc-platform-84v6.onrender.com").rstrip("/")
 LINK_DAYS = 7
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[a-z]{2,}$", re.I)
 RELATIONS = ("mother", "father", "guardian")
@@ -30,7 +30,7 @@ RELATIONS = ("mother", "father", "guardian")
 def mail_ready() -> bool: return bool(MAIL_KEY and MAIL_FROM)
 
 def send_mail(to: str, subject: str, html: str, text: str):
-    """Send one email through Brevo's web API (Render's free plan blocks ordinary SMTP)."""
+    """Send one email through Brevo's web API (works on every host, including ones that block ordinary SMTP)."""
     body = {"sender": {"name": "ConceptLab", "email": MAIL_FROM}, "to": [{"email": to}], "subject": subject,
             "htmlContent": html, "textContent": text}
     req = urllib.request.Request("https://api.brevo.com/v3/smtp/email", data=json.dumps(body).encode(), method="POST",
@@ -93,7 +93,7 @@ def consent_by_email(b: EmailIn, request: Request, s=Depends(student_any)):
     ip = limits.client_ip(request)
     limits.check("consent-mail", f"s{s['id']}", 5, 86400, "You've sent 5 emails today. Ask your parent to check their inbox and spam folder.")
     limits.check("consent-mail", ip, 30, 3600, "Too many emails from this network. Try again in an hour.")
-    token = secrets.token_urlsafe(24); link = f"{SITE}/parent.html#{token}"
+    token = secrets.token_urlsafe(24); link = f"{site_url(request)}/parent.html#{token}"
     child = s["name"]
     html = (f"<p>Namaste {_esc(name)},</p><p><b>{_esc(child)}</b> (Std {_esc(s['grade'])}, {_esc(s['school'])}) has signed up for "
             f"ConceptLab, a learning app for Maharashtra SSC students. The law needs your consent before your child can use it.</p>"

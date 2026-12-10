@@ -17,6 +17,8 @@ from . import study
 from . import limits
 from . import consent
 from . import drm
+from . import store
+from . import reset as pwreset, site
 
 MEDIA = DATA / "media"
 MEDIA.mkdir(parents=True, exist_ok=True)
@@ -57,7 +59,7 @@ async def safety_headers(request: Request, call_next):
 # ---------- public ----------
 @app.get("/api/ip")
 def my_ip(request: Request):
-    """The address the per-visitor limits see for you (to check the limits work behind Render's proxy)."""
+    """The address the per-visitor limits see for you (to check they work behind your host's proxy)."""
     return {"ip": limits.client_ip(request)}
 
 @app.get("/api/health")
@@ -97,8 +99,8 @@ def tree(s=Depends(student_req)):
 def media(name: str, e: int = 0, s: str = ""):
     """Lesson files need a signed, short-lived link (given only to students of that class and to the admin)."""
     if not FILE_NAME.match(name) or not media_ok(name, e, s): raise HTTPException(403, "This link has expired. Reload the lesson.")
-    f = MEDIA / name
-    if not f.is_file(): raise HTTPException(404, "File not found")
+    f = store.local(name)   # fetched back from storage if this server's disk lost it
+    if not f: raise HTTPException(404, "File not found")
     return FileResponse(f, headers={"Cache-Control": "private, max-age=3600"})
 
 # ---------- admin: content ----------
@@ -148,8 +150,7 @@ def _text(v: str, what: str, n=120) -> str:
 
 def _remove_files(rows):
     for r in rows:
-        for k in ("video", "audio", "subs", "note"):
-            if r.get(k) and FILE_NAME.match(r[k]): (MEDIA / r[k]).unlink(missing_ok=True)
+        store.removed([r.get(k) for k in ("video", "audio", "subs", "note") if r.get(k) and FILE_NAME.match(r[k])])
     drm.remove_later([drm.vid_of(r.get("video")) for r in rows])   # protected videos are deleted at VdoCipher
 
 LESSON_FILES = ("select l.video, l.audio, l.subs, l.note from lessons l join topics t on t.id=l.topic_id join chapters ch on ch.id=t.chapter_id "
@@ -307,6 +308,7 @@ def save(f: UploadFile | None, allowed: set) -> str | None:
     with open(MEDIA / name, "wb") as out: shutil.copyfileobj(f.file, out)
     if (MEDIA / name).stat().st_size > MAX_MB * 1024 * 1024:
         (MEDIA / name).unlink(); raise HTTPException(413, f"File larger than {MAX_MB} MB")
+    store.saved(name)
     return name
 
 @app.post("/api/topics/{tid}/lessons", dependencies=[Depends(admin)])
@@ -394,7 +396,7 @@ def overview():
             "content": {"subjects": c.val("select count(*) n from subjects"), "chapters": c.val("select count(*) n from chapters"),
                         "topics": c.val("select count(*) n from topics"), "lessons": c.val("select count(*) n from lessons")},
             "content_by_grade": _grade_counts(c),
-            "db": "postgres" if PG else "sqlite",
+            "db": "postgres" if PG else "sqlite", "storage": store.on(),
         }
 
 @app.get("/api/admin/students", dependencies=[Depends(admin)])
@@ -527,6 +529,7 @@ app.include_router(study.admin_router)
 app.include_router(notify.router)
 app.include_router(notify.admin_router)
 study.start_reminders()
+store.start_backup()
 
 with db() as _c:
     _empty = not _c.one("select 1 x from subjects")
@@ -535,6 +538,8 @@ if _empty and os.getenv("SEED_DEMO", "1") == "1":
     load()
 
 app.include_router(drm.router)
+app.include_router(pwreset.router)
+app.include_router(site.router)
 app.include_router(drm.admin_router)
 app.include_router(consent.router)
 app.include_router(consent.admin_router)

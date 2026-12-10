@@ -6,6 +6,7 @@ that can't be exported, and plays it through the service worker. The licence han
 the copy may be played (7 days, never past the membership for paid chapters); the app renews it when online.
 """
 import os, re, json, time, uuid, shutil, secrets, threading, base64, urllib.parse
+from . import store
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Request
@@ -285,6 +286,7 @@ def _save_file(f: UploadFile | None) -> str | None:
     with open(MEDIA / name, "wb") as out: shutil.copyfileobj(f.file, out)
     if (MEDIA / name).stat().st_size > MAX_MB * 1024 * 1024:
         (MEDIA / name).unlink(); raise HTTPException(413, f"File larger than {MAX_MB} MB")
+    store.saved(name)
     return name
 
 @admin_router.post("/papers")
@@ -310,8 +312,7 @@ def delete_paper(pid: int):
         p = c.one("select file, solution from papers where id=?", (pid,))
         if not p: raise HTTPException(404, "Paper not found")
         c.run("delete from papers where id=?", (pid,))
-    for k in ("file", "solution"):
-        if p[k] and re.match(r"^[0-9a-f]{32}\.[a-z0-9]{2,5}$", p[k]): (MEDIA / p[k]).unlink(missing_ok=True)
+    store.removed([p["file"], p["solution"]])
     return {"ok": True}
 
 # ================= flashcards =================

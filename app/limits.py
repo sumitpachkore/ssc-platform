@@ -1,18 +1,21 @@
 """Simple in-memory limits per visitor (the app runs as one server process).
 
-The visitor's address: Cloudflare, in front of Render, sets True-Client-IP and visitors can't fake it. Without it,
-the last X-Forwarded-For entry is used (the one Render's own proxy added; earlier entries can be faked).
+The visitor's address: the last X-Forwarded-For entry, which the reverse proxy in front of the app (Caddy, nginx, the
+host's load balancer) adds; earlier entries can be faked by visitors. Behind Cloudflare, set CLIENT_IP_HEADER to
+cf-connecting-ip (Cloudflare sets it and visitors can't fake it). Never set it when nothing in front sets that header.
 Limits are generous on purpose: a whole school lab can share one address.
 """
-import time, threading
+import os, time, threading
 from fastapi import Request, HTTPException
+
+IP_HEADER = os.getenv("CLIENT_IP_HEADER", "").strip().lower()
 
 _hits: dict = {}
 _lock = threading.Lock()
 
 def client_ip(request: Request) -> str:
     h = request.headers
-    ip = h.get("true-client-ip", "").strip()
+    ip = h.get(IP_HEADER, "").strip() if IP_HEADER else ""
     if not ip:
         xff = [x.strip() for x in h.get("x-forwarded-for", "").split(",") if x.strip()]
         ip = xff[-1] if xff else ""

@@ -55,6 +55,7 @@ TABLES = [
     ("note_once", ["student_id integer", "k text", "created {FLOAT}", "primary key(student_id, k)"]),
     # sign-ins ended with "Sign out" (kept until they would have expired anyway)
     ("signed_out", ["j text primary key", "exp {FLOAT}"]),
+    ("password_resets", ["token text primary key", "student_id integer references students(id) on delete cascade", "exp {FLOAT}"]),
     # a parent's consent (consent.py): how they agreed, when, from where; token = hash of the emailed link
     ("consents", ["id {PK}", "student_id integer references students(id) on delete cascade", "parent_name text", "relation text",
                   "contact text", "method text", "token text", "ip text", "created {FLOAT}", "approved {FLOAT}"]),

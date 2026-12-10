@@ -1,9 +1,11 @@
 name: Study reminders
 
-# Render's free plan puts the server to sleep when nobody uses it, and a sleeping server can't send
-# reminders. This job wakes it every hour and asks it to send the reminders due at that hour.
-# It does nothing until you add the repository secret ADMIN_TOKEN (the same admin password as on Render).
-# Optional: set the repository variable SITE_URL if the site address changes.
+# The app sends reminders, streak alerts, exam alerts and weekly summaries by itself every 10 minutes while it runs.
+# Hosts that put a sleeping app to bed (free plans that "scale to zero") stop that, so this job wakes the app
+# every hour and asks it to send what is due. It does nothing until you add BOTH:
+#   repository secret   ADMIN_TOKEN  (the same admin password as on the server)
+#   repository variable SITE_URL     (the site's address, e.g. https://conceptlab.example)
+# Not needed on an always-on server.
 on:
   schedule:
     - cron: "5 * * * *"
@@ -18,7 +20,7 @@ jobs:
       - name: Send this hour's reminders
         env:
           TOKEN: ${{ secrets.ADMIN_TOKEN }}
-          SITE: ${{ vars.SITE_URL || 'https://ssc-platform-84v6.onrender.com' }}
+          SITE: ${{ vars.SITE_URL }}
         run: |
-          if [ -z "$TOKEN" ]; then echo "ADMIN_TOKEN secret not set: skipping"; exit 0; fi
+          if [ -z "$TOKEN" ] || [ -z "$SITE" ]; then echo "ADMIN_TOKEN secret or SITE_URL variable not set: skipping"; exit 0; fi
           curl -fsS --max-time 120 --retry 3 --retry-delay 20 -X POST "$SITE/api/admin/remind" -H "X-Admin-Token: $TOKEN"

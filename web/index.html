@@ -168,6 +168,7 @@ input:focus,select:focus{outline:2px solid var(--brand);outline-offset:0;border-
 
 /* sign in */
 .auth{min-height:100vh;display:flex;flex-direction:column}
+.vwm{position:absolute;z-index:2;pointer-events:none;color:#fff;opacity:.38;font-size:clamp(11px,1.6vw,15px);font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap;transition:left 1.2s ease,top 1.2s ease;left:6%;top:8%}
 .vdo{aspect-ratio:16/9}.vdo iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vdo .vcap{bottom:64px;z-index:3}
 .vload{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;color:#fff;font-size:14px;text-align:center;padding:16px;background:#000;z-index:4}
 .vload .spin{width:30px;height:30px;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
@@ -958,13 +959,13 @@ function authView(){clearTimeout(skT);document.body.classList.remove("bare");con
   <label><span>${t("board")} ${R}</span><select id="rb">${opts(BOARDS,d.board)}</select></label>
   <label class="full">${t("lang")}<select id="rl">${opts(["en","mr"],d.lang||S.lang,x=>x==="en"?"English":"मराठी")}</select></label>
   <label class="full">${t("refCode")}<input id="rr" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(d.ref??localStorage.ref??"")}" placeholder="ABC123"><small class="note">${t("refCodeH")}</small></label></div>
-  <div class="err" id="er" role="alert"></div><button class="btn wide" id="go">${t("createGo")}</button>
+  ${lgAgree()}<div class="err" id="er" role="alert"></div><button class="btn wide" id="go">${t("createGo")}</button>
   <p class="note" style="text-align:center;margin:0">${t("haveAcc")} <a href="#/signin" style="color:var(--brand2);font-weight:600">${t("signIn")}</a></p></form>`
  :`<form class="form" onsubmit="return doSignin(event)"><label>${t("email")}<input id="le" type="email" autocomplete="email" required placeholder="you@example.com" value="${esc(d.email)}"></label>
   <label>${t("pw")}<div class="pwrap"><input id="lp" type="password" autocomplete="current-password" required><button type="button" onclick="togglePw('lp',this)">${t("show")}</button></div></label>
   <div class="err" id="er" role="alert"></div><button class="btn wide" id="go">${t("signGo")}</button>
-  <p class="note" style="margin:0">${t("forgot")}</p>
-  <p class="note" style="text-align:center;margin:0">${t("noAcc")} <a href="#/signup" style="color:var(--brand2);font-weight:600">${t("signUp")}</a></p></form>`}</div></div></div>`;
+  <p class="note" style="margin:0"><a href="#/forgot" style="color:var(--brand2);font-weight:600">${t("fgLink")}</a></p>
+  <p class="note" style="text-align:center;margin:0">${t("noAcc")} <a href="#/signup" style="color:var(--brand2);font-weight:600">${t("signUp")}</a></p></form>`}${lgLinks()}</div></div></div>`;
  if(matchMedia("(min-width:901px)").matches)document.querySelector(".acard input")?.focus()}
 function keepDraft(){const v=id=>$("#"+id)?.value;if($("#rn"))S.draft={name:v("rn"),email:v("re"),school:v("rs"),grade:v("rg"),board:v("rb"),lang:v("rl"),ref:(v("rr")||"").trim()};else if($("#le"))S.draft.email=v("le")}
 async function enter(r){S.tok=r.token;localStorage.tok=r.token;S.user=r.user;localStorage.removeItem("ref");S.lang=r.user.lang||S.lang;localStorage.lang=S.lang;S.draft={};S.stats=null;location.hash="#/home";await route()}
@@ -1060,7 +1061,7 @@ function profile(){const u=S.user,m=mstats(S.tree.flatMap(sTopics));
   ${pwField("pn1",t("pwNew"),"new-password",t("pwHint"))}${pwField("pn2",t("pw2"),"new-password")}
   <div class="err" id="pwer" role="alert"></div><div><button class="btn sec" id="pwsave">${t("pwSave")}</button></div></form>
  <button class="btn sec" onclick="signOut()">${t("out")}</button>
- <div class="card"><h2 style="font-size:18px;margin-bottom:6px">${t("delH")}</h2><p class="note" style="margin:0 0 12px">${t("delS")}</p><a class="btn sec dng" href="#/delete">${t("delGo")}</a></div></div></div>`,"profile")}
+ <div class="card"><h2 style="font-size:18px;margin-bottom:6px">${t("delH")}</h2><p class="note" style="margin:0 0 12px">${t("delS")}</p><a class="btn sec dng" href="#/delete">${t("delGo")}</a></div>${lgLinks()}</div></div>`,"profile")}
 async function saveProfile(e){e.preventDefault();const er=$("#per"),b={name:$("#pn").value.trim(),school:$("#ps").value.trim(),board:$("#pb").value,lang:$("#pl").value};
  if(!b.name||!b.school){er.textContent=t("required")+": "+(!b.name?t("name"):t("school"));return false}
  $("#psave").disabled=true;try{S.user=await api("/me",{method:"PUT",body:b});S.lang=S.user.lang;localStorage.lang=S.lang;document.documentElement.lang=S.lang;toast("✓ "+t("saved"));profile()}catch(x){er.textContent=x.message;$("#psave").disabled=false}return false}
@@ -1456,7 +1457,7 @@ async function lesson(id){let d;try{d=await topicData(id)}catch(e){return lesson
  if(d.locked)return shell(title,`${top}<div class="lockvid"><span class="lkic">${ic("lock")}</span><b>${t("lockedCh")}</b><small>${t("upS")}</small><a class="btn" href="#/plans">${t("unlock")}</a></div>`,"subjects",playlist(s,si,c,id),true);
  const sc=d.scenes.scenes||[],want=S.voice||S.lang,vid=pickLesson(d.lessons,want);S.L={id,i:0,n:sc.length,play:false,tm:null,sc,ls:d.lessons,vl:vid?.lang,vurl:vid?.video_url};
  const vo=vid&&["en","mr"].filter(l=>l===vid.lang||pickLesson(d.lessons,l)?.lang===l),row=l=>d.lessons.find(x=>x.lang===l)||{},subl=vid?["en","mr"].filter(l=>row(l).subs_url):[],sub0=S.subs==="off"?"off":subl.includes(S.subs)?S.subs:subl.includes(S.lang)?S.lang:"off";if(vid)Object.assign(S.L,{subl,sub:sub0});
- const player=isDrm(vid)?`${drmHtml(vid,vo,subl,sub0)}${vid.lang!==want?`<p class="vnote">${ic("mic")} ${tf("noVoice",{a:LNAME[want],b:LNAME[vid.lang]})}</p>`:""}`:vid?`<div class="player vp" id="vp"><video class="vid" id="v" playsinline preload="metadata" disablepictureinpicture disableremoteplayback src="${esc(vid.video_url)}">${subl.map(l=>`<track kind="subtitles" src="${esc(row(l).subs_url)}" srclang="${l}" label="${LNAME[l]}">`).join("")}</video>${vid.audio_url?`<audio id="va" preload="auto" src="${esc(vid.audio_url)}"></audio>`:""}<div class="vcap" id="vcap"></div><div class="skf" id="skf" aria-hidden="true"></div>
+ const player=isDrm(vid)?`${drmHtml(vid,vo,subl,sub0)}${vid.lang!==want?`<p class="vnote">${ic("mic")} ${tf("noVoice",{a:LNAME[want],b:LNAME[vid.lang]})}</p>`:""}`:vid?`<div class="player vp" id="vp"><video class="vid" id="v" playsinline preload="metadata" disablepictureinpicture disableremoteplayback src="${esc(vid.video_url)}">${subl.map(l=>`<track kind="subtitles" src="${esc(row(l).subs_url)}" srclang="${l}" label="${LNAME[l]}">`).join("")}</video>${vid.audio_url?`<audio id="va" preload="auto" src="${esc(vid.audio_url)}"></audio>`:""}<div class="vcap" id="vcap"></div><div class="vwm" id="vwm" aria-hidden="true">${esc(S.user.name)} · ${esc(S.user.email)}</div><div class="skf" id="skf" aria-hidden="true"></div>
   <button class="vbig" id="vbig" onclick="vPlay()" aria-label="${t("vPlayL")}">${ic("play")}</button>
   <div class="vbar" id="vbar"><input class="vsk" id="vsk" type="range" min="0" max="1000" step="1" value="0" aria-label="${t("vSeekL")}"><div class="vrow"><button class="vb" id="vpp" onclick="vPlay()" aria-label="${t("vPlayL")}">${ic("play")}</button><span class="vtm" id="vtm">0:00 / 0:00</span><span class="grow"></span>
   <button class="vb vspd" id="spd" onclick="vSpeed()" aria-label="${t("speed")}" title="${t("speed")}">1×</button>${vo.length>1||subl.length?`<button class="vb" id="abtn" aria-haspopup="menu" aria-expanded="false" aria-controls="amenu" onclick="aMenu()" aria-label="${t("langSubs")}" title="${t("langSubs")}">${ic("cc")}</button>`:""}<button class="vb" id="vmute" onclick="vMute()" aria-label="${t("vMuteL")}" title="${t("vMuteL")}">${ic("vol")}</button><input class="vvol" id="vvol" type="range" min="0" max="1" step="0.05" value="1" aria-label="${t("vVolL")}"><button class="vb" id="vfs" onclick="vFull()" aria-label="${t("fullS")}" title="${t("fullS")}">${ic("full")}</button></div></div>
@@ -1474,7 +1475,7 @@ async function lesson(id){let d;try{d=await topicData(id)}catch(e){return lesson
  <a class="btn sec upbig" href="${nx?"#/lesson/"+nx.id:"#/chapter/"+c.id}"><span>${nx?`${t("nextTopic")}: <b>${esc(pick(nx,"title"))}</b>`:t("endCh")}</span>${ic("arrow")}</a>
  ${d.questions.length?`<div class="lcta"><a class="btn big" href="#/quiz/${id}">${x.s!=null?`${t("tryAgain")} · ${t("lastScore")} ${x.s}%`:t("startPQ")} ${ic("arrow")}</a></div>`:""}`,"subjects",playlist(s,si,c,id),true);
  if($("#vdo"))drmMount(id,vid);
- const v=$("#v");if(v){v.onerror=vFail;vVoice(v,$("#va"));vCtl(v);const vt=S.vt;S.vt=null;if(vt&&vt.id===+id)v.addEventListener("loadedmetadata",()=>{v.currentTime=Math.min(vt.t,v.duration||vt.t);if(vt.play)v.play().catch(()=>{})},{once:true});let last=0;v.ontimeupdate=()=>{if(v.duration&&Date.now()-last>5000){last=Date.now();api("/progress",{method:"POST",body:{topic_id:id,watched:v.currentTime/v.duration,secs:spent(12)}}).catch(()=>{})}};
+ const v=$("#v");if(v){v.onerror=vFail;vWm();vVoice(v,$("#va"));vCtl(v);const vt=S.vt;S.vt=null;if(vt&&vt.id===+id)v.addEventListener("loadedmetadata",()=>{v.currentTime=Math.min(vt.t,v.duration||vt.t);if(vt.play)v.play().catch(()=>{})},{once:true});let last=0;v.ontimeupdate=()=>{if(v.duration&&Date.now()-last>5000){last=Date.now();api("/progress",{method:"POST",body:{topic_id:id,watched:v.currentTime/v.duration,secs:spent(12)}}).catch(()=>{})}};
   v.onplay=()=>{tick=Date.now()};v.onended=()=>api("/progress",{method:"POST",body:{topic_id:id,watched:1,secs:spent(12)}}).catch(()=>{})}else if(sc.length)paintScene();lessonX(id,d)}
 function openTutor(){const e=$("#tutor"),o=e.hidden;e.hidden=!o;$("#tbtn").setAttribute("aria-expanded",o);if(o){e.scrollIntoView({behavior:"smooth",block:"center"});$("#qs").focus({preventScroll:true})}}
 const SPD=[1,1.25,1.5,2,.75];
@@ -1566,7 +1567,8 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)$("#v")?.pa
 
 /* ---------- router ---------- */
 // Gate: nothing but the welcome screen until the student has an account (sign-up collects the full profile).
-async function route(){document.querySelectorAll("audio").forEach(a=>a.pause());if(!S.user)return authView();if(["#/signin","#/signup"].includes(location.hash)){location.hash="#/home";return}
+async function route(){document.querySelectorAll("audio").forEach(a=>a.pause());if(location.hash.startsWith("#/reset"))return resetView();
+ if(!S.user)return location.hash==="#/forgot"?forgotView():authView();if(["#/signin","#/signup","#/forgot"].includes(location.hash)){location.hash="#/home";return}
  if(location.hash==="#/delete")return deleteView();if(S.user.consent===false)return consentView();
  const [,pg="home",arg]=location.hash.split("/");showLoading();
  try{let tree,stats;try{[tree,stats]=await Promise.all([api("/tree"),api("/stats")]);localStorage.cache=JSON.stringify({tree,stats});S.off=false}
@@ -1640,7 +1642,8 @@ addEventListener("hashchange",route);addEventListener("DOMContentLoaded",boot);
 <script src="/vault.js?v=1"></script>
 <script src="/study.js?v=4"></script>
 <script src="/consent.js?v=1"></script>
-<script src="/drm.js?v=1"></script>
+<script src="/account.js?v=1"></script>
+<script src="/drm.js?v=2"></script>
 <style>
 .install{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;display:flex;align-items:center;gap:10px;background:var(--nav);color:#fff;border:0;border-radius:12px;padding:10px 14px 10px 10px;font-weight:500;box-shadow:0 8px 24px rgba(20,16,50,.3)}
 .install img{width:26px;height:26px;border-radius:7px}

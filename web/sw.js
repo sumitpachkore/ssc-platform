@@ -1,8 +1,8 @@
 // ConceptLab service worker: makes the app installable, loads the shell fast, opens the app without a
 // connection, plays lessons saved for offline (decrypting them only inside the app, see vault.js) and shows
 // study reminders. API calls and online lesson media always go to the network.
-const VERSION = "cl-v26";
-const SHELL = ["/offline.html", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/favicon-32.png", "/vault.js?v=1", "/study.js?v=4", "/consent.js?v=1", "/drm.js?v=1"];
+const VERSION = "cl-v27";
+const SHELL = ["/offline.html", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/favicon-32.png", "/vault.js?v=1", "/study.js?v=4", "/consent.js?v=1", "/account.js?v=1", "/drm.js?v=2"];
 importScripts("/vault.js?v=1");
 
 self.addEventListener("install", e => {

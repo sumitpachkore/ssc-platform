@@ -10,5 +10,5 @@ USER app
 ENV DATA_DIR=/data
 VOLUME /data
 EXPOSE 8000
-# Hosts like Render set $PORT; fall back to 8000 for local Docker
-CMD ["sh","-c","exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# Hosts that set $PORT (Cloud Run, Koyeb...) use it; 8000 otherwise. Proxy headers: links and HTTPS work behind Caddy or a load balancer
+CMD ["sh","-c","exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

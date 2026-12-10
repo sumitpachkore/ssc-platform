@@ -14,13 +14,13 @@ from pydantic import BaseModel
 from .db import db
 from .auth import student_req, load_topic, topic_grade
 from .adminauth import admin
+from .site import SITE_URL
 
 router = APIRouter(prefix="/api")
 admin_router = APIRouter(prefix="/api/admin", dependencies=[Depends(admin)])
 
 SECRET = os.getenv("VDOCIPHER_API_SECRET", "").strip()
 API = "https://dev.vdocipher.com/api"
-SITE = os.getenv("SITE_URL", "https://ssc-platform-84v6.onrender.com").rstrip("/")
 PASS_SECONDS = 300          # a play pass must be used within 5 minutes
 PREFIX = "vdo:"
 _ready: set = set()         # videos already seen as ready (saves asking VdoCipher every time)
@@ -102,7 +102,7 @@ def play(lid: int, s=Depends(student_req)):
     mark = f"{s['name']} · {s['email']}".replace("'", "").replace('"', "")[:80]
     annotate = [{"type": "rtext", "text": mark, "alpha": "0.55", "color": "0xFFFFFF", "size": "13", "interval": "5000"}]
     body = {"ttl": PASS_SECONDS, "annotate": json.dumps(annotate)}
-    host = urllib.parse.urlsplit(SITE).hostname or ""
+    host = urllib.parse.urlsplit(SITE_URL).hostname or ""   # only this site may play it (set SITE_URL)
     if host and host not in ("localhost", "127.0.0.1"): body["whitelisthref"] = host
     r = vdo("POST", f"/videos/{v}/otp", body)
     if not r.get("otp") or not r.get("playbackInfo"): raise HTTPException(502, "The video service didn't give a play pass")

@@ -1,3 +1,4 @@
+import re
 """End-to-end smoke test. Runs on SQLite by default, or on Postgres when DATABASE_URL is set
 (CI runs both). Covers: sign-up with profile, sign-in, profile edit, password change,
 progress, content kept per class (Std 8/9/10), signed video links, the admin API (overview, students, CSV,
@@ -6,6 +7,8 @@ import os, sys, tempfile, uuid, time
 os.environ.setdefault("DATA_DIR", tempfile.mkdtemp())
 os.environ["ADMIN_TOKEN"] = "test-admin-token"
 os.environ["PAYMENTS_DEMO"] = "1"   # buy without paying (switched off unless set)
+os.environ["CLIENT_IP_HEADER"] = "true-client-ip"   # the tests act as the trusted proxy that sets the visitor address
+os.environ["SITE_URL"] = "https://conceptlab.example"
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from fastapi.testclient import TestClient
 from fastapi import HTTPException
@@ -643,7 +646,7 @@ try:
     status["v"] = "ready"
     pl = c.post(f"/api/lessons/{lv['id']}/play", headers=HD).json(); assert pl == {"otp": "OTP1", "playbackInfo": "PB1"}
     ob = calls[-1][2]; ann = _json.loads(ob["annotate"])[0]
-    assert ob["ttl"] == 300 and ob["whitelisthref"] == "ssc-platform-84v6.onrender.com" and "Meera ONeil" in ann["text"] and rd["user"]["email"] in ann["text"]
+    assert ob["ttl"] == 300 and ob["whitelisthref"] == "conceptlab.example" and "Meera ONeil" in ann["text"] and rd["user"]["email"] in ann["text"]
     assert c.post(f"/api/lessons/{lv['id']}/play").status_code == 401
     r9d = c.post("/api/auth/register", json={**base, "email": f"drm9.{uuid.uuid4().hex[:6]}@example.com", "grade": "9"}).json()
     assert c.post(f"/api/lessons/{lv['id']}/play", headers={"Authorization": f"Bearer {r9d['token']}"}).status_code == 403, "other class"
@@ -667,6 +670,82 @@ finally:
 hp = c.get("/").headers["content-security-policy"]
 assert "frame-src https://*.razorpay.com https://player.vdocipher.com" in hp and "https://*.amazonaws.com" in hp
 assert c.get("/drm.js").status_code == 200
+
+# --- forgot password: a one-hour link by email; the same answer whether or not the account exists ---
+from app import consent as cs2
+fp = _Client(app); fe = f"forgot{uuid.uuid4().hex[:6]}@example.com"
+fr = fp.post("/api/auth/register", json={"name": "Forgot Me", "email": fe, "password": "oldpass123", "school": "Test School", "grade": "10", "board": "Maharashtra SSC", "lang": "en"}).json()
+
+assert "token" in fr, fr
+assert raw.post("/api/auth/forgot", json={"email": fe}).json() == {"ok": True, "mail": False}, "no email service: ask the admin"
+mails = []; _k, _f, _sm = cs2.MAIL_KEY, cs2.MAIL_FROM, cs2.send_mail
+cs2.MAIL_KEY, cs2.MAIL_FROM = "k", "hello@example.com"; cs2.send_mail = lambda to, subj, html, text: mails.append((to, text))
+try:
+    assert raw.post("/api/auth/forgot", json={"email": "nobody-here@example.com"}).json() == {"ok": True, "mail": True}
+    assert raw.post("/api/auth/forgot", json={"email": fe.upper()}).json() == {"ok": True, "mail": True}
+    for _ in range(50):
+        if mails: break
+        time.sleep(0.05)
+    assert len(mails) == 1 and mails[0][0] == fe, mails
+    link = re.search(r"https://conceptlab\.example/#/reset/(\S+)", mails[0][1]); assert link, mails[0][1]
+    tok_r = link.group(1)
+    assert raw.post("/api/auth/reset", json={"token": "wrong", "password": "newpass123"}).status_code == 400
+    assert raw.post("/api/auth/reset", json={"token": tok_r, "password": "short"}).status_code == 400
+    rr = raw.post("/api/auth/reset", json={"token": tok_r, "password": "newpass123"}); assert rr.status_code == 200, rr.text
+    assert rr.json()["user"]["email"] == fe and rr.json()["token"]
+    assert raw.post("/api/auth/reset", json={"token": tok_r, "password": "another123"}).status_code == 400, "a link works once"
+    assert raw.get("/api/me", headers={"Authorization": "Bearer " + fr["token"]}).status_code == 401, "other devices signed out"
+    assert raw.post("/api/auth/login", json={"email": fe, "password": "newpass123"}).status_code == 200
+    for _ in range(3): raw.post("/api/auth/forgot", json={"email": fe})
+    assert raw.post("/api/auth/forgot", json={"email": fe}).status_code == 429, "a few links an hour per email"
+finally:
+    cs2.MAIL_KEY, cs2.MAIL_FROM, cs2.send_mail = _k, _f, _sm
+si = raw.get("/api/site").json(); assert set(si) >= {"name", "email", "grievance", "updated", "mail"}
+assert raw.get("/legal.html").status_code == 200 and raw.get("/account.js?v=1").status_code == 200
+
+# --- uploaded files are copied to cloud storage and come back if the server's disk loses them (fake bucket) ---
+from app import store as stg, limits as lim
+assert c.get("/api/admin/overview", headers=A).json()["storage"] is False
+bucket, fail = {}, {"put": False}
+def _bput(path, key):
+    if fail["put"]: raise OSError("storage down")
+    bucket[key] = path.read_bytes()
+def _bget(key, path):
+    if key not in bucket: raise OSError("404 Not Found")
+    path.write_bytes(bucket[key])
+saved_cfg = (stg.ENDPOINT, stg.BUCKET, stg.KEY_ID, stg.SECRET, stg._put, stg._get, stg._delete, stg._keys)
+stg.ENDPOINT, stg.BUCKET, stg.KEY_ID, stg.SECRET = "https://acct.r2.example", "b", "k", "s"
+stg._put, stg._get, stg._delete, stg._keys = _bput, _bget, (lambda keys: [bucket.pop(k, None) for k in keys]), (lambda: set(bucket))
+try:
+    assert c.get("/api/admin/overview", headers=A).json()["storage"] is True
+    voice = b"ID3voice-bytes" * 50
+    up = c.post(f"/api/topics/{tid}/lessons", data={"lang": "en"}, files={"audio": ("v.mp3", io.BytesIO(voice), "audio/mpeg")}, headers=A).json()
+    name = up["audio_url"].split("/media/")[1].split("?")[0]
+    assert bucket["media/" + name] == voice, "copied to storage"
+    (stg.MEDIA / name).unlink()                                   # the server's disk lost it
+    got = c.get(up["audio_url"]); assert got.status_code == 200 and got.content == voice, "fetched back from storage"
+    assert (stg.MEDIA / name).is_file()
+    extra = stg.MEDIA / (uuid.uuid4().hex + ".pdf"); extra.write_bytes(b"%PDF old")
+    assert stg.backup_existing() >= 1 and "media/" + extra.name in bucket, "files from before storage are copied"
+    fail["put"] = True
+    r = c.post(f"/api/topics/{tid}/lessons", data={"lang": "mr"}, files={"audio": ("m.mp3", io.BytesIO(b"ID3x"), "audio/mpeg")}, headers=A)
+    assert r.status_code == 502, r.text
+    fail["put"] = False
+    with _db() as cc: lid_en = cc.val("select id from lessons where topic_id=? and lang='en'", (tid,))
+    assert c.delete(f"/api/lessons/{lid_en}", headers=A).json()["ok"]
+    for _ in range(50):
+        if "media/" + name not in bucket: break
+        time.sleep(0.05)
+    assert "media/" + name not in bucket and not (stg.MEDIA / name).exists(), "deleted from disk and storage"
+    missing = c.get(f"/media/{uuid.uuid4().hex}.mp3?e=1&s=x"); assert missing.status_code == 403
+finally:
+    stg.ENDPOINT, stg.BUCKET, stg.KEY_ID, stg.SECRET, stg._put, stg._get, stg._delete, stg._keys = saved_cfg
+# the visitor-address header is only trusted when CLIENT_IP_HEADER names it
+_ih = lim.IP_HEADER; lim.IP_HEADER = ""
+try:
+    assert c.get("/api/ip", headers={"True-Client-IP": "6.6.6.6", "X-Forwarded-For": "1.1.1.1, 198.51.100.7"}).json()["ip"] == "198.51.100.7"
+finally:
+    lim.IP_HEADER = _ih
 
 # --- pages and installable-app files ---
 assert c.get("/").status_code == 200 and c.get("/admin.html").status_code == 200

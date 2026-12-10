@@ -2,6 +2,11 @@
    The voice recording for the chosen language and our subtitles follow the video through VdoCipher's player API. */
 Object.assign(U.en,{drmLoad:"Loading the protected video…",drmNet:"The video couldn't load. Check your internet and try again.",drmRetry:"Try again",drmVoice:"Voice",drmTitle:"Lesson video"});
 Object.assign(U.mr,{drmLoad:"सुरक्षित व्हिडिओ लोड होत आहे…",drmNet:"व्हिडिओ लोड झाला नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.",drmRetry:"पुन्हा प्रयत्न करा",drmVoice:"आवाज",drmTitle:"धड्याचा व्हिडिओ"});
+/* the student's name and email drift around our own player, so a screen recording shows whose account made it
+   (protected videos get the same from VdoCipher) */
+function vWm(){const w=$("#vwm");if(!w)return;clearInterval(S.wmT);
+ const move=()=>{const p=w.parentElement;if(!document.contains(w))return clearInterval(S.wmT);const W=p.clientWidth-w.offsetWidth,H=p.clientHeight-w.offsetHeight-60;
+  w.style.left=Math.max(4,Math.random()*W)+"px";w.style.top=Math.max(4,Math.random()*Math.max(H,10))+"px"};move();S.wmT=setInterval(move,7000)}
 const VDO_JS="https://player.vdocipher.com/v2/api.js";let vdoP;
 const vdoApi=()=>vdoP||(vdoP=new Promise((r,j)=>{if(window.VdoPlayer)return r();const s=document.createElement("script");s.src=VDO_JS;s.onload=()=>r();s.onerror=()=>{vdoP=null;j(new Error("api"))};document.head.append(s)}));
 const isDrm=vid=>!!vid&&(vid.video_url||"").startsWith("vdo:");

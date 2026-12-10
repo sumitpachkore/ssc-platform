@@ -1,12 +1,32 @@
+# Run on any computer or server with Docker.
+#   Local:  docker compose up -d --build             -> http://localhost:8000
+#   Server: set DOMAIN in .env (a domain pointing at this server), then
+#           docker compose --profile https up -d --build   -> https://DOMAIN (Caddy gets the certificate itself)
 services:
   app:
     build: .
-    image: ssc-platform
-    ports:
-      - "8000:8000"
+    image: conceptlab
     env_file: .env
+    ports:
+      - "127.0.0.1:8000:8000"     # only this computer; the outside world reaches the app through Caddy
     volumes:
-      - ssc-data:/data
+      - ssc-data:/data            # uploaded files (and the SQLite file when DATABASE_URL is empty)
+    restart: unless-stopped
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
     restart: unless-stopped
 volumes:
   ssc-data:
+  caddy-data:
+  caddy-config:

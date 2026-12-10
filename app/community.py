@@ -12,6 +12,7 @@
   kept with the doubt, and labelled as an AI solution to check with a teacher. Needs ANTHROPIC_API_KEY.
 """
 import os, re, io, json, time, uuid, base64, urllib.request, urllib.error
+from . import store
 from fastapi import APIRouter, HTTPException, Depends, UploadFile, File
 from pydantic import BaseModel
 from PIL import Image, ImageOps
@@ -86,7 +87,7 @@ def drop_photos(c, names):
     """Delete photo files and their records now (the doubt or answer using them is being deleted)."""
     for n in names:
         if n and PHOTO_NAME.match(n):
-            (MEDIA / n).unlink(missing_ok=True); c.run("delete from photos where name=?", (n,))
+            store.removed([n]); c.run("delete from photos where name=?", (n,))
 
 def doubt_photos(c, did: int) -> list:
     d = c.one("select photo from doubts where id=?", (did,)) or {}
@@ -125,6 +126,7 @@ def upload_photo(photo: UploadFile = File(...), s=Depends(student_req)):
     with db() as c: _limit(c, "photos", s["id"])
     im = _jpeg(raw); name = uuid.uuid4().hex + ".jpg"
     im.save(MEDIA / name, "JPEG", quality=85, optimize=True)   # a fresh file: no EXIF, GPS or camera data
+    store.saved(name)
     with db() as c:
         c.run("insert into photos(name, student_id, created) values(?,?,?)", (name, s["id"], now()))
         sweep_photos(c)
@@ -268,9 +270,10 @@ def ai_solution(d: dict, subject: str | None) -> str:
     text = f"{d['title']}\n{d['body'] or ''}".strip()
     marathi = bool(re.search("[ऀ-ॿ]", text))
     content = []
-    if d["photo"] and (MEDIA / d["photo"]).is_file():
+    ph = store.local(d["photo"]) if d["photo"] else None
+    if ph:
         content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
-                                                    "data": base64.b64encode((MEDIA / d["photo"]).read_bytes()).decode()}})
+                                                    "data": base64.b64encode(ph.read_bytes()).decode()}})
     content.append({"type": "text", "text": f"Subject: {subject or 'not given'}\n<doubt>\n{text}\n</doubt>"
                                             + ("\nThe question is in the photo." if d["photo"] else "")})
     body = {"model": SOLVE_MODEL, "max_tokens": 16000, "system": _solve_prompt(d["grade"], marathi),
