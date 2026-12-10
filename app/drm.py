@@ -66,8 +66,8 @@ def ready(video_id: str) -> bool:
 @admin_router.get("/drm")
 def drm_status():
     with db() as c:
-        local = c.val("select count(*) n from lessons where video is not null and video not like 'vdo:%'")
-        protected = c.val("select count(*) n from lessons where video like 'vdo:%'")
+        protected = c.val("select count(*) n from lessons where video like ?", (PREFIX + "%",))
+        local = c.val("select count(*) n from lessons where video is not null", ()) - protected
     return {"on": on(), "local": local, "protected": protected}
 
 class UploadIn(BaseModel): topic_id: int; lang: str; filename: str = ""
