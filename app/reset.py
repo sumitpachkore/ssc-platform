@@ -4,7 +4,7 @@ import time, hashlib, secrets, threading
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 from .db import db
-from .auth import make_token, public, hash_password, check_new_password
+from .auth import hash_password, check_new_password
 from . import consent
 from .consent import mail_ready, _esc
 from .site import site_url
@@ -52,11 +52,11 @@ class ResetIn(BaseModel): token: str; password: str
 def reset(b: ResetIn):
     with db() as c:
         r = c.one("select student_id, exp from password_resets where token=?", (_h(b.token or ""),))
+        if r and c.one("select 1 x from students where id=? and coalesce(disabled,0)=1", (r["student_id"],)): r = None
         if not r or r["exp"] < time.time():
             raise HTTPException(400, "This link has expired or was already used. Ask for a new one.")
         check_new_password(b.password)
         c.run("update students set pw_hash=?, token_version=token_version+1 where id=?", (hash_password(b.password), r["student_id"]))
         c.run("delete from password_resets where student_id=? or exp < ?", (r["student_id"], time.time()))
-        s = c.one("select * from students where id=?", (r["student_id"],))
-        if s["disabled"]: raise HTTPException(403, "This account is disabled. Contact your teacher or the admin.")
-        return {"token": make_token(s), "user": public(c, s)}   # signed in on this device; every other device signed out
+        s = c.one("select email from students where id=?", (r["student_id"],))
+        return {"ok": True, "email": s["email"]}   # every device is signed out; sign in with the new password

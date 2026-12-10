@@ -692,7 +692,7 @@ try:
     assert raw.post("/api/auth/reset", json={"token": "wrong", "password": "newpass123"}).status_code == 400
     assert raw.post("/api/auth/reset", json={"token": tok_r, "password": "short"}).status_code == 400
     rr = raw.post("/api/auth/reset", json={"token": tok_r, "password": "newpass123"}); assert rr.status_code == 200, rr.text
-    assert rr.json()["user"]["email"] == fe and rr.json()["token"]
+    assert rr.json() == {"ok": True, "email": fe}
     assert raw.post("/api/auth/reset", json={"token": tok_r, "password": "another123"}).status_code == 400, "a link works once"
     assert raw.get("/api/me", headers={"Authorization": "Bearer " + fr["token"]}).status_code == 401, "other devices signed out"
     assert raw.post("/api/auth/login", json={"email": fe, "password": "newpass123"}).status_code == 200
@@ -700,8 +700,9 @@ try:
     assert raw.post("/api/auth/forgot", json={"email": fe}).status_code == 429, "a few links an hour per email"
 finally:
     cs2.MAIL_KEY, cs2.MAIL_FROM, cs2.send_mail = _k, _f, _sm
+assert c.get("/api/admin/overview", headers=A).json()["mail"] is False
 si = raw.get("/api/site").json(); assert set(si) >= {"name", "email", "grievance", "updated", "mail"}
-assert raw.get("/legal.html").status_code == 200 and raw.get("/account.js?v=1").status_code == 200
+assert raw.get("/legal.html").status_code == 200 and raw.get("/account.js?v=2").status_code == 200
 
 # --- uploaded files are copied to cloud storage and come back if the server's disk loses them (fake bucket) ---
 from app import store as stg, limits as lim

@@ -396,7 +396,7 @@ def overview():
             "content": {"subjects": c.val("select count(*) n from subjects"), "chapters": c.val("select count(*) n from chapters"),
                         "topics": c.val("select count(*) n from topics"), "lessons": c.val("select count(*) n from lessons")},
             "content_by_grade": _grade_counts(c),
-            "db": "postgres" if PG else "sqlite", "storage": store.on(),
+            "db": "postgres" if PG else "sqlite", "storage": store.on(), "mail": consent.mail_ready(),
         }
 
 @app.get("/api/admin/students", dependencies=[Depends(admin)])
