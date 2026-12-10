@@ -195,7 +195,7 @@ async function topicData(id){let d;
  return d}
 function lessonX(id,d){const vp=$("#vp");if(vp)vp.oncontextmenu=()=>false;const lc=$(".lcards");if(!lc||d.locked)return;
  if(d.n_cards)lc.insertAdjacentHTML("beforeend",`<a class="lc" style="--c:#1f9d62" href="#/cards/${id}">${ic("cards")}<span><b>${t("cardsH")}</b><small>${tf("nCards",{n:d.n_cards})}</small></span></a>`);
- if(d.lessons&&d.lessons.some(l=>l.video_url)&&swOn()&&"indexedDB" in window&&crypto.subtle){lc.insertAdjacentHTML("beforeend",`<button class="lc" style="--c:#2f80ed" id="offc" onclick="offSave(${id})"></button>`);offBtn(id)}}
+ if(d.lessons&&d.lessons.some(l=>l.video_url)&&!d.lessons.some(l=>(l.video_url||"").startsWith("vdo:"))&&swOn()&&"indexedDB" in window&&crypto.subtle){lc.insertAdjacentHTML("beforeend",`<button class="lc" style="--c:#2f80ed" id="offc" onclick="offSave(${id})"></button>`);offBtn(id)}}
 async function offBtn(id){const b=$("#offc");if(!b)return;const m=await VAULT.info(id).catch(()=>null),ok=m&&m.done&&await VAULT.usable(id).catch(()=>false);if(!$("#offc"))return;
  if(S.saving===+id)return;
  b.innerHTML=ok?`${ic("check")}<span><b>${t("savedOff")}</b><small>${tf("offUntil",{d:day(m.exp)})}</small></span>`:`${ic("dl")}<span><b>${t("saveOff")}</b><small>${t("offWhy")}</small></span>`;

@@ -607,6 +607,67 @@ assert raw.delete(f"/api/admin/students/{rp['user']['id']}", headers=A).json()["
 assert raw.delete(f"/api/admin/students/{rp['user']['id']}", headers=A).status_code == 404
 assert raw.get("/parent.html").status_code == 200 and raw.get("/consent.js").status_code == 200
 
+# --- protected (DRM) videos through VdoCipher, with a fake VdoCipher ---
+from app import drm as dr
+assert c.get("/api/admin/drm", headers=A).json()["on"] is False
+assert c.post("/api/admin/drm/upload", json={"topic_id": tid, "lang": "all"}, headers=A).status_code == 400
+calls, status, removed = [], {"v": "Queued"}, []
+VID = "0123456789abcdef0123456789abcdef"
+def fake_vdo(method, path, body=None, query=None):
+    calls.append((method, path, body, query))
+    if method == "PUT" and path == "/videos":
+        return {"videoId": VID if not any(x[1] == "/videos" and x[0] == "PUT" for x in calls[:-1]) else VID[::-1],
+                "clientPayload": {"uploadLink": "https://bucket.s3.amazonaws.com", "policy": "p", "key": "k"}}
+    if method == "GET" and path.startswith("/videos/"):
+        if path.endswith("ffff"): raise HTTPException(404, "nope")
+        return {"id": path.split("/")[-1], "status": status["v"]}
+    if method == "POST" and path.endswith("/otp"): return {"otp": "OTP1", "playbackInfo": "PB1"}
+    return {}
+_vdo, _rl = dr.vdo, dr.remove_later
+dr.SECRET, dr.vdo, dr.remove_later = "test-secret", fake_vdo, lambda ids: removed.extend(i for i in ids if i)
+dr._ready.clear()
+try:
+    up = c.post("/api/admin/drm/upload", json={"topic_id": tid, "lang": "all", "filename": "a.mp4"}, headers=A).json()
+    assert up["video_id"] == VID and up["upload"]["uploadLink"].endswith("amazonaws.com") and "topic" in calls[-1][3]["title"]
+    assert c.post("/api/admin/drm/attach", json={"topic_id": tid, "lang": "all", "video_id": "zz"}, headers=A).status_code == 400
+    assert c.post("/api/admin/drm/attach", json={"topic_id": tid, "lang": "all", "video_id": "abcdef0123456789ffff"}, headers=A).status_code == 404
+    assert c.post("/api/admin/drm/attach", json={"topic_id": 999999, "lang": "all", "video_id": VID}, headers=A).status_code == 404
+    at = c.post("/api/admin/drm/attach", json={"topic_id": tid, "lang": "all", "video_id": VID}, headers=A).json()
+    assert at["ok"] and at["video_url"] is None
+    assert c.get("/api/admin/drm", headers=A).json()["protected"] >= 1
+    rd = c.post("/api/auth/register", json={**base, "email": f"drm.{uuid.uuid4().hex[:6]}@example.com", "name": "Meera O'Neil", "grade": "10"}).json()
+    HD = {"Authorization": f"Bearer {rd['token']}"}
+    ls = c.get(f"/api/topics/{tid}", headers=HD).json()["lessons"]; lv = [l for l in ls if l["lang"] == "all"][0]
+    assert lv["video_url"] == f"vdo:{lv['id']}", lv
+    assert c.post(f"/api/lessons/{lv['id']}/play", headers=HD).status_code == 409, "still being prepared"
+    status["v"] = "ready"
+    pl = c.post(f"/api/lessons/{lv['id']}/play", headers=HD).json(); assert pl == {"otp": "OTP1", "playbackInfo": "PB1"}
+    ob = calls[-1][2]; ann = _json.loads(ob["annotate"])[0]
+    assert ob["ttl"] == 300 and ob["whitelisthref"] == "ssc-platform-84v6.onrender.com" and "Meera ONeil" in ann["text"] and rd["user"]["email"] in ann["text"]
+    assert c.post(f"/api/lessons/{lv['id']}/play").status_code == 401
+    r9d = c.post("/api/auth/register", json={**base, "email": f"drm9.{uuid.uuid4().hex[:6]}@example.com", "grade": "9"}).json()
+    assert c.post(f"/api/lessons/{lv['id']}/play", headers={"Authorization": f"Bearer {r9d['token']}"}).status_code == 403, "other class"
+    assert c.get(f"/api/offline/{tid}", headers=HD).status_code == 400, "protected videos can't be saved offline"
+    # a locked chapter's protected video needs membership
+    subj = c.get("/api/tree", headers=HD).json()[0]["id"]
+    ch9 = c.post(f"/api/admin/subjects/{subj}/chapters", json={"number": 99, "title_en": "Locked ch"}, headers=A).json()["id"]
+    tp9 = c.post(f"/api/admin/chapters/{ch9}/topics", json={"title_en": "Locked topic"}, headers=A).json()["id"]
+    up2 = c.post("/api/admin/drm/upload", json={"topic_id": tp9, "lang": "all"}, headers=A).json()
+    c.post("/api/admin/drm/attach", json={"topic_id": tp9, "lang": "all", "video_id": up2["video_id"]}, headers=A)
+    with _db() as cc: lid9 = cc.val("select id from lessons where topic_id=?", (tp9,))
+    assert c.post(f"/api/lessons/{lid9}/play", headers=HD).status_code == 403
+    # replacing a protected video deletes the old one at VdoCipher; so does deleting the topic
+    removed.clear()
+    vf = ("v.mp4", io.BytesIO(b"\x00\x00\x00\x18ftypmp42"), "video/mp4")
+    assert c.post(f"/api/topics/{tid}/lessons", data={"lang": "all"}, files={"video": vf}, headers=A).status_code == 200
+    assert removed == [VID], removed
+    assert c.delete(f"/api/admin/chapters/{ch9}", headers=A).status_code == 200 and removed[-1] == up2["video_id"]
+finally:
+    dr.SECRET, dr.vdo, dr.remove_later = "", _vdo, _rl
+hp = c.get("/").headers["content-security-policy"]
+assert "frame-src https://*.razorpay.com https://player.vdocipher.com" in hp and "https://*.amazonaws.com" in hp
+assert c.get("/drm.js").status_code == 200
+
 # --- pages and installable-app files ---
 assert c.get("/").status_code == 200 and c.get("/admin.html").status_code == 200
 for f in ("/manifest.json", "/sw.js", "/offline.html", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/icons/apple-touch-icon.png"):

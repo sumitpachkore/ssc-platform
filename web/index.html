@@ -168,6 +168,11 @@ input:focus,select:focus{outline:2px solid var(--brand);outline-offset:0;border-
 
 /* sign in */
 .auth{min-height:100vh;display:flex;flex-direction:column}
+.vdo{aspect-ratio:16/9}.vdo iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vdo .vcap{bottom:64px;z-index:3}
+.vload{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;color:#fff;font-size:14px;text-align:center;padding:16px;background:#000;z-index:4}
+.vload .spin{width:30px;height:30px;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.drow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 2px 0}.drow .dl{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--muted);margin:0 2px 0 6px}.drow .dl:first-child{margin-left:0}.drow .dl svg{width:16px;height:16px}
+.dchip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}.dchip.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .cwrap{width:100%;max-width:600px;margin:0 auto;padding:20px 16px 40px}.cwrap .acard{display:grid;gap:12px}.cwrap .acard>p{margin:0}
 .cnbox{background:var(--tint);border-radius:14px;padding:14px 16px;font-size:14px;display:grid;gap:2px}.cnbox p{margin:0 0 8px;color:var(--muted)}.cnbox p:last-child{margin:0}
 .cntick{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45}.cntick input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--brand)}
@@ -1451,7 +1456,7 @@ async function lesson(id){let d;try{d=await topicData(id)}catch(e){return lesson
  if(d.locked)return shell(title,`${top}<div class="lockvid"><span class="lkic">${ic("lock")}</span><b>${t("lockedCh")}</b><small>${t("upS")}</small><a class="btn" href="#/plans">${t("unlock")}</a></div>`,"subjects",playlist(s,si,c,id),true);
  const sc=d.scenes.scenes||[],want=S.voice||S.lang,vid=pickLesson(d.lessons,want);S.L={id,i:0,n:sc.length,play:false,tm:null,sc,ls:d.lessons,vl:vid?.lang,vurl:vid?.video_url};
  const vo=vid&&["en","mr"].filter(l=>l===vid.lang||pickLesson(d.lessons,l)?.lang===l),row=l=>d.lessons.find(x=>x.lang===l)||{},subl=vid?["en","mr"].filter(l=>row(l).subs_url):[],sub0=S.subs==="off"?"off":subl.includes(S.subs)?S.subs:subl.includes(S.lang)?S.lang:"off";if(vid)Object.assign(S.L,{subl,sub:sub0});
- const player=vid?`<div class="player vp" id="vp"><video class="vid" id="v" playsinline preload="metadata" disablepictureinpicture disableremoteplayback src="${esc(vid.video_url)}">${subl.map(l=>`<track kind="subtitles" src="${esc(row(l).subs_url)}" srclang="${l}" label="${LNAME[l]}">`).join("")}</video>${vid.audio_url?`<audio id="va" preload="auto" src="${esc(vid.audio_url)}"></audio>`:""}<div class="vcap" id="vcap"></div><div class="skf" id="skf" aria-hidden="true"></div>
+ const player=isDrm(vid)?`${drmHtml(vid,vo,subl,sub0)}${vid.lang!==want?`<p class="vnote">${ic("mic")} ${tf("noVoice",{a:LNAME[want],b:LNAME[vid.lang]})}</p>`:""}`:vid?`<div class="player vp" id="vp"><video class="vid" id="v" playsinline preload="metadata" disablepictureinpicture disableremoteplayback src="${esc(vid.video_url)}">${subl.map(l=>`<track kind="subtitles" src="${esc(row(l).subs_url)}" srclang="${l}" label="${LNAME[l]}">`).join("")}</video>${vid.audio_url?`<audio id="va" preload="auto" src="${esc(vid.audio_url)}"></audio>`:""}<div class="vcap" id="vcap"></div><div class="skf" id="skf" aria-hidden="true"></div>
   <button class="vbig" id="vbig" onclick="vPlay()" aria-label="${t("vPlayL")}">${ic("play")}</button>
   <div class="vbar" id="vbar"><input class="vsk" id="vsk" type="range" min="0" max="1000" step="1" value="0" aria-label="${t("vSeekL")}"><div class="vrow"><button class="vb" id="vpp" onclick="vPlay()" aria-label="${t("vPlayL")}">${ic("play")}</button><span class="vtm" id="vtm">0:00 / 0:00</span><span class="grow"></span>
   <button class="vb vspd" id="spd" onclick="vSpeed()" aria-label="${t("speed")}" title="${t("speed")}">1×</button>${vo.length>1||subl.length?`<button class="vb" id="abtn" aria-haspopup="menu" aria-expanded="false" aria-controls="amenu" onclick="aMenu()" aria-label="${t("langSubs")}" title="${t("langSubs")}">${ic("cc")}</button>`:""}<button class="vb" id="vmute" onclick="vMute()" aria-label="${t("vMuteL")}" title="${t("vMuteL")}">${ic("vol")}</button><input class="vvol" id="vvol" type="range" min="0" max="1" step="0.05" value="1" aria-label="${t("vVolL")}"><button class="vb" id="vfs" onclick="vFull()" aria-label="${t("fullS")}" title="${t("fullS")}">${ic("full")}</button></div></div>
@@ -1468,6 +1473,7 @@ async function lesson(id){let d;try{d=await topicData(id)}catch(e){return lesson
  <div class="card tutor" id="tutor" hidden><h3>${ic("spark")} ${t("ask")}</h3><div id="ans"></div><textarea id="qs" rows="2" placeholder="${t("askP")}" maxlength="500" style="margin-top:8px" aria-label="${t("ask")}"></textarea><button class="btn sm sec" style="margin-top:10px" onclick="ask(${id})">${t("askB")}</button></div>
  <a class="btn sec upbig" href="${nx?"#/lesson/"+nx.id:"#/chapter/"+c.id}"><span>${nx?`${t("nextTopic")}: <b>${esc(pick(nx,"title"))}</b>`:t("endCh")}</span>${ic("arrow")}</a>
  ${d.questions.length?`<div class="lcta"><a class="btn big" href="#/quiz/${id}">${x.s!=null?`${t("tryAgain")} · ${t("lastScore")} ${x.s}%`:t("startPQ")} ${ic("arrow")}</a></div>`:""}`,"subjects",playlist(s,si,c,id),true);
+ if($("#vdo"))drmMount(id,vid);
  const v=$("#v");if(v){v.onerror=vFail;vVoice(v,$("#va"));vCtl(v);const vt=S.vt;S.vt=null;if(vt&&vt.id===+id)v.addEventListener("loadedmetadata",()=>{v.currentTime=Math.min(vt.t,v.duration||vt.t);if(vt.play)v.play().catch(()=>{})},{once:true});let last=0;v.ontimeupdate=()=>{if(v.duration&&Date.now()-last>5000){last=Date.now();api("/progress",{method:"POST",body:{topic_id:id,watched:v.currentTime/v.duration,secs:spent(12)}}).catch(()=>{})}};
   v.onplay=()=>{tick=Date.now()};v.onended=()=>api("/progress",{method:"POST",body:{topic_id:id,watched:1,secs:spent(12)}}).catch(()=>{})}else if(sc.length)paintScene();lessonX(id,d)}
 function openTutor(){const e=$("#tutor"),o=e.hidden;e.hidden=!o;$("#tbtn").setAttribute("aria-expanded",o);if(o){e.scrollIntoView({behavior:"smooth",block:"center"});$("#qs").focus({preventScroll:true})}}
@@ -1632,8 +1638,9 @@ addEventListener("hashchange",route);addEventListener("DOMContentLoaded",boot);
 #remc .btn{margin:0}
 </style>
 <script src="/vault.js?v=1"></script>
-<script src="/study.js?v=3"></script>
+<script src="/study.js?v=4"></script>
 <script src="/consent.js?v=1"></script>
+<script src="/drm.js?v=1"></script>
 <style>
 .install{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;display:flex;align-items:center;gap:10px;background:var(--nav);color:#fff;border:0;border-radius:12px;padding:10px 14px 10px 10px;font-weight:500;box-shadow:0 8px 24px rgba(20,16,50,.3)}
 .install img{width:26px;height:26px;border-radius:7px}

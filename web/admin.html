@@ -268,7 +268,7 @@ async function saveOrder(list,focusKey){const c=list.dataset.kind==="c",id=list.
  await content(A.cg);if(focusKey)document.querySelector(`.grip[data-k="${focusKey}"]`)?.focus()}
 function topicRow(t){const {ok}=lessonParts(t),has=ok;
  return `<div class="trow" data-id="${t.id}">${grip("t",t.id,t.title_en)}<div class="grow"><b>${esc(t.title_en)}</b><br><small>${t.title_mr&&t.title_mr!==t.title_en?esc(t.title_mr)+" · ":""}${plural(t.questions.length,"quiz question")}${t.cards?.length?` · ${plural(t.cards.length,"flashcard")}`:""}</small>
- ${t.lessons.map(l=>{const u=l.video_url||l.audio_url||l.subs_url||l.note_url,what=l.lang==="all"?"Video for both languages":`${LN[l.lang]} ${l.video?"video":l.audio?"voice":"files"}`;return `<div class="lesson-l">${ic(l.audio&&!l.video?"mic":"play")} ${what}${u?` · <a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--brand)">open</a>`:""}${l.subs?" · subtitles":""}${l.note?" · note":""} · <button class="del" onclick="delLesson(${l.id})">Remove</button></div>`}).join("")}</div>
+ ${t.lessons.map(l=>{const pv=(l.video_url||"").startsWith("vdo:"),u=(pv?"":l.video_url)||l.audio_url||l.subs_url||l.note_url,what=l.lang==="all"?"Video for both languages":`${LN[l.lang]} ${l.video?"video":l.audio?"voice":"files"}`;return `<div class="lesson-l">${ic(l.audio&&!l.video?"mic":"play")} ${what}${pv?` <span class="chip ok" title="Encrypted by VdoCipher: screen recording shows black on phones">protected</span>`:""}${u?` · <a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--brand)">open</a>`:""}${l.subs?" · subtitles":""}${l.note?" · note":""} · <button class="del" onclick="delLesson(${l.id})">Remove</button></div>`}).join("")}</div>
  <span class="chip ${has("en")?"ok":"mute"}" title="English ${has("en")?"ready":"missing"}">EN</span><span class="chip ${has("mr")?"ok":"mute"}" title="Marathi ${has("mr")?"ready":"missing"}">MR</span>
  <button class="btn sm" onclick="uploadForm(${t.id})">${ic("upload")} Upload</button><button class="btn ghost sm" onclick="quizForm(${t.id})">Quiz</button><button class="btn ghost sm" onclick="cardsForm(${t.id})">Cards${t.cards?.length?` (${t.cards.length})`:""}</button><button class="btn ghost sm" onclick="topicForm(null,${t.id})">Edit</button><button class="btn danger sm" onclick="delTopic(${t.id})">Delete</button></div>`}
 
@@ -314,15 +314,27 @@ function uploadForm(tid){const {s,c,t}=findCtx("t",tid),g=CG(),{sh,row}=lessonPa
  <div class="scope" style="margin:14px 0">${ic("users")}<div>This lesson will be shown <b>only to Std ${g} students</b>. Students hear the voice of the language they chose in the app.</div></div>
  <form class="card form" onsubmit="return doUpload(event,${tid})">
  <fieldset class="uset"><legend>Video, for both languages</legend><label>Video without a voice (.mp4 or .webm) <span class="chip ${sh?"ok":"mute"}" style="margin-left:6px">${sh?"uploaded":"missing"}</span><input id="uv" type="file" accept=".mp4,.webm"></label>
- <p class="note" style="margin:0">Export the video with no voice (music is fine, kept quiet). The voice recordings below play over it, so record each one to the same length.</p></fieldset>
+ <p class="note" style="margin:0" id="drmnote"></p><p class="note" style="margin:0">Export the video with no voice (music is fine, kept quiet). The voice recordings below play over it, so record each one to the same length.</p></fieldset>
  ${lang("en")}${lang("mr")}
- <p class="note">Only choose the files you want to add or replace. Everything else is kept.</p><div class="err" id="uer"></div><button class="btn" id="ugo">${ic("upload")} Upload to Std ${g}</button></form>`)}
-async function doUpload(e,tid){e.preventDefault();const F=id=>$(id).files[0],jobs=[];
+ <p class="note">Only choose the files you want to add or replace. Everything else is kept.</p><div class="err" id="uer"></div><button class="btn" id="ugo">${ic("upload")} Upload to Std ${g}</button></form>`);drmNote()}
+async function drmNote(){try{A.drm=await api("/admin/drm")}catch{return}const n=$("#drmnote");if(!n)return;
+ n.innerHTML=A.drm.on?`<span class="chip ok">Protected</span> The video is encrypted by VdoCipher: screen recording and sharing show black on phones.`:`<span class="chip mute">Not protected</span> Set VDOCIPHER_API_SECRET on the server to protect videos from screen recording.`}
+/* Protected video (VdoCipher): the file goes from this browser straight to VdoCipher's storage */
+function s3Put(u,file,prog){return new Promise((ok,no)=>{const f=new FormData();
+ for(const k of ["policy","key","x-amz-signature","x-amz-algorithm","x-amz-date","x-amz-credential"])f.append(k,u[k]);
+ f.append("success_action_status","201");f.append("success_action_redirect","");f.append("file",file);   // the file must come last
+ const x=new XMLHttpRequest();x.open("POST",u.uploadLink);x.upload.onprogress=e=>{if(e.lengthComputable)prog(Math.round(e.loaded/e.total*100))};
+ x.onload=()=>x.status===201||x.status===204?ok():no(new Error("The video service refused the upload ("+x.status+")"));x.onerror=()=>no(new Error("Upload failed. Check the internet connection and try again."));x.send(f)})}
+async function doUpload(e,tid){e.preventDefault();const F=id=>$(id).files[0],jobs=[];try{A.drm=A.drm||await api("/admin/drm")}catch{A.drm={on:false}}
  if(F("#uv"))jobs.push(["all","the video",{video:F("#uv")}]);
  for(const l of ["en","mr"]){const o={audio:F("#ua_"+l),subs:F("#us_"+l),note:F("#un_"+l)};if(o.audio||o.subs||o.note)jobs.push([l,LN[l]+(o.audio?" voice":" files"),o])}
  if(!jobs.length){$("#uer").textContent="Choose a video or a voice recording";return false}
  const b=$("#ugo"),label=b.innerHTML;b.disabled=true;let r;
- try{for(const [l,what,o] of jobs){b.textContent=`Uploading ${what}…`;const f=new FormData();f.append("lang",l);for(const k in o)if(o[k])f.append(k,o[k]);r=await api(`/topics/${tid}/lessons`,{method:"POST",body:f})}
+ try{for(const [l,what,o] of jobs){b.textContent=`Uploading ${what}…`;
+   if(o.video&&A.drm.on){const up=await api("/admin/drm/upload",{method:"POST",body:{topic_id:tid,lang:l,filename:o.video.name}});
+    await s3Put(up.upload,o.video,n=>b.textContent=`Uploading ${what} (protected)… ${n}%`);b.textContent="Saving…";
+    r=await api("/admin/drm/attach",{method:"POST",body:{topic_id:tid,lang:l,video_id:up.video_id}});continue}
+   const f=new FormData();f.append("lang",l);for(const k in o)if(o[k])f.append(k,o[k]);r=await api(`/topics/${tid}/lessons`,{method:"POST",body:f})}
   closeDrawer();toast(`✓ Uploaded for Std ${r.grade} students`);await content(A.cg)}catch(x){$("#uer").textContent=x.message;b.disabled=false;b.innerHTML=label;await content(A.cg)}return false}
 
 /* quiz editor */

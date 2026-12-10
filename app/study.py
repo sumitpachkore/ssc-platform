@@ -575,7 +575,9 @@ def offline_licence(tid: int, s=Depends(student_req)):
         for l in t.get("lessons", []):
             k = "" if l["lang"] == "all" else "_" + l["lang"]
             for f, u in (("v", l["video_url"]), ("a", l["audio_url"]), ("s", l["subs_url"])):
-                if u: files.append({"k": f + k, "url": u})
+                if u and not u.startswith("vdo:"): files.append({"k": f + k, "url": u})
+        if any((l["video_url"] or "").startswith("vdo:") for l in t.get("lessons", [])):
+            raise HTTPException(400, "Protected videos can't be saved for offline viewing")
         if not any(f["k"].startswith("v") for f in files): raise HTTPException(400, "This lesson has no video to save")
     return {"id": tid, "title_en": t["title_en"], "title_mr": t["title_mr"], "exp": exp, "uid": s["id"], "files": files}
 

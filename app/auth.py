@@ -52,7 +52,9 @@ def media_ok(name: str, e: int, sig: str) -> bool:
     return e >= time.time() and hmac.compare_digest(sig, _sig(f"media:{name}:{e}")[:32])
 
 def signed_lessons(rows: list) -> list:
-    return [{**r, "video_url": media_url(r.get("video")), "subs_url": media_url(r.get("subs")), "note_url": media_url(r.get("note")), "audio_url": media_url(r.get("audio"))} for r in rows]
+    # a protected video (DRM, see drm.py) is played through a pass from /api/lessons/{id}/play, not a file link
+    vurl = lambda r: f"vdo:{r['id']}" if (r.get("video") or "").startswith("vdo:") else media_url(r.get("video"))
+    return [{**r, "video_url": vurl(r), "subs_url": media_url(r.get("subs")), "note_url": media_url(r.get("note")), "audio_url": media_url(r.get("audio"))} for r in rows]
 
 def token_payload(authorization: str) -> dict | None:
     """The signed contents of a sign-in token, or None if it is forged or expired."""

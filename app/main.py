@@ -16,6 +16,7 @@ from .adminauth import admin
 from . import study
 from . import limits
 from . import consent
+from . import drm
 
 MEDIA = DATA / "media"
 MEDIA.mkdir(parents=True, exist_ok=True)
@@ -30,11 +31,11 @@ app = FastAPI(title="ConceptLab API")
 
 # Browser safety settings on every response. The pages use inline scripts and click handlers, so scripts must
 # allow 'unsafe-inline'; everything else is limited to this site, Google Fonts and Razorpay's checkout.
-CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://*.razorpay.com; "
+CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://*.razorpay.com https://player.vdocipher.com; "
        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
        "img-src 'self' data: blob: https://*.razorpay.com; media-src 'self' blob:; "
-       "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://*.razorpay.com; "
-       "frame-src https://*.razorpay.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; "
+       "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://*.razorpay.com https://*.amazonaws.com; "
+       "frame-src https://*.razorpay.com https://player.vdocipher.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; "
        "base-uri 'self'; form-action 'self'; frame-ancestors 'none'")
 
 @app.middleware("http")
@@ -149,6 +150,7 @@ def _remove_files(rows):
     for r in rows:
         for k in ("video", "audio", "subs", "note"):
             if r.get(k) and FILE_NAME.match(r[k]): (MEDIA / r[k]).unlink(missing_ok=True)
+    drm.remove_later([drm.vid_of(r.get("video")) for r in rows])   # protected videos are deleted at VdoCipher
 
 LESSON_FILES = ("select l.video, l.audio, l.subs, l.note from lessons l join topics t on t.id=l.topic_id join chapters ch on ch.id=t.chapter_id "
                 "join subjects s on s.id=ch.subject_id where ")
@@ -321,7 +323,12 @@ def upload_lesson(tid: int, lang: str = Form(...), video: UploadFile | None = Fi
         g = topic_grade(c, tid)
         if g is None: raise HTTPException(404, "Topic not found")
     new = {"video": save(video, VIDEO), "audio": save(audio, AUDIO), "subs": save(subs, SUBS), "note": save(note, NOTE)}
+    return _put_lesson(tid, lang, new)
+
+def _put_lesson(tid: int, lang: str, new: dict) -> dict:
     with db() as c:
+        g = topic_grade(c, tid)
+        if g is None: raise HTTPException(404, "Topic not found")
         old = c.all("select video, audio, subs, note from lessons where topic_id=? and lang=?", (tid, lang))
         o = old[0] if old else {}
         row = {k: new[k] or o.get(k) for k in new}
@@ -332,7 +339,18 @@ def upload_lesson(tid: int, lang: str = Form(...), video: UploadFile | None = Fi
               (tid, lang, row["video"], row["audio"], row["subs"], row["note"], now()))
     kept = set(row.values())
     _remove_files([{k: v for k, v in r.items() if v not in kept} for r in old])
-    return {"ok": True, "grade": g, "video_url": media_url(row["video"]), "audio_url": media_url(row["audio"])}
+    return {"ok": True, "grade": g, "audio_url": media_url(row["audio"]),
+            "video_url": None if drm.vid_of(row["video"]) else media_url(row["video"])}
+
+class AttachIn(BaseModel): topic_id: int; lang: str; video_id: str
+
+@app.post("/api/admin/drm/attach", dependencies=[Depends(admin)])
+def attach_protected(b: AttachIn):
+    """After the browser sent a video to VdoCipher: make it the lesson's video (replacing any old one)."""
+    if b.lang not in ("en", "mr", "all"): raise HTTPException(400, "lang must be en, mr or all")
+    if not re.fullmatch(r"[0-9a-f]{16,64}", b.video_id): raise HTTPException(400, "Unknown video")
+    drm.vdo("GET", f"/videos/{b.video_id}")   # must exist in our VdoCipher account
+    return _put_lesson(b.topic_id, b.lang, {"video": drm.PREFIX + b.video_id, "audio": None, "subs": None, "note": None})
 
 @app.delete("/api/lessons/{lid}", dependencies=[Depends(admin)])
 def delete_lesson(lid: int):
@@ -516,6 +534,8 @@ if _empty and os.getenv("SEED_DEMO", "1") == "1":
     from .seed import load
     load()
 
+app.include_router(drm.router)
+app.include_router(drm.admin_router)
 app.include_router(consent.router)
 app.include_router(consent.admin_router)
 app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")
